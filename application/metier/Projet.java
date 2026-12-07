@@ -72,15 +72,15 @@ public class Projet
     {
         this.lstClasses.add(classe);
     }
+    
+    public void ajouterRelation(Relation relation)
+    {
+        this.lstRelations.add(relation );
+    }
 
     public void supprimmerClasse(Classe classe)
     {
         this.lstClasses.remove(classe);
-    }
-
-    public void ajouterRelation(Relation relation)
-    {
-        this.lstRelations.add(relation );
     }
 
     public void supprimmerRelation(Relation relation)
