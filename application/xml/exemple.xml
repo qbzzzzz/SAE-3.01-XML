@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exemple de modèle pour générer un diagramme de classes UML -->
+<diagramme nom="Bibliotheque">
+
+    <!-- ============ Classe abstraite ============ -->
+    <classe nom="Personne" abstraite="true">
+        <attribut nom="nom"    type="String" visibilite="protected"/>
+        <attribut nom="prenom" type="String" visibilite="protected"/>
+        <attribut nom="email"  type="String" visibilite="private"/>
+
+        <methode nom="Personne" visibilite="public" constructeur="true">
+            <parametre nom="nom"    type="String"/>
+            <parametre nom="prenom" type="String"/>
+        </methode>
+        <methode nom="getNom"        type="String" visibilite="public"/>
+        <methode nom="getDescription" type="String" visibilite="public" abstraite="true"/>
+    </classe>
+
+    <!-- ============ Héritage ============ -->
+    <classe nom="Adherent" parent="Personne">
+        <attribut nom="numAdherent"    type="int"     visibilite="private"/>
+        <attribut nom="nbAdherents"    type="int"     visibilite="private" statique="true"/>
+        <attribut nom="cotisationPayee" type="boolean" visibilite="private"/>
+
+        <methode nom="emprunter" type="boolean" visibilite="public">
+            <parametre nom="livre" type="Livre"/>
+        </methode>
+        <methode nom="getNbAdherents" type="int"    visibilite="public" statique="true"/>
+        <methode nom="getDescription" type="String" visibilite="public"/>
+    </classe>
+
+    <classe nom="Bibliothecaire" parent="Personne">
+        <attribut nom="matricule" type="String" visibilite="private"/>
+
+        <methode nom="enregistrerLivre" type="void" visibilite="public">
+            <parametre nom="livre" type="Livre"/>
+        </methode>
+        <methode nom="getDescription" type="String" visibilite="public"/>
+    </classe>
+
+    <!-- ============ Interface ============ -->
+    <interface nom="Empruntable">
+        <methode nom="estDisponible" type="boolean" visibilite="public"/>
+        <methode nom="emprunter"     type="void"    visibilite="public"/>
+        <methode nom="rendre"        type="void"    visibilite="public"/>
+    </interface>
+
+    <classe nom="Livre" implemente="Empruntable">
+        <attribut nom="isbn"       type="String"  visibilite="private"/>
+        <attribut nom="titre"      type="String"  visibilite="private"/>
+        <attribut nom="anneeSortie" type="int"    visibilite="private"/>
+        <attribut nom="disponible" type="boolean" visibilite="private"/>
+
+        <methode nom="estDisponible" type="boolean" visibilite="public"/>
+        <methode nom="emprunter"     type="void"    visibilite="public"/>
+        <methode nom="rendre"        type="void"    visibilite="public"/>
+    </classe>
+
+    <classe nom="Bibliotheque">
+        <attribut nom="nom"     type="String" visibilite="private"/>
+        <attribut nom="adresse" type="String" visibilite="private"/>
+
+        <methode nom="rechercher" type="Livre" visibilite="public">
+            <parametre nom="titre" type="String"/>
+        </methode>
+    </classe>
+
+    <classe nom="Auteur">
+        <attribut nom="nom"         type="String" visibilite="private"/>
+        <attribut nom="nationalite" type="String" visibilite="private"/>
+    </classe>
+
+    <classe nom="Emprunt">
+        <attribut nom="dateDebut" type="LocalDate" visibilite="private"/>
+        <attribut nom="dateFin"   type="LocalDate" visibilite="private"/>
+
+        <methode nom="estEnRetard" type="boolean" visibilite="public"/>
+    </classe>
+
+    <!-- ============ Énumération ============ -->
+    <enumeration nom="Genre">
+        <valeur>ROMAN</valeur>
+        <valeur>BD</valeur>
+        <valeur>POLICIER</valeur>
+        <valeur>SCIENCE_FICTION</valeur>
+    </enumeration>
+
+    <!-- ============ Relations ============ -->
+    <relations>
+        <association source="Livre"    cible="Auteur"  multSource="1..*" multCible="1..*" nom="ecrit par"/>
+        <association source="Adherent" cible="Emprunt" multSource="1"    multCible="0..5"/>
+        <association source="Emprunt"  cible="Livre"   multSource="0..*" multCible="1"/>
+        <association source="Livre"    cible="Genre"   multSource="0..*" multCible="1"/>
+
+        <composition source="Bibliotheque" cible="Livre" multSource="1" multCible="0..*"/>
+        <agregation  source="Bibliothecaire" cible="Livre" multSource="0..*" multCible="0..*"/>
+    </relations>
+
+</diagramme>

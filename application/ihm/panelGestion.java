@@ -1,12 +1,9 @@
 package application.ihm;
 
-import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Graphics;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
-import java.awt.Image;
 import java.awt.event.*;
 import javax.swing.*;
 import application.Controleur;
@@ -26,9 +23,6 @@ public class panelGestion extends JPanel implements ActionListener
 
 	public panelGestion(frameApplication frmAppli, Controleur ctrl)
     {
-
-		this.setPreferredSize(new Dimension(800, 600));
-
 
 		/*-------------------------*/
 		/* Création des composants */
@@ -54,17 +48,20 @@ public class panelGestion extends JPanel implements ActionListener
 		/*-------------------------------*/
 		this.setLayout(new GridBagLayout());
 
-		JPanel panelBoutons = new JPanel(new GridLayout(1, 6, 10, 10));
-        panelBoutons.setOpaque(false);
+		JPanel panelFichiers = new JPanel(new GridLayout(1, 4, 10, 10));
+        panelFichiers.setOpaque(false);
+		JPanel panelActions  = new JPanel(new GridLayout(1, 2, 10, 10));
+		panelActions.setOpaque(false);
 
-        panelBoutons.add(this.btnOuvrir);
-        panelBoutons.add(this.btnEnregistrer);
-		panelBoutons.add(this.btnEnregistrerSous);
-		panelBoutons.add(this.btnExporterPdf);
-		panelBoutons.add(this.btnAnnuler);
-		panelBoutons.add(this.btnRetablir);
+        panelFichiers.add(this.btnOuvrir);
+        panelFichiers.add(this.btnEnregistrer);
+		panelFichiers.add(this.btnEnregistrerSous);
+		panelFichiers.add(this.btnExporterPdf);
+		panelActions.add(this.btnAnnuler);
+		panelActions.add(this.btnRetablir);
 
-        this.add(panelBoutons);
+        this.add(panelFichiers);
+		this.add(panelActions);
 
 
 		/*---------------------------*/
