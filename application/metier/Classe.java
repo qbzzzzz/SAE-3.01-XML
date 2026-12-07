@@ -4,24 +4,32 @@ import java.util.ArrayList;
 
 public class Classe 
 {
-	private ArrayList<Propriete> listeProprietes;
+	private ArrayList<Attribut> listeAttribut;
+    private ArrayList<Methode>  listeMethode;
     private String nom;
 
     public Classe() 
     {
-        this.listeProprietes = new ArrayList<Propriete>();
+        this.listeAttribut = new ArrayList<Attribut>();
+        this.listeMethode  = new ArrayList<Methode>();
         this.nom = "";
     }
 
-    public Classe(ArrayList<Propriete> proprietes, String nom) 
+    public Classe(ArrayList<Attribut> attribut, ArrayList<Methode> methode, String nom) 
     {
-        this.listeProprietes = proprietes;
+        this.listeAttribut = attribut;
+        this.listeMethode = methode;
         this.nom = nom;
     }
 
-    public ArrayList<Propriete> getProprietes() 
+    public ArrayList<Attribut> getAttributs() 
     {
-        return listeProprietes;
+        return listeAttribut;
+    }
+
+    public ArrayList<Methode> getMethodes() 
+    {
+        return listeMethode;
     }
 
     public String getNom() 
@@ -29,13 +37,23 @@ public class Classe
         return nom;
     }
 
-    public void ajouterPropriete(Propriete propriete)
+    public void ajouterAttribut(Attribut attribut)
     {
-        this.listeProprietes.add(propriete);
+        this.listeAttribut.add(attribut);
     }
 
-    public void supprimmerPropriete(Propriete propriete)
+    public void supprimerAttribut(Attribut attribut)
     {
-        this.listeProprietes.remove(propriete);
+        this.listeAttribut.remove(attribut);
+    }
+
+    public void ajouterMethode(Methode methode)
+    {
+        this.listeMethode.add(methode);
+    }
+
+    public void supprimerMethode(Methode methode)
+    {
+        this.listeMethode.remove(methode);
     }
 }

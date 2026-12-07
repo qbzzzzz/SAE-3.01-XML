@@ -1,16 +1,14 @@
 package application.metier;
 
-public class Propriete 
+public class Variable 
 {
 	private String nom;
     private String type;
-    private boolean prive;
 
-    public Propriete(String nom, String type, boolean estPrive) 
+    public Variable(String nom, String type) 
     {
-        this.nom = nom;
+        this.nom  = nom;
         this.type = type;
-        this.prive = estPrive;
     }
 
     public String getNom() 
@@ -23,8 +21,8 @@ public class Propriete
         return type;
     }
 
-    public boolean estPrive()
+    public String toString()
     {
-        return prive;
+        return type + " " + nom;
     }
 }
