@@ -12,11 +12,23 @@ public class Methode
         this.prive = estPrive;
     }
 
+    public Methode(String nom, String parametre, boolean estPrive) 
+    {
+        this.nom = nom;
+        this.parametre = parametre;
+        this.prive = estPrive;
+    }
+
     public String getNom() 
     {
         return nom;
     }
-    
+
+    public String getParametre()
+    {
+        return parametre;
+    }
+
     public boolean estPrive()
     {
         return prive;
