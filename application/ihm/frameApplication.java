@@ -14,6 +14,7 @@ public class frameApplication extends JFrame
 
 		this.add(new panelGestion(this, ctrl), BorderLayout.NORTH);
 		this.add(new panelOutils(this, ctrl), BorderLayout.WEST);
+		this.add(new PanelDiagramme(), BorderLayout.CENTER);
 
 		this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
