@@ -1,14 +1,21 @@
 package application.metier;
 
 import java.util.ArrayList;
-import java.util.List;
 
-public class Projet 
+public class Projet
 {
-	private String              nom;
-	private ArrayList<Classe>   lstClasse;
-	private ArrayList<Relation> lstRelation;
+	/*===== ATTRIBUTS =====*/
+	private       String              nom;
+	private final ArrayList<Classe>   lstClasse;
+	private final ArrayList<Relation> lstRelation;
 
+
+	/*===== CONSTRUCTEURS =====*/
+	public Projet()
+	{
+		this("");
+	}
+	
 	public Projet(String nom)
 	{
 		this.nom         = nom;
@@ -16,68 +23,51 @@ public class Projet
 		this.lstRelation = new ArrayList<Relation>();
 	}
 
-	public ArrayList<Classe> getClasses()
-	{
-		return lstClasse;
-	}
 
-	public ArrayList<Relation> getRelations()
-	{
-		return lstRelation;
-	}
-
-	public Classe getClasse(int i)
-	{
-		return lstClasse.get(i);
-	}
+	/*===== GETTERS =====*/
+	public String              getNom()           { return this.nom;                }
+	public int                 getNbClasses()     { return this.lstClasse.size();   }
+	public int                 getNbRelations()   { return this.lstRelation.size(); }
+	public Classe              getClasse(int i)   { return this.lstClasse.get(i);   }
+	public Relation            getRelation(int i) { return this.lstRelation.get(i); }
+	public ArrayList<Classe>   getClasses()       { return this.lstClasse;          }
+	public ArrayList<Relation> getRelations()     { return this.lstRelation;        }
 
 	public Classe getClasse(String nom)
 	{
-		for (Classe classe : lstClasse)
-		{
+		for (Classe classe : this.lstClasse)
 			if (classe.getNom().equals(nom))
-			{
 				return classe;
-				break;
-			}
-		}
 		return null;
-	}
-
-	public Relation getRelation(int i)
-	{
-		return lstRelation.get(i);
 	}
 
 	public Relation getRelation(String nom)
 	{
-		for (Relation relation : lstRelation)
-		{
+		for (Relation relation : this.lstRelation)
 			if (relation.getNom().equals(nom))
-			{
 				return relation;
-			}
-		}
 		return null;
 	}
 
-	public void ajouterClasse(Classe classe)
-	{
-		this.lstClasse.add(classe);
-	}
-	
-	public void ajouterRelation(Relation relation)
-	{
-		this.lstRelation.add(relation);
-	}
 
-	public void supprimmerClasse(Classe classe)
-	{
-		this.lstClasse.remove(classe);
-	}
+	/*===== SETTERS =====*/
+	public void setNom(String nom) { this.nom = nom; }
 
-	public void supprimmerRelation(Relation relation)
+
+	/*===== AJOUTS =====*/
+	public void ajouterClasse(Classe classe)       { this.lstClasse.add( classe );     }
+	public void ajouterRelation(Relation relation) { this.lstRelation.add( relation ); }
+
+
+	/*===== SUPPRESSIONS =====*/
+	public void supprimerRelation(Relation relation) { this.lstRelation.remove( relation ); }
+
+	public void supprimerClasse(Classe classe)
 	{
-		this.lstRelation.remove(relation);
+		if (this.lstClasse.remove( classe ))
+		{
+			this.lstRelation.removeIf( r -> r.getClasseDepart()  == classe ||
+			                                r.getClasseArrivee() == classe    );
+		}
 	}
 }
