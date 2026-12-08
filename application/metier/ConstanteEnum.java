@@ -11,14 +11,19 @@ public class ConstanteEnum
 	/*===== CONSTRUCTEURS =====*/
 	public ConstanteEnum()
 	{
-		this.nom       = "";
-		this.lstString = new ArrayList<>();
+		this("CONSTANTE");
+	}
+
+	public ConstanteEnum(String nom)
+	{
+		this.nom       = nom;
+		this.lstString = new ArrayList<String>();
 	}
 
 	public ConstanteEnum(String nom, ArrayList<String> lstString)
 	{
-		this.nom       = nom;
-		this.lstString = lstString;
+		this(nom);
+		this.lstString.addAll( lstString );
 	}
 
 
