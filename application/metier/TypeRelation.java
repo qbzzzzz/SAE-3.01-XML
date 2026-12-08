@@ -2,9 +2,9 @@ package application.metier;
 
 public enum TypeRelation
 {
-	ASSOCIATION ("association"),
-	HERITAGE    ("heritage"),
-	DEPENDANCE  ("dependance");
+	ASSOCIATION    ("association"),
+	HERITAGE       ("heritage"),
+	IMPLEMENTATION ("implementation");
 
 	private final String valeur;
 
