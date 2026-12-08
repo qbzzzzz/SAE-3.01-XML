@@ -26,6 +26,17 @@ public class PanelDiagramme extends JPanel
         exemple.ajouterMethode("+ modifierAge() : void");
 
         this.ajouterClasse(exemple, 20, 20);
+
+        PanelClasse exemple2 = new PanelClasse("Personne");
+
+        exemple2.ajouterAttribut("- nom : String");
+        exemple2.ajouterAttribut("- age : int");
+        exemple2.ajouterAttribut("- adresse : String");
+
+        exemple2.ajouterMethode("+ sePresenter() : void");
+        exemple2.ajouterMethode("+ modifierAge() : void");
+
+        this.ajouterClasse(exemple2, 200, 20);
     }
 
     // Ajouter une classe au diagramme
