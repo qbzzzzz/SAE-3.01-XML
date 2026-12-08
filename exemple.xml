@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "exemple.dtd">
+
+<diagramme>
+
+    <classe nom = "Personne" visibilite = "PUBLIC" declaration = "CLASS" abstract = "true">
+        <attribut nom = "id"            type = "int"        visibilite = "PROTECTED" final = "true" />
+        <attribut nom = "nom"           type = "String"     visibilite = "PROTECTED" />
+        <attribut nom = "email"         type = "String"     visibilite = "PROTECTED" />
+
+        <methode  nom = "getRole"       type = "String"     visibilite = "PUBLIC"    abstract = "true" />
+        <methode  nom = "getNom"        type = "String"     visibilite = "PUBLIC"    final = "true" />
+    </classe>
+
+    <classe nom = "Adherent" visibilite = "PUBLIC" declaration = "CLASS">
+        <attribut nom = "MAX_EMPRUNTS"  type = "int"        visibilite = "PUBLIC"    static = "true" final = "true" />
+
+        <methode  nom = "getRole"       type = "String"     visibilite = "PUBLIC"    />
+        <methode  nom = "emprunter"     type = "void"       visibilite = "PUBLIC"    parametre = "Livre livre" />
+        <methode  nom = "renouveler"    type = "void"       visibilite = "PUBLIC"    parametre = "Emprunt emprunt" />
+    </classe>
+
+    <classe nom = "Livre" visibilite = "PUBLIC" declaration = "CLASS">
+        <attribut nom = "nbLivres"      type = "int"        visibilite = "PRIVATE"   static = "true" />
+        <attribut nom = "id"            type = "int"        visibilite = "PRIVATE"   final = "true" />
+        <attribut nom = "titre"         type = "String"     visibilite = "PRIVATE"   />
+        <attribut nom = "disponible"    type = "boolean"    visibilite = "PRIVATE"   />
+
+        <methode  nom = "getNbLivres"   type = "int"        visibilite = "PUBLIC"    static = "true" />
+        <methode  nom = "estDisponible" type = "boolean"    visibilite = "PUBLIC"    />
+        <methode  nom = "emprunter"     type = "void"       visibilite = "PUBLIC"    />
+    </classe>
+
+    <classe nom = "DetailEmprunt" visibilite = "PUBLIC" declaration = "CLASS">
+        <attribut nom = "DUREE_DEFAUT"  type = "int"        visibilite = "PUBLIC"    static = "true" final = "true" />
+        <attribut nom = "quantite"      type = "int"        visibilite = "PRIVATE"   />
+        <attribut nom = "dureeJours"    type = "int"        visibilite = "PRIVATE"   />
+
+        <methode  nom = "estEnRetard"   type = "boolean"    visibilite = "PUBLIC"    />
+    </classe>
+
+    <classe nom = "Emprunt" visibilite = "PUBLIC" declaration = "CLASS">
+        <attribut nom = "compteur"      type = "int"        visibilite = "PRIVATE"   static = "true" />
+        <attribut nom = "id"            type = "int"        visibilite = "PRIVATE"   final = "true" />
+        <attribut nom = "dateEmprunt"   type = "LocalDate"  visibilite = "PRIVATE"   final = "true" />
+        <attribut nom = "statut"        type = "String"     visibilite = "PRIVATE"   />
+
+        <methode  nom = "genererId"     type = "int"        visibilite = "PRIVATE"   static = "true" />
+        <methode  nom = "compterLivres" type = "int"        visibilite = "PUBLIC"    />
+        <methode  nom = "terminer"      type = "void"       visibilite = "PUBLIC"    />
+    </classe>
+
+    <classe nom = "Retour" visibilite = "PUBLIC" declaration = "CLASS" final = "true">
+        <attribut nom = "id"            type = "int"        visibilite = "PRIVATE"   final = "true" />
+        <attribut nom = "dateRetour"    type = "LocalDate"  visibilite = "PRIVATE"   />
+        <attribut nom = "complet"       type = "boolean"    visibilite = "PRIVATE"   />
+
+        <methode  nom = "enregistrer"   type = "void"       visibilite = "PUBLIC"    />
+        <methode  nom = "verifier"      type = "boolean"    visibilite = "PUBLIC"    />
+    </classe>
+
+    <relation nom = "herite"    type_relation = "HERITAGE"     classe_depart = "Adherent"       classe_arrivee = "Personne"      />
+    <relation nom = "concerne"  type_relation = "ASSOCIATION"  classe_depart = "DetailEmprunt"  classe_arrivee = "Livre"         />
+    <relation nom = "contient"  type_relation = "ASSOCIATION"  classe_depart = "Emprunt"        classe_arrivee = "DetailEmprunt" />
+    <relation nom = "effectue"  type_relation = "ASSOCIATION"  classe_depart = "Adherent"       classe_arrivee = "Emprunt"       />
+    <relation nom = "cloture"   type_relation = "ASSOCIATION"  classe_depart = "Retour"         classe_arrivee = "Emprunt"       />
+
+</diagramme>
