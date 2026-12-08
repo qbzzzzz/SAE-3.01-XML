@@ -1,0 +1,17 @@
+package application.metier;
+
+public enum TypeRelation
+{
+	ASSOCIATION ("association"),
+	HERITAGE    ("heritage"),
+	DEPENDANCE  ("dependance");
+
+	private final String valeur;
+
+	TypeRelation(String valeur)
+	{
+		this.valeur = valeur;
+	}
+
+	public String getValeur() { return this.valeur; }
+}
