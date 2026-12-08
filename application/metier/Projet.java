@@ -2,8 +2,6 @@ package application.metier;
 
 import java.util.ArrayList;
 
-import javax.management.relation.Relation;
-
 public class Projet 
 {
     private String nom;
