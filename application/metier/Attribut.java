@@ -34,6 +34,7 @@ public class Attribut
 
 	public boolean    estStatic()     { return this.estStatic;          }
 	public boolean    estFinal()      { return this.estFinal;           }
+	public boolean estConstante()     { return this.variable instanceof Constante; }
 
 
 	/*===== SETTERS =====*/
@@ -45,4 +46,7 @@ public class Attribut
 
 	public void setEstStatic(boolean estStatic)      { this.estStatic = estStatic;   }
 	public void setEstFinal(boolean estFinal)        { this.estFinal  = estFinal;    }
+
+
+	
 }

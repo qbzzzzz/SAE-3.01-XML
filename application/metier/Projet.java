@@ -13,14 +13,21 @@ public class Projet
 	/*===== CONSTRUCTEURS =====*/
 	public Projet()
 	{
-		this("");
+		this("Projet");
 	}
-	
+
 	public Projet(String nom)
 	{
 		this.nom         = nom;
 		this.lstClasse   = new ArrayList<Classe>();
 		this.lstRelation = new ArrayList<Relation>();
+	}
+
+	public Projet(String nom, ArrayList<Classe> lstClasse, ArrayList<Relation> lstRelation)
+	{
+		this(nom);
+		this.lstClasse.addAll( lstClasse );
+		this.lstRelation.addAll( lstRelation );
 	}
 
 
