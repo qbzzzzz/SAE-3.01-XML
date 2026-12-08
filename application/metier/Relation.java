@@ -2,26 +2,38 @@ package application.metier;
 
 public class Relation
 {
-    private String nom;
-    private String type;
-    private String classeEnvoie;
-    private String classeRecois;
+	/*===== ATTRIBUTS =====*/
+	private String       nom;
+	private TypeRelation type;
+	private Classe       classeDepart;
+	private Classe       classeArrivee;
 
-    public Relation(String nom, String type, String classeEnvoie, String classeRecois)
-    {
-        this.nom          = nom;
-        this.type         = type;
-        this.classeEnvoie = classeEnvoie;
-        this.classeRecois = classeRecois;
-    }
 
-    public String getNom()          { return this.nom;          }
-    public String getType()         { return this.type;         }
-    public String getClasseEnvoie() { return this.classeEnvoie; }
-    public String getClasseRecois() { return this.classeRecois; }
+	/*===== CONSTRUCTEURS =====*/
+	public Relation()
+	{
+		this("Relation", TypeRelation.ASSOCIATION, null, null);
+	}
 
-    public void setNom(String nom)                  { this.nom          = nom;       }
-    public void setType(String type)                { this.type         = type;      }
-    public void setClasseEnvoie(String nomClasse)   { this.classeEnvoie = nomClasse; }
-    public void setClasseRecois(String nomClasse)   { this.classeRecois = nomClasse; }
+	public Relation(String nom, TypeRelation type, Classe classeDepart, Classe classeArrivee)
+	{
+		this.nom           = nom;
+		this.type          = type;
+		this.classeDepart  = classeDepart;
+		this.classeArrivee = classeArrivee;
+	}
+
+
+	/*===== GETTERS =====*/
+	public String getNom()           { return this.nom;           }
+	public TypeRelation getType()    { return this.type;          }
+	public Classe getClasseDepart()  { return this.classeDepart;  }
+	public Classe getClasseArrivee() { return this.classeArrivee; }
+
+
+	/*===== SETTERS =====*/
+	public void setNom(String nom)                     { this.nom           = nom;           }
+	public void setType(TypeRelation type)             { this.type          = type;          }
+	public void setClasseDepart(Classe classeDepart)   { this.classeDepart  = classeDepart;  }
+	public void setClasseArrivee(Classe classeArrivee) { this.classeArrivee = classeArrivee; }
 }
