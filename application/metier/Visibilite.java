@@ -1,6 +1,21 @@
-public enum Visibilite {
-	PUBLIC,
-	PRIVATE,
-	PROTECTED,
-	PACKAGE_PRIVATE
+package application.metier;
+
+public enum Visibilite
+{
+	PUBLIC    ("public",    "+"),
+	PRIVATE   ("private",   "-"),
+	PROTECTED ("protected", "#"),
+	PACKAGE   ("",          "~");
+
+	private final String valeur;
+	private final String symbole;
+
+	Visibilite(String valeur, String symbole)
+	{
+		this.valeur  = valeur;
+		this.symbole = symbole;
+	}
+
+	public String getValeur()  { return this.valeur;  }
+	public String getSymbole() { return this.symbole; }
 }

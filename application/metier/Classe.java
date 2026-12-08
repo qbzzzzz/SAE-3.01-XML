@@ -1,5 +1,4 @@
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Collections;
 import java.util.Objects;
 
@@ -25,9 +24,9 @@ public class Classe
 	/*========================*/
 	/*===== CONSTRUCTEUR =====*/
 	/*========================*/
-	public Classe(String nom)
+	public Classe()
 	{
-		this(nom, Visibilite.PUBLIC, Declaration.CLASS, false, false, false);
+		this("", Visibilite.PUBLIC, Declaration.CLASS, false, false, false);
 	}
 
 	public Classe(String nom, Visibilite visibilite, Declaration declaration,
@@ -129,7 +128,6 @@ public class Classe
 		for (int i = 0; i < p1.size(); i++)
 			if (!Objects.equals(p1.get(i).getType(), p2.get(i).getType()))
 				return false;
-		
 		return true;
 	}
 }
