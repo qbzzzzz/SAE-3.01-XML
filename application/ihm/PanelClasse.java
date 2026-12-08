@@ -16,6 +16,8 @@ public class PanelClasse extends JPanel
     private final JPanel panelAttributs;
     private final JPanel panelMethodes;
 
+    private int largeur;
+
     public PanelClasse(String nom)
     {
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -106,8 +108,8 @@ public class PanelClasse extends JPanel
         Dimension methodes = this.panelMethodes.getPreferredSize();
 
         // Calcul de la largeur nécessaire
-        int largeur = Math.max(nom.width, attributs.width);
-        largeur = Math.max(largeur, methodes.width);
+        this.largeur = Math.max(nom.width, attributs.width);
+        this.largeur = Math.max(this.largeur, methodes.width);
 
         // Calcul de la hauteur totale
         int hauteur = nom.height
@@ -116,7 +118,7 @@ public class PanelClasse extends JPanel
                     + 2;
 
         // Ajout de la bordure
-        largeur += 2;
+        this.largeur += 2;
         hauteur += 2;
 
         // Application de la nouvelle taille
@@ -133,5 +135,10 @@ public class PanelClasse extends JPanel
             this.getParent().revalidate();
             this.getParent().repaint();
         }
+    }
+
+    public int getLargeur()
+    {
+        return this.largeur;
     }
 }
