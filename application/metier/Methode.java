@@ -1,36 +1,47 @@
 package application.metier;
 
-public class Methode 
+import java.util.ArrayList;
+
+public class Methode extends MembreExecutable
 {
-	private String nom;
-    private String parametre;
-    private boolean prive;
+	/*===== ATTRIBUTS =====*/
+	private String typeRetour;
 
-    public Methode(String nom, boolean estPrive) 
-    {
-        this.nom = nom;
-        this.prive = estPrive;
-    }
+	private boolean estAbstraite;
+	private boolean estStatic;
+	private boolean estFinal;
 
-    public Methode(String nom, String parametre, boolean estPrive) 
-    {
-        this.nom = nom;
-        this.parametre = parametre;
-        this.prive = estPrive;
-    }
 
-    public String getNom() 
-    {
-        return nom;
-    }
+	/*===== CONSTRUCTEURS =====*/
+	public Methode()
+	{
+		this("methode", Visibilite.PUBLIC, new ArrayList<Variable>(), "void", false, false, false);
+	}
 
-    public String getParametre()
-    {
-        return parametre;
-    }
+	public Methode(String nom, Visibilite visibilite, ArrayList<Variable> parametres,
+		String typeRetour, boolean estAbstraite, boolean estStatic, boolean estFinal)
+	{
+		super(nom, visibilite, parametres);
 
-    public boolean estPrive()
-    {
-        return prive;
-    }
+		this.typeRetour   = typeRetour;
+		this.estAbstraite = estAbstraite;
+		this.estStatic    = estStatic;
+		this.estFinal     = estFinal;
+	}
+
+
+	/*===== GETTERS =====*/
+	public String  getTypeRetour() { return this.typeRetour;   }
+
+	public boolean estAbstraite()  { return this.estAbstraite; }
+	public boolean estStatic()     { return this.estStatic;    }
+	public boolean estFinal()      { return this.estFinal;     }
+
+
+	/*===== SETTERS =====*/
+	public void setTypeRetour(String typeRetour)      { this.typeRetour   = typeRetour;   }
+
+	public void setEstAbstraite(boolean estAbstraite) { this.estAbstraite = estAbstraite; }
+	public void setEstStatic(boolean estStatic)       { this.estStatic    = estStatic;    }
+	public void setEstFinal(boolean estFinal)         { this.estFinal     = estFinal;     }
 }

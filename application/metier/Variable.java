@@ -1,28 +1,31 @@
 package application.metier;
 
-public class Variable 
+public class Variable
 {
+	/*===== ATTRIBUTS =====*/
 	private String nom;
-    private String type;
+	private String type;
 
-    public Variable(String nom, String type) 
-    {
-        this.nom  = nom;
-        this.type = type;
-    }
 
-    public String getNom() 
-    {
-        return nom;
-    }
+	/*===== CONSTRUCTEURS =====*/
+	public Variable()
+	{
+		this("variable", "int");
+	}
 
-    public String getType()
-    {
-        return type;
-    }
+	public Variable(String nom, String type)
+	{
+		this.nom  = nom;
+		this.type = type;
+	}
 
-    public String toString()
-    {
-        return type + " " + nom;
-    }
+
+	/*===== GETTERS =====*/
+	public String getNom()  { return this.nom;  }
+	public String getType() { return this.type; }
+
+
+	/*===== SETTERS =====*/
+	public void setNom(String nom)   { this.nom  = nom;  }
+	public void setType(String type) { this.type = type; }
 }

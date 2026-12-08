@@ -1,44 +1,48 @@
 package application.metier;
 
-public class Attribut 
+public class Attribut
 {
-	private Variable variable;
-    private String visibilite;
+	/*===== ATTRIBUTS =====*/
+	private Variable   variable;
+	private Visibilite visibilite;
 
-    public Attribut(Variable variable, String visibilite) 
-    {
-        this.variable = variable;
-        this.visibilite = visibilite;
-    }
+	private boolean estStatic;
+	private boolean estFinal;
 
-    public String getNom() 
-    {
-        return variable.getNom();
-    }
 
-    public String getType()
-    {
-        return variable.getType();
-    }
+	/*===== CONSTRUCTEURS =====*/
+	public Attribut()
+	{
+		this(new Variable(), Visibilite.PRIVATE, false, false);
+	}
 
-    public String getVisibilite()
-    {
-        return visibilite;
-    }
+	public Attribut(Variable variable, Visibilite visibilite, boolean estStatic, boolean estFinal)
+	{
+		this.variable   = variable;
+		this.visibilite = visibilite;
+		this.estStatic  = estStatic;
+		this.estFinal   = estFinal;
+	}
 
-    public String toString()
-    {
-        switch (visibilite) {
-            case "public":
-                return "+ " + getNom() + " : " + getType();
-            case "private":
-                return "- " + getNom() + " : " + getType();
-            case "protected":
-                return "# " + getNom() + " : " + getType();
-            case "package":
-                return "~ " + getNom() + " : " + getType();
-            default:
-                return getNom() + " : " + getType();
-        }
-    }
+
+	/*===== GETTERS =====*/
+	public Variable   getVariable()   { return this.variable;           }
+	public Visibilite getVisibilite() { return this.visibilite;         }
+
+	public String     getNom()        { return this.variable.getNom();  }
+	public String     getType()       { return this.variable.getType(); }
+
+	public boolean    estStatic()     { return this.estStatic;          }
+	public boolean    estFinal()      { return this.estFinal;           }
+
+
+	/*===== SETTERS =====*/
+	public void setVariable(Variable variable)       { this.variable   = variable;   }
+	public void setVisibilite(Visibilite visibilite) { this.visibilite = visibilite; }
+
+	public void setNom(String nom)                   { this.variable.setNom(nom);    }
+	public void setType(String type)                 { this.variable.setType(type);  }
+
+	public void setEstStatic(boolean estStatic)      { this.estStatic = estStatic;   }
+	public void setEstFinal(boolean estFinal)        { this.estFinal  = estFinal;    }
 }
