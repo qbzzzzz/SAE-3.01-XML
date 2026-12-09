@@ -1,8 +1,11 @@
-# Fichiers compiles
+# Fichiers compiles (.class)
 class/
 *.class
 
-# Liste de compilation generee automatiquement
+# Fichier executable (.jar)
+ProjetUML.jar
+
+# Liste de compilation generee automatiquement qui creer les fichiers compiles
 compile.list
 
 # Fichiers temporaires
