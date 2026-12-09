@@ -1,213 +1,215 @@
 
 package application.ihm;
 
-import java.awt.BorderLayout;
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.GridLayout;
-import java.awt.Container;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.util.ArrayList;
-
 import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
 
 import application.Controleur;
 import application.metier.*;
 
+
 public class PanelModifClasses extends JPanel implements ActionListener
 {
+    /*===== ATTRIBUTS =====*/
+
     private frameApplication frmAppli;
     private Controleur ctrl;
 
-    private JButton btnAjouterClasse;
-    private JButton btnRelierClasse;
-    private JButton btnSupprimerClasse;
+    private CardLayout cardLayout;
+    private JPanel panelCartes;
 
-    private CardLayout cartes;
+    // Boutons du menu
+    private JButton btnAjouter;
+    private JButton btnSupprimer;
+    private JButton btnRelier;
 
+    // Formulaire
     private JTextField txtNomClasse;
 
     private JPanel panelListeAttributs;
     private JPanel panelListeMethodes;
 
-    private ArrayList<LigneAttribut> lstLignesAttributs;
-    private ArrayList<LigneMethode> lstLignesMethodes;
+    private ArrayList<LigneAttribut> lstAttributs;
+    private ArrayList<LigneMethode> lstMethodes;
 
-    // Conservation des classes créées
+    // Classes créées
     private ArrayList<Classe> lstClasses;
+    private ArrayList<PanelClasse> lstPanelsClasses;
 
+
+    /*===== CONSTRUCTEUR =====*/
 
     public PanelModifClasses(frameApplication frmAppli, Controleur ctrl)
     {
         this.frmAppli = frmAppli;
         this.ctrl = ctrl;
 
-        this.cartes = new CardLayout();
-        this.setLayout(this.cartes);
+        this.lstAttributs = new ArrayList<>();
+        this.lstMethodes = new ArrayList<>();
 
-        this.lstLignesAttributs = new ArrayList<LigneAttribut>();
-        this.lstLignesMethodes = new ArrayList<LigneMethode>();
-        this.lstClasses = new ArrayList<Classe>();
+        this.lstClasses = new ArrayList<>();
+        this.lstPanelsClasses = new ArrayList<>();
 
-        this.add(creerMenu(), "MENU");
-        this.add(creerFormulaire(), "FORMULAIRE");
+        this.setLayout(new BorderLayout());
 
-        this.cartes.show(this, "MENU");
+        this.cardLayout = new CardLayout();
+        this.panelCartes = new JPanel(this.cardLayout);
+
+        this.panelCartes.add(creerMenu(), "menu");
+        this.panelCartes.add(creerFormulaire(), "formulaire");
+
+        this.add(this.panelCartes, BorderLayout.CENTER);
+
+        this.cardLayout.show(this.panelCartes, "menu");
     }
 
 
-    /*=====================*/
-    /*===== MENU OUTILS ===*/
-    /*=====================*/
+    /*===== MENU PRINCIPAL =====*/
 
     private JPanel creerMenu()
     {
-        JPanel panel = new JPanel(new GridLayout(3, 1, 10, 10));
+        JPanel panel = new JPanel();
 
-        this.btnAjouterClasse = new JButton("Ajouter une classe");
-        this.btnRelierClasse = new JButton("Relier une classe");
-        this.btnSupprimerClasse = new JButton("Supprimer une classe");
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        Font fontBtn = new Font("Arial", Font.BOLD, 16);
+        JLabel titre = new JLabel("Modification des classes");
 
-        this.btnAjouterClasse.setFont(fontBtn);
-        this.btnRelierClasse.setFont(fontBtn);
-        this.btnSupprimerClasse.setFont(fontBtn);
+        this.btnAjouter = new JButton("Ajouter une classe");
+        this.btnSupprimer = new JButton("Supprimer une classe");
+        this.btnRelier = new JButton("Relier des classes");
 
-        panel.add(this.btnAjouterClasse);
-        panel.add(this.btnRelierClasse);
-        panel.add(this.btnSupprimerClasse);
+        this.btnAjouter.addActionListener(this);
+        this.btnSupprimer.addActionListener(this);
+        this.btnRelier.addActionListener(this);
 
-        this.btnAjouterClasse.addActionListener(this);
-        this.btnRelierClasse.addActionListener(this);
-        this.btnSupprimerClasse.addActionListener(this);
+        titre.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.btnAjouter.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.btnSupprimer.setAlignmentX(Component.CENTER_ALIGNMENT);
+        this.btnRelier.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        panel.add(titre);
+        panel.add(Box.createVerticalStrut(15));
+
+        panel.add(this.btnAjouter);
+        panel.add(Box.createVerticalStrut(10));
+
+        panel.add(this.btnSupprimer);
+        panel.add(Box.createVerticalStrut(10));
+
+        panel.add(this.btnRelier);
 
         return panel;
     }
 
 
-    /*==========================*/
-    /*===== FORMULAIRE =========*/
-    /*==========================*/
+    /*===== FORMULAIRE DE CREATION =====*/
 
     private JPanel creerFormulaire()
     {
-        JPanel formulaire = new JPanel(new BorderLayout(5, 5));
-
-        // Partie supérieure : nom de la classe
-        JPanel panelNom = new JPanel(new GridLayout(2, 1, 5, 5));
-
-        JLabel lblNom = new JLabel("Nom de la classe :");
-
-        this.txtNomClasse = new JTextField();
-
-        panelNom.add(lblNom);
-        panelNom.add(this.txtNomClasse);
-
-        // Partie centrale : attributs et méthodes
         JPanel contenu = new JPanel();
+
         contenu.setLayout(new BoxLayout(contenu, BoxLayout.Y_AXIS));
+        contenu.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Attributs
-        JPanel sectionAttributs = new JPanel();
-        sectionAttributs.setLayout(new BoxLayout(sectionAttributs, BoxLayout.Y_AXIS));
+        JLabel titre = new JLabel("Créer une classe");
 
-        JLabel lblAttributs = new JLabel("ATTRIBUTS");
+        this.txtNomClasse = new JTextField(15);
 
-        JButton btnAjouterAttribut = new JButton("+ Ajouter un attribut");
+        // Zone des attributs
+        JLabel titreAttributs = new JLabel("Attributs");
 
         this.panelListeAttributs = new JPanel();
-        this.panelListeAttributs.setLayout(new BoxLayout(this.panelListeAttributs, BoxLayout.Y_AXIS));
+        this.panelListeAttributs.setLayout(
+            new BoxLayout(this.panelListeAttributs, BoxLayout.Y_AXIS)
+        );
+
+        JButton btnAjouterAttribut = new JButton("Ajouter un attribut");
 
         btnAjouterAttribut.addActionListener(e -> ajouterLigneAttribut());
 
-        sectionAttributs.add(lblAttributs);
-        sectionAttributs.add(btnAjouterAttribut);
-        sectionAttributs.add(this.panelListeAttributs);
-
-        // Méthodes
-        JPanel sectionMethodes = new JPanel();
-        sectionMethodes.setLayout(new BoxLayout(sectionMethodes, BoxLayout.Y_AXIS));
-
-        JLabel lblMethodes = new JLabel("METHODES");
-
-        JButton btnAjouterMethode = new JButton("+ Ajouter une méthode");
+        // Zone des méthodes
+        JLabel titreMethodes = new JLabel("Méthodes");
 
         this.panelListeMethodes = new JPanel();
-        this.panelListeMethodes.setLayout(new BoxLayout(this.panelListeMethodes, BoxLayout.Y_AXIS));
+        this.panelListeMethodes.setLayout(
+            new BoxLayout(this.panelListeMethodes, BoxLayout.Y_AXIS)
+        );
+
+        JButton btnAjouterMethode = new JButton("Ajouter une méthode");
 
         btnAjouterMethode.addActionListener(e -> ajouterLigneMethode());
 
-        sectionMethodes.add(lblMethodes);
-        sectionMethodes.add(btnAjouterMethode);
-        sectionMethodes.add(this.panelListeMethodes);
-
-        contenu.add(sectionAttributs);
-        contenu.add(new JSeparator());
-        contenu.add(sectionMethodes);
-
-        JScrollPane scroll = new JScrollPane(contenu);
-
-        // Partie inférieure : boutons
-        JPanel panelBoutons = new JPanel(new GridLayout(1, 2, 5, 5));
-
-        JButton btnCreer = new JButton("Créer");
+        // Boutons du formulaire
+        JButton btnCreer = new JButton("Créer la classe");
         JButton btnRetour = new JButton("Retour");
 
         btnCreer.addActionListener(e -> creerClasse());
         btnRetour.addActionListener(e -> retourMenu());
 
-        panelBoutons.add(btnCreer);
-        panelBoutons.add(btnRetour);
+        contenu.add(titre);
+        contenu.add(Box.createVerticalStrut(10));
 
-        formulaire.add(panelNom, BorderLayout.NORTH);
-        formulaire.add(scroll, BorderLayout.CENTER);
-        formulaire.add(panelBoutons, BorderLayout.SOUTH);
+        contenu.add(new JLabel("Nom de la classe :"));
+        contenu.add(this.txtNomClasse);
 
-        return formulaire;
+        contenu.add(Box.createVerticalStrut(15));
+
+        contenu.add(titreAttributs);
+        contenu.add(this.panelListeAttributs);
+        contenu.add(btnAjouterAttribut);
+
+        contenu.add(Box.createVerticalStrut(15));
+
+        contenu.add(titreMethodes);
+        contenu.add(this.panelListeMethodes);
+        contenu.add(btnAjouterMethode);
+
+        contenu.add(Box.createVerticalStrut(15));
+
+        contenu.add(btnCreer);
+        contenu.add(btnRetour);
+
+        JScrollPane scroll = new JScrollPane(contenu);
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(scroll, BorderLayout.CENTER);
+
+        return panel;
     }
 
 
-    /*===========================*/
-    /*===== LIGNES ATTRIBUTS ====*/
-    /*===========================*/
+    /*===== AJOUTER UNE LIGNE D'ATTRIBUT =====*/
 
     private void ajouterLigneAttribut()
     {
         LigneAttribut ligne = new LigneAttribut();
 
-        this.lstLignesAttributs.add(ligne);
-        this.panelListeAttributs.add(ligne);
+        this.lstAttributs.add(ligne);
+        this.panelListeAttributs.add(ligne.panel);
 
         this.panelListeAttributs.revalidate();
         this.panelListeAttributs.repaint();
     }
 
 
-    /*===========================*/
-    /*===== LIGNES METHODES =====*/
-    /*===========================*/
+    /*===== AJOUTER UNE LIGNE DE METHODE =====*/
 
     private void ajouterLigneMethode()
     {
         LigneMethode ligne = new LigneMethode();
 
-        this.lstLignesMethodes.add(ligne);
-        this.panelListeMethodes.add(ligne);
+        this.lstMethodes.add(ligne);
+        this.panelListeMethodes.add(ligne.panel);
 
         this.panelListeMethodes.revalidate();
         this.panelListeMethodes.repaint();
     }
 
 
-    /*============================*/
-    /*===== CREATION CLASSE ======*/
-    /*============================*/
+    /*===== CREER UNE CLASSE =====*/
 
     private void creerClasse()
     {
@@ -215,149 +217,253 @@ public class PanelModifClasses extends JPanel implements ActionListener
 
         if (nom.isEmpty())
         {
-            JOptionPane.showMessageDialog(this, "Veuillez saisir un nom.");
+            JOptionPane.showMessageDialog(this,
+                "Veuillez saisir un nom de classe.");
+
             return;
         }
 
-        // Création de l'objet métier Classe
+        // Vérifier que le nom n'est pas déjà utilisé
+        for (Classe c : this.lstClasses)
+        {
+            if (c.getNom().equals(nom))
+            {
+                JOptionPane.showMessageDialog(this,
+                    "Une classe porte déjà ce nom.");
+
+                return;
+            }
+        }
+
+        // Créer l'objet Classe
         Classe classe = new Classe(nom);
 
-
-        // Création des attributs
-        for (LigneAttribut ligne : this.lstLignesAttributs)
+        // Ajouter les attributs
+        for (LigneAttribut ligne : this.lstAttributs)
         {
-            String nomAttribut = ligne.getNom();
-            String type = ligne.getType();
+            String nomAttribut = ligne.txtNom.getText().trim();
+            String typeAttribut = ligne.txtType.getText().trim();
 
-            if (nomAttribut.isEmpty() && type.isEmpty())
-                continue;
-
-            if (nomAttribut.isEmpty() || type.isEmpty())
+            if (!nomAttribut.isEmpty() && !typeAttribut.isEmpty())
             {
-                JOptionPane.showMessageDialog(
-                    this, "Veuillez compléter les attributs."
+                classe.ajouterAttribut();
+
+                Attribut attribut = classe.getAttributs().get(
+                    classe.getAttributs().size() - 1
                 );
-                return;
+
+                attribut.setNom(nomAttribut);
+                attribut.setType(typeAttribut);
+
+                attribut.setVisibilite(
+                    (Visibilite) ligne.comboVisibilite.getSelectedItem()
+                );
             }
-
-            classe.ajouterAttribut();
-
-            Attribut attribut = classe.getAttributs().get(classe.getAttributs().size() - 1);
-
-            attribut.setNom(nomAttribut);
-            attribut.setType(type);
-            attribut.setVisibilite(ligne.getVisibilite());
         }
 
-
-        // Création des méthodes
-        for (LigneMethode ligne : this.lstLignesMethodes)
+        // Ajouter les méthodes
+        for (LigneMethode ligne : this.lstMethodes)
         {
-            String nomMethode = ligne.getNom();
-            String typeRetour = ligne.getTypeRetour();
+            String nomMethode = ligne.txtNom.getText().trim();
+            String typeRetour = ligne.txtType.getText().trim();
 
-            if (nomMethode.isEmpty() && typeRetour.isEmpty())
-                continue;
-
-            if (nomMethode.isEmpty() || typeRetour.isEmpty())
+            if (!nomMethode.isEmpty())
             {
-                JOptionPane.showMessageDialog(this, "Veuillez compléter les méthodes.");
-                return;
+                classe.ajouterMethode();
+
+                Methode methode = classe.getMethodes().get(
+                    classe.getMethodes().size() - 1
+                );
+
+                methode.setNom(nomMethode);
+
+                if (typeRetour.isEmpty())
+                {
+                    typeRetour = "void";
+                }
+
+                methode.setTypeRetour(typeRetour);
+
+                methode.setVisibilite(
+                    (Visibilite) ligne.comboVisibilite.getSelectedItem()
+                );
             }
-
-            classe.ajouterMethode();
-
-            Methode methode = classe.getMethodes().get(classe.getMethodes().size() - 1);
-
-            methode.setNom(nomMethode);
-            methode.setTypeRetour(typeRetour);
-            methode.setVisibilite(ligne.getVisibilite());
         }
 
-
-        // Conservation de l'objet métier
-        this.lstClasses.add(classe);
-
-        // Création de son affichage graphique
+        // Créer l'affichage graphique de la classe
         PanelClasse panelClasse = new PanelClasse(classe.getNom());
 
-
-        // Affichage des attributs
+        // Afficher les attributs
         for (Attribut attribut : classe.getAttributs())
         {
             String texte = attribut.getVisibilite().getSymbole()
-                         + " " + attribut.getNom()
-                         + " : " + attribut.getType();
+                + " " + attribut.getNom()
+                + " : " + attribut.getType();
 
             panelClasse.ajouterAttribut(texte);
         }
 
-
-        // Affichage des méthodes
+        // Afficher les méthodes
         for (Methode methode : classe.getMethodes())
         {
             String texte = methode.getVisibilite().getSymbole()
-                         + " " + methode.getNom()
-                         + "() : " + methode.getTypeRetour();
+                + " " + methode.getNom()
+                + "(" + methode.getParametre() + ")"
+                + " : " + methode.getTypeRetour();
 
             panelClasse.ajouterMethode(texte);
         }
 
+        // Enregistrer la classe
+        this.lstClasses.add(classe);
+        this.lstPanelsClasses.add(panelClasse);
 
-        // Recherche du diagramme
-        PanelDiagramme diagramme = trouverDiagramme(this.frmAppli);
+        // Ajouter la classe au diagramme
+        PanelDiagramme diagramme = trouverDiagramme();
 
         if (diagramme == null)
         {
-            JOptionPane.showMessageDialog(this, "Impossible de trouver le diagramme.");
+            JOptionPane.showMessageDialog(this,
+                "Impossible de trouver le diagramme.");
+
             this.lstClasses.remove(classe);
+            this.lstPanelsClasses.remove(panelClasse);
+
             return;
         }
 
+        int numero = this.lstClasses.size() - 1;
 
-        // Positionnement sous les classes déjà présentes
-        int y = 20;
+        int x = 50 + (numero % 3) * 250;
+        int y = 50 + (numero / 3) * 250;
 
-        for (Component composant : diagramme.getComponents())
-        {
-            y = Math.max(y, composant.getY() + composant.getHeight() + 30);
-        }
+        diagramme.ajouterClasse(panelClasse, x, y);
 
-        // Ajout de la classe au diagramme
-        diagramme.ajouterClasse(panelClasse, 20, y);
+        // Sélectionner automatiquement la nouvelle classe
+        diagramme.selectionnerClasse(panelClasse);
 
-        // Agrandissement de la zone de dessin si nécessaire
-        Dimension taille = diagramme.getPreferredSize();
+        JOptionPane.showMessageDialog(this,
+            "Classe créée avec succès !");
 
-        diagramme.setPreferredSize(new Dimension(Math.max(taille.width, 1200), 
-								   Math.max(taille.height, y + panelClasse.getHeight() + 50)));
-
-        diagramme.revalidate();
-
-        // Retour au menu
+        reinitialiserFormulaire();
         retourMenu();
     }
 
 
-    /*=================================*/
-    /*===== RECHERCHE DU DIAGRAMME ====*/
-    /*=================================*/
+    /*===== REINITIALISER LE FORMULAIRE =====*/
 
-    private PanelDiagramme trouverDiagramme(Container conteneur)
+    private void reinitialiserFormulaire()
     {
-        if (conteneur instanceof PanelDiagramme)
-            return (PanelDiagramme) conteneur;
+        this.txtNomClasse.setText("");
 
+        this.lstAttributs.clear();
+        this.lstMethodes.clear();
+
+        this.panelListeAttributs.removeAll();
+        this.panelListeMethodes.removeAll();
+
+        this.panelListeAttributs.revalidate();
+        this.panelListeMethodes.revalidate();
+
+        this.panelListeAttributs.repaint();
+        this.panelListeMethodes.repaint();
+    }
+
+
+    /*===== SUPPRIMER LA CLASSE SELECTIONNEE =====*/
+
+    private void supprimerClasseSelectionnee()
+    {
+        PanelDiagramme diagramme = trouverDiagramme();
+
+        if (diagramme == null)
+        {
+            JOptionPane.showMessageDialog(this,
+                "Impossible de trouver le diagramme.");
+
+            return;
+        }
+
+        PanelClasse panel = diagramme.getClasseSelectionnee();
+
+        if (panel == null)
+        {
+            JOptionPane.showMessageDialog(this,
+                "Veuillez d'abord cliquer sur une classe.");
+
+            return;
+        }
+
+        int reponse = JOptionPane.showConfirmDialog(
+            this,
+            "Voulez-vous vraiment supprimer cette classe ?",
+            "Confirmation",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (reponse != JOptionPane.YES_OPTION)
+        {
+            return;
+        }
+
+        // Retrouver la classe dans les listes
+        int indice = this.lstPanelsClasses.indexOf(panel);
+
+        // Supprimer l'affichage dans le diagramme
+        diagramme.supprimerClasse(panel);
+
+        // Supprimer également l'objet métier s'il est dans nos listes
+        if (indice != -1)
+        {
+            this.lstPanelsClasses.remove(indice);
+            this.lstClasses.remove(indice);
+        }
+
+        JOptionPane.showMessageDialog(this,
+            "Classe supprimée !");
+    }
+
+
+    /*===== RETOUR AU MENU =====*/
+
+    private void retourMenu()
+    {
+        this.cardLayout.show(this.panelCartes, "menu");
+    }
+
+
+    /*===== TROUVER LE DIAGRAMME =====*/
+
+    private PanelDiagramme trouverDiagramme()
+    {
+        if (this.frmAppli == null)
+        {
+            return null;
+        }
+
+        return chercherDiagramme(this.frmAppli.getContentPane());
+    }
+
+
+    private PanelDiagramme chercherDiagramme(Container conteneur)
+    {
         for (Component composant : conteneur.getComponents())
         {
+            if (composant instanceof PanelDiagramme)
+            {
+                return (PanelDiagramme) composant;
+            }
+
             if (composant instanceof Container)
             {
-                PanelDiagramme resultat = trouverDiagramme(
+                PanelDiagramme resultat = chercherDiagramme(
                     (Container) composant
                 );
 
                 if (resultat != null)
+                {
                     return resultat;
+                }
             }
         }
 
@@ -365,197 +471,107 @@ public class PanelModifClasses extends JPanel implements ActionListener
     }
 
 
-    /*=====================*/
-    /*===== RETOUR MENU ===*/
-    /*=====================*/
+    /*===== GESTION DES BOUTONS =====*/
 
-    private void retourMenu()
-    {
-        this.cartes.show(this, "MENU");
-    }
-
-
-    /*==========================*/
-    /*===== ACTIONS BOUTONS ====*/
-    /*==========================*/
-
+    @Override
     public void actionPerformed(ActionEvent e)
     {
-        if (e.getSource() == this.btnAjouterClasse)
+        if (e.getSource() == this.btnAjouter)
         {
-            // Réinitialisation du formulaire
-            this.txtNomClasse.setText("");
-
-            this.lstLignesAttributs.clear();
-            this.lstLignesMethodes.clear();
-
-            this.panelListeAttributs.removeAll();
-            this.panelListeMethodes.removeAll();
-
-            this.cartes.show(this, "FORMULAIRE");
+            this.cardLayout.show(this.panelCartes, "formulaire");
         }
 
-        if (e.getSource() == this.btnRelierClasse)
+        else if (e.getSource() == this.btnSupprimer)
         {
-            System.out.println("Relier une classe");
+            supprimerClasseSelectionnee();
         }
 
-        if (e.getSource() == this.btnSupprimerClasse)
+        else if (e.getSource() == this.btnRelier)
         {
-            System.out.println("Supprimer une classe");
+            JOptionPane.showMessageDialog(this,
+                "La fonctionnalité de liaison sera ajoutée prochainement.");
         }
     }
 
 
-    /*=================================*/
-    /*===== LIGNE D'UN ATTRIBUT =======*/
-    /*=================================*/
+    /*===== CLASSE INTERNE : LIGNE ATTRIBUT =====*/
 
-    private class LigneAttribut extends JPanel
+    private class LigneAttribut
     {
-        private JComboBox<Visibilite> cbVisibilite;
-        private JTextField txtNom;
-        private JTextField txtType;
+        JPanel panel;
 
-        public LigneAttribut()
+        JTextField txtNom;
+        JTextField txtType;
+
+        JComboBox<Visibilite> comboVisibilite;
+
+        LigneAttribut()
         {
-            this.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-
-            this.cbVisibilite = creerComboVisibilite();
+            this.panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
             this.txtNom = new JTextField(6);
             this.txtType = new JTextField(6);
 
+            this.comboVisibilite = new JComboBox<>(
+                Visibilite.values()
+            );
+
             JButton btnSupprimer = new JButton("X");
 
-            this.add(this.cbVisibilite);
-            this.add(this.txtNom);
-            this.add(new JLabel(":"));
-            this.add(this.txtType);
-            this.add(btnSupprimer);
+            this.panel.add(this.txtNom);
+            this.panel.add(this.txtType);
+            this.panel.add(this.comboVisibilite);
+            this.panel.add(btnSupprimer);
 
             btnSupprimer.addActionListener(e ->
             {
-                lstLignesAttributs.remove(this);
-                panelListeAttributs.remove(this);
+                lstAttributs.remove(this);
+                panelListeAttributs.remove(this.panel);
 
                 panelListeAttributs.revalidate();
                 panelListeAttributs.repaint();
             });
         }
-
-        public String getNom()
-        {
-            return this.txtNom.getText().trim();
-        }
-
-        public String getType()
-        {
-            return this.txtType.getText().trim();
-        }
-
-        public Visibilite getVisibilite()
-        {
-            return (Visibilite) this.cbVisibilite.getSelectedItem();
-        }
     }
 
 
-    /*=================================*/
-    /*===== LIGNE D'UNE METHODE =======*/
-    /*=================================*/
+    /*===== CLASSE INTERNE : LIGNE METHODE =====*/
 
-    private class LigneMethode extends JPanel
+    private class LigneMethode
     {
-        private JComboBox<Visibilite> cbVisibilite;
-        private JTextField txtNom;
-        private JTextField txtTypeRetour;
+        JPanel panel;
 
-        public LigneMethode()
+        JTextField txtNom;
+        JTextField txtType;
+
+        JComboBox<Visibilite> comboVisibilite;
+
+        LigneMethode()
         {
-            this.setLayout(new FlowLayout(FlowLayout.LEFT, 3, 3));
-
-            this.cbVisibilite = creerComboVisibilite();
+            this.panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
             this.txtNom = new JTextField(6);
-            this.txtTypeRetour = new JTextField(6);
+            this.txtType = new JTextField(6);
+
+            this.comboVisibilite = new JComboBox<>(
+                Visibilite.values()
+            );
 
             JButton btnSupprimer = new JButton("X");
 
-            this.add(this.cbVisibilite);
-            this.add(this.txtNom);
-            this.add(new JLabel("Retour :"));
-            this.add(this.txtTypeRetour);
-            this.add(btnSupprimer);
+            this.panel.add(this.txtNom);
+            this.panel.add(this.txtType);
+            this.panel.add(this.comboVisibilite);
+            this.panel.add(btnSupprimer);
 
             btnSupprimer.addActionListener(e ->
             {
-                lstLignesMethodes.remove(this);
-                panelListeMethodes.remove(this);
+                lstMethodes.remove(this);
+                panelListeMethodes.remove(this.panel);
 
                 panelListeMethodes.revalidate();
                 panelListeMethodes.repaint();
             });
         }
-
-        public String getNom()
-        {
-            return this.txtNom.getText().trim();
-        }
-
-        public String getTypeRetour()
-        {
-            return this.txtTypeRetour.getText().trim();
-        }
-
-        public Visibilite getVisibilite()
-        {
-            return (Visibilite) this.cbVisibilite.getSelectedItem();
-        }
-    }
-
-
-    /*==================================*/
-    /*===== COMBOBOX VISIBILITE ========*/
-    /*==================================*/
-
-    private JComboBox<Visibilite> creerComboVisibilite()
-    {
-        JComboBox<Visibilite> combo = new JComboBox<Visibilite>(
-            Visibilite.values()
-        );
-
-        combo.setRenderer(new DefaultListCellRenderer()
-        {
-            public Component getListCellRendererComponent(
-                JList<?> liste,
-                Object valeur,
-                int index,
-                boolean selectionne,
-                boolean focus)
-            {
-                super.getListCellRendererComponent(
-                    liste, valeur, index, selectionne, focus
-                );
-
-                Visibilite visibilite = (Visibilite) valeur;
-
-                if (visibilite != null)
-                {
-                    String nom = visibilite.getValeur();
-
-                    if (nom.isEmpty())
-                        nom = "package";
-
-                    setText(nom);
-                }
-
-                return this;
-            }
-        });
-
-        combo.setSelectedItem(Visibilite.PRIVATE);
-
-        return combo;
     }
 }

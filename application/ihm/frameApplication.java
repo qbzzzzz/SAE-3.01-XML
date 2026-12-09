@@ -19,7 +19,6 @@ public class frameApplication extends JFrame
     public frameApplication(Controleur ctrl)
     {
         this.setTitle("Editeur UML");
-
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         // Barre supérieure
@@ -31,18 +30,19 @@ public class frameApplication extends JFrame
         // Zone du diagramme
         PanelDiagramme diagramme = new PanelDiagramme();
 
+        // Création du projet et de ses classes
+        Projet projet = creerProjetExemple(diagramme);
+
         this.add(new JScrollPane(diagramme), BorderLayout.CENTER);
 
         // Arborescence
-        this.add(new PanelArborescence(creerProjetExemple()), BorderLayout.EAST);
+        this.add(new PanelArborescence(projet), BorderLayout.EAST);
 
-        // Affichage en plein écran
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
-
         this.setVisible(true);
     }
 
-    private Projet creerProjetExemple()
+    private Projet creerProjetExemple(PanelDiagramme diagramme)
     {
         Projet projet = new Projet("Exemple");
 
@@ -63,7 +63,6 @@ public class frameApplication extends JFrame
         methode1.setTypeRetour("String");
         methode1.setVisibilite(Visibilite.PUBLIC);
 
-
         // Création de la classe Etudiant
         Classe etudiant = new Classe("Etudiant");
 
@@ -81,10 +80,13 @@ public class frameApplication extends JFrame
         methode2.setTypeRetour("void");
         methode2.setVisibilite(Visibilite.PUBLIC);
 
-
         // Ajout des classes au projet
         projet.ajouterClasse(personne);
         projet.ajouterClasse(etudiant);
+
+        // Ajout des classes au diagramme
+        afficherClasse(diagramme, personne, 50, 50);
+        afficherClasse(diagramme, etudiant, 350, 50);
 
         // Création d'une relation entre les deux classes
         Relation relation = new Relation(
@@ -97,5 +99,40 @@ public class frameApplication extends JFrame
         projet.ajouterRelation(relation);
 
         return projet;
+    }
+
+    // Créer l'affichage graphique d'une classe
+    private void afficherClasse(
+        PanelDiagramme diagramme,
+        Classe classe,
+        int x,
+        int y
+    )
+    {
+        PanelClasse panel = new PanelClasse(classe.getNom());
+
+        // Affichage des attributs
+        for (Attribut attribut : classe.getAttributs())
+        {
+            String texte = attribut.getVisibilite().getSymbole()
+                + " " + attribut.getNom()
+                + " : " + attribut.getType();
+
+            panel.ajouterAttribut(texte);
+        }
+
+        // Affichage des méthodes
+        for (Methode methode : classe.getMethodes())
+        {
+            String texte = methode.getVisibilite().getSymbole()
+                + " " + methode.getNom()
+                + "(" + methode.getParametre() + ")"
+                + " : " + methode.getTypeRetour();
+
+            panel.ajouterMethode(texte);
+        }
+
+        // Ajout au diagramme avec les écouteurs de clic
+        diagramme.ajouterClasse(panel, x, y);
     }
 }
