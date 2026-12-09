@@ -7,7 +7,7 @@ import java.awt.event.*;
 import java.util.ArrayList;
 
 import application.Controleur;
-import application.metier.*;
+import application.metier.architecture_donnees.*;
 
 
 public class PanelModifClasses extends JPanel implements ActionListener

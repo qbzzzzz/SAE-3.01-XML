@@ -6,13 +6,13 @@ import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 
 import application.Controleur;
-import application.metier.Attribut;
-import application.metier.Classe;
-import application.metier.Methode;
-import application.metier.Projet;
-import application.metier.Relation;
-import application.metier.Visibilite;
-import application.metier.TypeRelation;
+import application.metier.architecture_donnees.Attribut;
+import application.metier.architecture_donnees.Classe;
+import application.metier.architecture_donnees.Methode;
+import application.metier.architecture_donnees.Projet;
+import application.metier.architecture_donnees.Relation;
+import application.metier.architecture_donnees.Visibilite;
+import application.metier.architecture_donnees.TypeRelation;
 
 public class frameApplication extends JFrame
 {
