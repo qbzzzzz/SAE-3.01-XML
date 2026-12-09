@@ -1,4 +1,4 @@
-package application.metier;
+package application.metier.architecture_donnees;
 
 public class Variable
 {
