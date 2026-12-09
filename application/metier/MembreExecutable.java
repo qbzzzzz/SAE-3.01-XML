@@ -29,6 +29,25 @@ public abstract class MembreExecutable
 	public Visibilite          getVisibilite() { return this.visibilite; }
 	public ArrayList<Variable> getParametres() { return this.parametres; }
 
+	public String getParametre()
+	{
+		String parametres = "";
+
+		for (int i = 0; i < this.parametres.size(); i++)
+		{
+			Variable variable = this.parametres.get(i);
+
+			parametres += variable.getType() + " " + variable.getNom();
+
+			if (i < this.parametres.size() - 1)
+			{
+				parametres += ", ";
+			}
+		}
+
+		return parametres;
+	}
+
 
 	/*===== SETTERS =====*/
 	public void setNom(String nom)                   { this.nom = nom;               }

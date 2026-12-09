@@ -84,7 +84,7 @@ public class PanelArborescence extends JPanel
         {
             Relation relation = (Relation) element;
             return relation.getNom() + " (" + relation.getType() + ") : "
-                    + relation.getClasseEnvoie() + " -> " + relation.getClasseRecois();
+                    + relation.getClasseDepart().getNom() + " -> " + relation.getClasseArrivee().getNom();
         }
         return String.valueOf(element);
     }
