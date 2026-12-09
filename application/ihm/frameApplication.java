@@ -6,7 +6,7 @@ import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 
 import application.Controleur;
-import application.metier.*;
+import application.metier.architecture_donnees.*;
 
 public class frameApplication extends JFrame
 {

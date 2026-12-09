@@ -1,6 +1,6 @@
 package application.ihm;
 
-import application.metier.*;
+import application.metier.architecture_donnees.*;
 import java.awt.Dimension;
 import java.util.List;
 import javax.swing.BorderFactory;

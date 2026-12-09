@@ -3,7 +3,7 @@ package application;
 import java.util.ArrayList;
 
 import application.ihm.frameApplication;
-import application.metier.*;
+import application.metier.architecture_donnees.*;
 
 public class Controleur
 {
