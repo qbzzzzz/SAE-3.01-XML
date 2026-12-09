@@ -307,7 +307,7 @@ public class Controleur
 	public void supprimerConstanteEnum(int i, int j) { this.getClasse(i).getConstantesEnum().remove( j ); }
 
 	public void ajouterValeurConstanteEnum(int i, int j)          { this.getConstanteEnum(i, j).ajouterString( "" );  }
-	public void supprimerValeurConstanteEnum(int i, int j, int k) { this.getConstanteEnum(i, j).supprimerString( k ); }
+	public void supprimerValeurConstanteEnum(int i, int j, int k) { this.getConstanteEnum(i, j).supprimerEnum( k ); }
 
 
 	/*========================*/

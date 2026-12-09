@@ -1,10 +1,6 @@
 package application.ihm;
 
-import application.metier.Attribut;
-import application.metier.Classe;
-import application.metier.Methode;
-import application.metier.Projet;
-import application.metier.Relation;
+import application.metier.*;
 import java.awt.Dimension;
 import java.util.List;
 import javax.swing.BorderFactory;
