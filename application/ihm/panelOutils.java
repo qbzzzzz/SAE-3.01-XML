@@ -30,7 +30,7 @@ public class panelOutils extends JPanel implements ActionListener
 		/*-------------------------------*/
 		this.setLayout(new GridBagLayout());
 
-		PanelModifClasses panelModifClass 		= new PanelModifClasses(this.frmAppli, this.ctrl);
+		PanelModifClasses panelModifClass   = new PanelModifClasses(frmAppli, ctrl);
 		PanelPropriete panelModifPropriete  = new PanelPropriete(this.frmAppli, this.ctrl);
 		PanelAffichage panelAffichage		= new PanelAffichage(this.frmAppli, this.ctrl);
 

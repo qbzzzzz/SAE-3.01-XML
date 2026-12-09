@@ -1,47 +1,53 @@
+
 package application.metier;
 
 import java.util.ArrayList;
 
 public class Methode extends MembreExecutable
 {
-	/*===== ATTRIBUTS =====*/
-	private String typeRetour;
+    /*===== ATTRIBUTS =====*/
+    private String typeRetour;
 
-	private boolean estAbstraite;
-	private boolean estStatic;
-	private boolean estFinal;
-
-
-	/*===== CONSTRUCTEURS =====*/
-	public Methode()
-	{
-		this("methode", Visibilite.PUBLIC, new ArrayList<Variable>(), "void", false, false, false);
-	}
-
-	public Methode(String nom, Visibilite visibilite, ArrayList<Variable> parametres,
-		String typeRetour, boolean estAbstraite, boolean estStatic, boolean estFinal)
-	{
-		super(nom, visibilite, parametres);
-
-		this.typeRetour   = typeRetour;
-		this.estAbstraite = estAbstraite;
-		this.estStatic    = estStatic;
-		this.estFinal     = estFinal;
-	}
+    private boolean estAbstraite;
+    private boolean estStatic;
+    private boolean estFinal;
 
 
-	/*===== GETTERS =====*/
-	public String  getTypeRetour() { return this.typeRetour;   }
+    /*===== CONSTRUCTEURS =====*/
+    public Methode()
+    {
+        this("methode", Visibilite.PUBLIC, new ArrayList<Variable>(), "void", false, false, false);
+    }
 
-	public boolean estAbstraite()  { return this.estAbstraite; }
-	public boolean estStatic()     { return this.estStatic;    }
-	public boolean estFinal()      { return this.estFinal;     }
+    public Methode(String nom, Visibilite visibilite, ArrayList<Variable> parametres,
+        String typeRetour, boolean estAbstraite, boolean estStatic, boolean estFinal)
+    {
+        super(nom, visibilite, parametres);
+
+        this.typeRetour   = typeRetour;
+        this.estAbstraite = estAbstraite;
+        this.estStatic    = estStatic;
+        this.estFinal     = estFinal;
+    }
 
 
-	/*===== SETTERS =====*/
-	public void setTypeRetour(String typeRetour)      { this.typeRetour   = typeRetour;   }
+    /*===== GETTERS =====*/
+    public String getTypeRetour() { return this.typeRetour; }
 
-	public void setEstAbstraite(boolean estAbstraite) { this.estAbstraite = estAbstraite; }
-	public void setEstStatic(boolean estStatic)       { this.estStatic    = estStatic;    }
-	public void setEstFinal(boolean estFinal)         { this.estFinal     = estFinal;     }
+    public boolean estAbstraite() { return this.estAbstraite; }
+    public boolean estStatic()    { return this.estStatic; }
+    public boolean estFinal()     { return this.estFinal; }
+
+    public boolean estPrive()
+    {
+        return this.getVisibilite() == Visibilite.PRIVATE;
+    }
+
+
+    /*===== SETTERS =====*/
+    public void setTypeRetour(String typeRetour)       { this.typeRetour = typeRetour; }
+
+    public void setEstAbstraite(boolean estAbstraite)  { this.estAbstraite = estAbstraite; }
+    public void setEstStatic(boolean estStatic)        { this.estStatic = estStatic; }
+    public void setEstFinal(boolean estFinal)          { this.estFinal = estFinal; }
 }
