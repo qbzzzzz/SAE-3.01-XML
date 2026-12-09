@@ -40,6 +40,9 @@
 <!ATTLIST relation
 	nom 			CDATA 											#REQUIRED
 	type_relation 	( ASSOCIATION | HERITAGE | DEPENDANCE )			#REQUIRED
-	classe_depart 	CDATA											#REQUIRED
-	classe_arrivee 	CDATA											#REQUIRED>
+	classe_depart 			CDATA									#REQUIRED
+	classe_arrivee 			CDATA									#REQUIRED
+	multiplicite_depart		CDATA									#REQUIRED
+	multiplicite_arrivee	CDATA									#REQUIRED>
+
 
