@@ -1,0 +1,14 @@
+# Fichiers compiles
+class/
+*.class
+
+# Liste de compilation generee automatiquement
+compile.list
+
+# Fichiers temporaires
+*.tmp
+*.log
+
+# Fichiers IDE
+.vscode/
+.idea/
