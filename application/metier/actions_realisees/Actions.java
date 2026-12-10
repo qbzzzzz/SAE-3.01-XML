@@ -2,74 +2,62 @@ package application.metier.actions_realisees;
 
 import java.util.ArrayList;
 
-public class Action
+public class Actions
 {
 	/*===== ATTRIBUTS =====*/
-	private ArrayList<Action> lstAction;
-	private int               actionActuelle;
-	private boolean           peutAnnuler;
-	private boolean           peutRetablir;
+	private final ArrayList<Action> lstAction;
+	private       int               actionActuelle;
 
 
 	/*===== CONSTRUCTEURS =====*/
-	public void Actions()
+	public Actions()
 	{
 		this.lstAction      = new ArrayList<Action>();
-		this.actionActuelle = true;
-		this.peutAnnuler    = false;
-		this.peutRetablir   = false;
+		this.actionActuelle = -1;
 	}
 
 
-	/*===== Methodes =====*/
-	public void AjouterAction(Action act)
-	{
-		if ( this.lstAction.get(this.actionActuelle + 1) != null )
-			for ( int cpt=this.actionActuelle; this.lstAction.get(cpt) == null; cpt++ )
-				this.lstAction.get(cpt) = null;
-		
-		this.lstAction.add(act);
-		this.peutAnnuler = true;
-	}
+	/*===== GETTERS =====*/
+	public boolean peutAnnuler()  { return this.actionActuelle > 0;                         }
+	public boolean peutRetablir() { return this.actionActuelle < this.lstAction.size() - 1; }
 
-	public Action Annuler()
+	public int     getActionActuelle() { return this.actionActuelle;   }
+	public int     getNbActions()      { return this.lstAction.size(); }
+
+
+	/*===== METHODES =====*/
+	public void ajouterAction(Action act)
 	{
-		if ( peutAnnuler )
+		while ( this.lstAction.size() > this.actionActuelle + 1 )
 		{
-			this.actionActuelle - 1;
-			
-			if ( actionActuelle == 0 )
-				this.peutAnnuler = false;
-			this.peutRetablir = true;
-			
-			return this.lstAction.get(this.actionActuelle);
+			this.lstAction.remove( this.lstAction.size() - 1 );
 		}
-		return null;
+
+		this.lstAction.add( act );
+		this.actionActuelle++;
 	}
 
-	public Action Retablir()
+	public Action annuler()
 	{
-		if ( peutRetablir )
-		{
-			this.actionActuelle + 1;
-			
-			if ( lstAction.get(actionActuelle + 1) == null )
-				this.peutRetablir = false;
-			this.peutAnnuler = true;
-			
-			return this.lstAction.get(this.actionActuelle);
-		}
-		return null;
+		if ( !this.peutAnnuler() ) return null;
+
+		this.actionActuelle--;
+
+		return this.lstAction.get( this.actionActuelle );
 	}
 
+	public Action retablir()
+	{
+		if ( !this.peutRetablir() ) return null;
+
+		this.actionActuelle++;
+
+		return this.lstAction.get( this.actionActuelle );
+	}
 
 	public void vider()
 	{
-		if ( this.lstAction.get(this.actionActuelle + 1) != null )
-			for ( int cpt=0; this.lstAction.get(cpt) == null; cpt++ )
-				this.lstAction.get(cpt) = null;
-		
-		this.peutAnnuler  = false;
-		this.peutRetablir = false;
+		this.lstAction.clear();
+		this.actionActuelle = -1;
 	}
 }

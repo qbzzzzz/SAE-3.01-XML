@@ -1,35 +1,22 @@
 package application.metier.actions_realisees;
 
+import application.metier.architecture_donnees.*;
+
 public class Action
 {
 	/*===== ATTRIBUTS =====*/
-	private Projet projet;
-	//private POINT DE VUE
+	private final Projet projet;
+	// Future point de vue
 
 
 	/*===== CONSTRUCTEURS =====*/
-	public void Action(Projet projet)
+	public Action(Projet projet)
 	{
-		this.projet = projet;
+		this.projet = null;
+		//this.projet = projet.copier();
 	}
-	
-	/* Future contructeur avec autre parametre
-	public void Action()
-	{
-		this. = 
-	}*/
 
 
-	/*===== Getter =====*/
-	public Projet getProjet() { return this.projet; }
-	// FutureParametre
-
-
-	/*===== Setter =====*/
-	public void setProjet(Projet projet) { this.projet = projet; }
-	// FutureParametre
-
-
-	/*===== Methodes =====*/
-	
+	/*===== GETTERS =====*/
+	//public Projet getProjet() { return this.projet.copier(); }
 }
