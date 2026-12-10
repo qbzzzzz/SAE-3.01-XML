@@ -2,16 +2,14 @@ package application.metier.actions_realisees;
 
 import java.util.ArrayList;
 
-import application.metier.architecture_donnees.Projet;
-
 public class Actions
 {
 	/*===== ATTRIBUTS =====*/
 	private final ArrayList<Action> lstAction;
-	private int                     actionActuelle;   // -1 = historique vide
+	private       int               actionActuelle;
 
 
-	/*===== CONSTRUCTEUR =====*/
+	/*===== CONSTRUCTEURS =====*/
 	public Actions()
 	{
 		this.lstAction      = new ArrayList<Action>();
@@ -19,41 +17,42 @@ public class Actions
 	}
 
 
-	/*===== ETAT =====*/
-	public boolean peutAnnuler()  { return this.actionActuelle > 0;                        }
+	/*===== GETTERS =====*/
+	public boolean peutAnnuler()  { return this.actionActuelle > 0;                         }
 	public boolean peutRetablir() { return this.actionActuelle < this.lstAction.size() - 1; }
+
+	public int     getActionActuelle() { return this.actionActuelle;   }
+	public int     getNbActions()      { return this.lstAction.size(); }
 
 
 	/*===== METHODES =====*/
-	public void ajouterAction(Projet projet)
+	public void ajouterAction(Action act)
 	{
-		// On efface le "futur" : les actions qui avaient ete annulees
 		while ( this.lstAction.size() > this.actionActuelle + 1 )
+		{
 			this.lstAction.remove( this.lstAction.size() - 1 );
+		}
 
-		// On garde une COPIE, pour que l'historique ne change pas quand le projet change
-		this.lstAction.add( new Action( new Projet(projet) ) );
-		this.actionActuelle = this.lstAction.size() - 1;
+		this.lstAction.add( act );
+		this.actionActuelle++;
 	}
 
-	// Retourne l'etat precedent du projet, ou null s'il n'y en a pas
-	public Projet annuler()
+	public Action annuler()
 	{
-		if ( !this.peutAnnuler() )
-			return null;
+		if ( !this.peutAnnuler() ) return null;
 
 		this.actionActuelle--;
-		return new Projet( this.lstAction.get(this.actionActuelle).getProjet() );
+
+		return this.lstAction.get( this.actionActuelle );
 	}
 
-	// Retourne l'etat suivant du projet, ou null s'il n'y en a pas
-	public Projet retablir()
+	public Action retablir()
 	{
-		if ( !this.peutRetablir() )
-			return null;
+		if ( !this.peutRetablir() ) return null;
 
 		this.actionActuelle++;
-		return new Projet( this.lstAction.get(this.actionActuelle).getProjet() );
+
+		return this.lstAction.get( this.actionActuelle );
 	}
 
 	public void vider()

@@ -1,11 +1,13 @@
 package application;
 
-import java.util.ArrayList;
-
-import application.ihm.frameApplication;
 import application.metier.architecture_donnees.*;
 import application.metier.actions_realisees.*;
 import application.metier.xml.*;
+
+import application.ihm.frameApplication;
+
+import java.util.ArrayList;
+
 
 public class Controleur
 {
@@ -13,9 +15,9 @@ public class Controleur
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
 
+	private Projet           projet;
 	private frameApplication ihm;
 	private final Actions    actions;
-	private Projet           projet;
 
 
 	/*=========================*/
@@ -24,9 +26,9 @@ public class Controleur
 
 	public Controleur()
 	{
-		this.actions = new Actions();
-		this.projet  = new Projet("Nouveau projet"); // projet vide : l'IHM en a besoin des sa creation
+		this.projet  = new Projet();
 		this.ihm     = new frameApplication(this);
+		this.actions = new Actions();
 	}
 
 
@@ -574,7 +576,7 @@ public class Controleur
 	public void ouvrir(String fichier)
 	{
 		this.projet = new Projet( this.lireFichier(fichier) );
-		this.ihm.majProjet();   // redessine le diagramme ET l'arborescence
+		this.ihm.majProjet();
 		this.actions.vider();
 		this.actions.ajouterAction(this.projet);
 	}
@@ -586,7 +588,7 @@ public class Controleur
 
 		return new Projet(fichier, lecture.getClasses(), lecture.getRelations());
 	}
-
+	
 	/*================*/
 	/*===== MAIN =====*/
 	/*================*/

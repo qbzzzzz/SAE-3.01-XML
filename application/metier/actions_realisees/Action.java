@@ -1,14 +1,22 @@
 package application.metier.actions_realisees;
 
-import application.metier.architecture_donnees.Projet;
+import application.metier.architecture_donnees.*;
 
 public class Action
 {
-	private Projet projet;
+	/*===== ATTRIBUTS =====*/
+	private final Projet projet;
+	// Future point de vue
+
+
+	/*===== CONSTRUCTEURS =====*/
 	public Action(Projet projet)
 	{
-		this.projet = projet;
+		this.projet = null;
+		//this.projet = projet.copier();
 	}
 
-	public Projet getProjet() { return this.projet; }
+
+	/*===== GETTERS =====*/
+	//public Projet getProjet() { return this.projet.copier(); }
 }
