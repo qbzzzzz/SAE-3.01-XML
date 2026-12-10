@@ -4,35 +4,42 @@ set -e
 
 cd "$(dirname "$0")"
 
-# Bibliotheque jdom2 (a mettre dans le dossier lib/ du projet)
+# Bibliotheque JDOM2
 JDOM="lib/jdom-2.0.6.1.jar"
 
 if [ ! -f "$JDOM" ]
 then
-	echo "Erreur : $JDOM introuvable. Copie jdom-2.0.6.1.jar dans le dossier lib/"
+	echo "Erreur : $JDOM introuvable."
 	exit 1
 fi
 
-echo "./application/Controleur.java"      > compile.list
-echo ""                                  >> compile.list
-find ./application/ihm -name "*.java"    >> compile.list
-echo ""                                  >> compile.list
-find ./application/metier -name "*.java" >> compile.list
+# Liste des fichiers Java dans le compile.list
+echo "./application/Controleur.java"      > lib/compile.list
+echo ""                                  >> lib/compile.list
+find ./application/ihm -name "*.java"    >> lib/compile.list
+echo ""                                  >> lib/compile.list
+find ./application/metier -name "*.java" >> lib/compile.list
 
-# Compilation (avec jdom2)
+# Compilation
 rm -rf class
-mkdir -p class
-javac -cp ".:$JDOM" -d class @compile.list
+mkdir class
+
+javac -cp "$JDOM" -d class @lib/compile.list
 
 echo "Compilation terminee."
 
-# On met les classes de jdom2 DANS le jar, pour que "java -jar" marche tout seul
+# Integration de JDOM2
 cd class
 jar xf "../$JDOM"
-rm -rf META-INF
+
+rm -f META-INF/MANIFEST.MF
+rm -f META-INF/*.SF META-INF/*.RSA META-INF/*.DSA META-INF/*.EC
+
 cd ..
 
 # Creation du JAR
 jar cfe ProjetUML.jar application.Controleur -C class .
 
-echo "ProjetUML.jar cree avec succes."
+echo "Creation de ProjetUML.jar termine."
+
+java -jar ProjetUML.jar
