@@ -36,7 +36,7 @@ public class Action
 	{
 		if ( peutAnnuler )
 		{
-			this.actionActuelle - 1
+			this.actionActuelle - 1;
 			
 			if ( actionActuelle == 0 )
 				this.peutAnnuler = false;
@@ -51,7 +51,7 @@ public class Action
 	{
 		if ( peutRetablir )
 		{
-			this.actionActuelle + 1
+			this.actionActuelle + 1;
 			
 			if ( lstAction.get(actionActuelle + 1) == null )
 				this.peutRetablir = false;

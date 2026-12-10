@@ -10,7 +10,7 @@ public class Action
 	/*===== CONSTRUCTEURS =====*/
 	public void Action(Projet projet)
 	{
-		this.projet = projet
+		this.projet = projet;
 	}
 	
 	/* Future contructeur avec autre parametre
@@ -21,12 +21,12 @@ public class Action
 
 
 	/*===== Getter =====*/
-	public Projet getProjet() { return this.projet }
+	public Projet getProjet() { return this.projet; }
 	// FutureParametre
 
 
 	/*===== Setter =====*/
-	public void setProjet(Projet projet) { this.projet = projet }
+	public void setProjet(Projet projet) { this.projet = projet; }
 	// FutureParametre
 
 
