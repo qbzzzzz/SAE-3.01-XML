@@ -12,6 +12,8 @@ import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
+import application.metier.architecture_donnees.*;
+
 public class PanelDiagramme extends JPanel
 {
     private PanelClasse classeSelectionnee;
@@ -23,6 +25,79 @@ public class PanelDiagramme extends JPanel
         this.setPreferredSize(new Dimension(1200, 800));
 
         this.classeSelectionnee = null;
+    }
+
+    // Afficher toutes les classes d'un projet (3 par ligne)
+    public void afficherProjet(Projet projet)
+    {
+        // On vide le diagramme
+        this.removeAll();
+        this.classeSelectionnee = null;
+
+        int x = 20;
+        int y = 20;
+        int hauteurMax = 0;
+        int nb = 0;
+
+        for (Classe c : projet.getClasses())
+        {
+            PanelClasse panel = this.creerPanelClasse(c);
+
+            this.ajouterClasse(panel, x, y);
+
+            x = x + panel.getLargeur() + 120;
+            if (panel.getHeight() > hauteurMax)
+                hauteurMax = panel.getHeight();
+
+            nb++;
+            if (nb % 3 == 0)
+            {
+                x = 20;
+                y = y + hauteurMax + 80;
+                hauteurMax = 0;
+            }
+        }
+
+        this.revalidate();
+        this.repaint();
+    }
+
+    // Transforme une Classe du metier en PanelClasse
+    private PanelClasse creerPanelClasse(Classe c)
+    {
+        String titre = c.getNom();
+
+        if (c.getDeclaration() == Declaration.INTERFACE) titre = "<<interface>> " + titre;
+        if (c.getDeclaration() == Declaration.ENUM)      titre = "<<enumeration>> " + titre;
+        if (c.estAbstraite())                            titre = titre + " {abstract}";
+
+        PanelClasse panel = new PanelClasse(titre);
+
+        for (ConstanteEnum ce : c.getConstantesEnum())
+            panel.ajouterAttribut(ce.getNom());
+
+        for (Attribut a : c.getAttributs())
+        {
+            String texte = a.getVisibilite().getSymbole() + " " + a.getNom() + " : " + a.getType();
+
+            if (a.estStatic()) texte = texte + " {static}";
+            if (a.estFinal())  texte = texte + " {frozen}";
+
+            panel.ajouterAttribut(texte);
+        }
+
+        for (Methode m : c.getMethodes())
+        {
+            String texte = m.getVisibilite().getSymbole() + " " + m.getNom() + "(" + m.getParametre() + ")";
+
+            if (!m.getTypeRetour().equals("void")) texte = texte + " : " + m.getTypeRetour();
+            if (m.estStatic())                     texte = texte + " {static}";
+            if (m.estAbstraite())                  texte = texte + " {abstract}";
+
+            panel.ajouterMethode(texte);
+        }
+
+        return panel;
     }
 
     // Ajouter une classe

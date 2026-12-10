@@ -23,7 +23,7 @@ public class Controleur
 
 	public Controleur()
 	{
-		this.projet = null;
+		this.projet = new Projet("Nouveau projet");
 		this.ihm    = new frameApplication(this);
 	}
 
@@ -347,9 +347,26 @@ public class Controleur
 	/*===== LectureXML =====*/
 	/*======================*/
 
+	public Projet getProjet()
+	{
+		return this.projet;
+	}
+
+	// Appelee par le bouton "Ouvrir"
+	public void ouvrir(String fichier)
+	{
+		this.projet = this.lireFichier(fichier);
+		this.ihm.majProjet();
+	}
+
+
+	private Projet lireFichier(String fichier)
+	{
+		LectureXML lecture = new LectureXML(fichier);
+
+		return new Projet(fichier, lecture.getClasses(), lecture.getRelations());
+	}
 	
-
-
 	/*================*/
 	/*===== MAIN =====*/
 	/*================*/

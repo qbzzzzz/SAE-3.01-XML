@@ -23,6 +23,8 @@ public class panelGestion extends JPanel implements ActionListener
 
 	public panelGestion(frameApplication frmAppli, Controleur ctrl)
     {
+		this.frmAppli = frmAppli;
+		this.ctrl     = ctrl;
 
 		/*-------------------------*/
 		/* Création des composants */
@@ -78,7 +80,14 @@ public class panelGestion extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
     {
-		if (e.getSource() == this.btnOuvrir)			{System.out.println("Ouvrir");}
+		if (e.getSource() == this.btnOuvrir)
+		{
+			// Fenetre de choix du fichier, ouverte dans le dossier des XML
+			JFileChooser choix = new JFileChooser("application/xml");
+
+			if (choix.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
+				this.ctrl.ouvrir(choix.getSelectedFile().getPath());
+		}
 		if (e.getSource() == this.btnEnregistrer)		{System.out.println("Enregistrer");}
 		if (e.getSource() == this.btnEnregistrerSous)	{System.out.println("Enregistrer Sous");}
 		if (e.getSource() == this.btnExporterPdf)		{System.out.println("Exporter PDF");}

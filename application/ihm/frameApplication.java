@@ -1,4 +1,3 @@
-
 package application.ihm;
 
 import javax.swing.JFrame;
@@ -10,8 +9,16 @@ import application.metier.architecture_donnees.*;
 
 public class frameApplication extends JFrame
 {
+    private Controleur        ctrl;
+
+    private PanelDiagramme    diagramme;
+    private PanelArborescence panelArborescence;
+
+
     public frameApplication(Controleur ctrl)
     {
+        this.ctrl = ctrl;
+
         this.setTitle("Editeur UML");
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
@@ -21,112 +28,35 @@ public class frameApplication extends JFrame
         // Barre latérale
         this.add(new panelOutils(this, ctrl), BorderLayout.WEST);
 
-        // Zone du diagramme
-        PanelDiagramme diagramme = new PanelDiagramme();
+        // Zone du diagramme (vide au démarrage)
+        this.diagramme = new PanelDiagramme();
+        this.diagramme.afficherProjet(ctrl.getProjet());
 
-        // Création du projet et de ses classes
-        Projet projet = creerProjetExemple(diagramme);
-
-        this.add(new JScrollPane(diagramme), BorderLayout.CENTER);
+        this.add(new JScrollPane(this.diagramme), BorderLayout.CENTER);
 
         // Arborescence
-        this.add(new PanelArborescence(projet), BorderLayout.EAST);
+        this.panelArborescence = new PanelArborescence(ctrl.getProjet());
+        this.add(this.panelArborescence, BorderLayout.EAST);
 
         this.setExtendedState(JFrame.MAXIMIZED_BOTH);
         this.setVisible(true);
     }
 
-    private Projet creerProjetExemple(PanelDiagramme diagramme)
+
+    // Appelée après "Ouvrir" : affiche le nouveau projet
+    public void majProjet()
     {
-        Projet projet = new Projet("Exemple");
+        Projet projet = this.ctrl.getProjet();
 
-        // Création de la classe Personne
-        Classe personne = new Classe("Personne");
+        // Diagramme
+        this.diagramme.afficherProjet(projet);
 
-        personne.ajouterAttribut();
+        // Arborescence : on remplace l'ancienne par une nouvelle
+        this.remove(this.panelArborescence);
+        this.panelArborescence = new PanelArborescence(projet);
+        this.add(this.panelArborescence, BorderLayout.EAST);
 
-        Attribut attribut1 = personne.getAttributs().get(0);
-        attribut1.setNom("nom");
-        attribut1.setType("String");
-        attribut1.setVisibilite(Visibilite.PRIVATE);
-
-        personne.ajouterMethode();
-
-        Methode methode1 = personne.getMethodes().get(0);
-        methode1.setNom("getNom");
-        methode1.setTypeRetour("String");
-        methode1.setVisibilite(Visibilite.PUBLIC);
-
-        // Création de la classe Etudiant
-        Classe etudiant = new Classe("Etudiant");
-
-        etudiant.ajouterAttribut();
-
-        Attribut attribut2 = etudiant.getAttributs().get(0);
-        attribut2.setNom("numero");
-        attribut2.setType("int");
-        attribut2.setVisibilite(Visibilite.PRIVATE);
-
-        etudiant.ajouterMethode();
-
-        Methode methode2 = etudiant.getMethodes().get(0);
-        methode2.setNom("sinscrire");
-        methode2.setTypeRetour("void");
-        methode2.setVisibilite(Visibilite.PUBLIC);
-
-        // Ajout des classes au projet
-        projet.ajouterClasse(personne);
-        projet.ajouterClasse(etudiant);
-
-        // Ajout des classes au diagramme
-        afficherClasse(diagramme, personne, 50, 50);
-        afficherClasse(diagramme, etudiant, 350, 50);
-
-        // Création d'une relation entre les deux classes
-        Relation relation = new Relation(
-            "inscription",
-            TypeRelation.ASSOCIATION,
-            etudiant,
-            personne
-        );
-
-        projet.ajouterRelation(relation);
-
-        return projet;
-    }
-
-    // Créer l'affichage graphique d'une classe
-    private void afficherClasse(
-        PanelDiagramme diagramme,
-        Classe classe,
-        int x,
-        int y
-    )
-    {
-        PanelClasse panel = new PanelClasse(classe.getNom());
-
-        // Affichage des attributs
-        for (Attribut attribut : classe.getAttributs())
-        {
-            String texte = attribut.getVisibilite().getSymbole()
-                + " " + attribut.getNom()
-                + " : " + attribut.getType();
-
-            panel.ajouterAttribut(texte);
-        }
-
-        // Affichage des méthodes
-        for (Methode methode : classe.getMethodes())
-        {
-            String texte = methode.getVisibilite().getSymbole()
-                + " " + methode.getNom()
-                + "(" + methode.getParametre() + ")"
-                + " : " + methode.getTypeRetour();
-
-            panel.ajouterMethode(texte);
-        }
-
-        // Ajout au diagramme avec les écouteurs de clic
-        diagramme.ajouterClasse(panel, x, y);
+        this.revalidate();
+        this.repaint();
     }
 }

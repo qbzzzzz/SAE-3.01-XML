@@ -1,0 +1,97 @@
+<diagramme>
+
+    <!-- Classe abstraite : propriété {abstract} -->
+    <classe nom="Personne" visibilite="public" position_x="350" position_y="20">
+        <propriete>abstract</propriete>
+
+        <attribut nom="nom"     type="String" visibilite="#"/>
+        <attribut nom="prenoms" type="String" visibilite="protected" multiplicite="1..3"/>
+
+        <methode  nom="getNom"         type="String" visibilite="+"/>
+        <methode  nom="getDescription" type="String" visibilite="public">
+            <propriete>abstract</propriete>
+        </methode>
+    </classe>
+
+    <!-- Classe qui ne peut pas avoir de sous-classe : {leaf} -->
+    <classe nom="Adherent" visibilite="public" position_x="350" position_y="220">
+        <propriete>leaf</propriete>
+
+        <attribut nom="id" type="int" visibilite="private">
+            <stereotype>id</stereotype>
+            <propriete>frozen</propriete>
+        </attribut>
+
+        <!-- Attribut de classe (static) -->
+        <attribut nom="nbAdherents" type="int" visibilite="-">
+            <propriete>static</propriete>
+        </attribut>
+
+        <!-- Constante : {frozen} + nom en majuscules -->
+        <attribut nom="MAX_EMPRUNTS" type="int" visibilite="public">
+            <propriete>static</propriete>
+            <propriete>frozen</propriete>
+        </attribut>
+
+        <attribut nom="emprunts" type="Emprunt" visibilite="private" multiplicite="0..*">
+            <propriete>ordered</propriete>
+        </attribut>
+
+        <methode nom="getNbAdherents" type="int" visibilite="public">
+            <propriete>static</propriete>
+        </methode>
+        <methode nom="getEmprunts" type="Emprunt" visibilite="public" multiplicite="0..*"/>
+        <methode nom="renouveler" visibilite="public" parametre="emprunt : Emprunt"/>
+    </classe>
+
+    <classe nom="Emprunt" position_x="350" position_y="420">
+        <attribut nom="dateEmprunt" type="LocalDate"/>
+        <attribut nom="livres"      type="Livre" multiplicite="2..5"/>
+        <methode  nom="terminer"/>
+    </classe>
+
+    <classe nom="Livre" position_x="700" position_y="220">
+        <attribut nom="isbn" type="String">
+            <propriete>frozen</propriete>
+        </attribut>
+        <attribut nom="titre" type="String">
+            <propriete>read only</propriete>
+        </attribut>
+        <methode nom="estDisponible" type="boolean"/>
+    </classe>
+
+    <!-- Interface : stéréotype <<interface>> -->
+    <classe nom="Empruntable" position_x="700" position_y="20">
+        <stereotype>interface</stereotype>
+        <methode nom="estDisponible" type="boolean">
+            <propriete>abstract</propriete>
+        </methode>
+    </classe>
+
+    <!-- Énumération : stéréotype <<enumeration>> -->
+    <classe nom="Statut" position_x="700" position_y="420">
+        <stereotype>enumeration</stereotype>
+        <attribut nom="EN_COURS" type="Statut" visibilite="public">
+            <propriete>static</propriete>
+            <propriete>frozen</propriete>
+        </attribut>
+        <attribut nom="TERMINE" type="Statut" visibilite="public">
+            <propriete>static</propriete>
+            <propriete>frozen</propriete>
+        </attribut>
+    </classe>
+
+    <relation type_relation="heritage"       classe_depart="Adherent" classe_arrivee="Personne"/>
+    <relation type_relation="implementation" classe_depart="Livre"    classe_arrivee="Empruntable"/>
+
+    <relation nom="effectue" type_relation="association"
+              classe_depart="Adherent"   classe_arrivee="Emprunt"
+              multiplicite_depart="1"    multiplicite_arrivee="0..*"/>
+
+    <relation nom="concerne" type_relation="association"
+              classe_depart="Emprunt"    classe_arrivee="Livre"
+              multiplicite_depart="0..*" multiplicite_arrivee="2..5"/>
+
+    <relation type_relation="dependance" classe_depart="Emprunt" classe_arrivee="Statut"/>
+
+</diagramme>

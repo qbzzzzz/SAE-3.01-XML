@@ -27,6 +27,7 @@ public class PanelClasse extends JPanel
         // Nom de la classe
         this.panelNom = new JPanel();
         this.panelNom.setBackground(new Color(235, 236, 242));
+        this.panelNom.setAlignmentX(LEFT_ALIGNMENT);
         this.panelNom.setBorder(
             BorderFactory.createEmptyBorder(8, 10, 8, 10)
         );
@@ -70,6 +71,7 @@ public class PanelClasse extends JPanel
 
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
         section.setBackground(Color.WHITE);
+        section.setAlignmentX(LEFT_ALIGNMENT);
 
         section.setBorder(
             BorderFactory.createEmptyBorder(6, 10, 6, 10)
@@ -93,6 +95,7 @@ public class PanelClasse extends JPanel
         JPanel ligne = new JPanel();
 
         ligne.setBackground(Color.LIGHT_GRAY);
+        ligne.setAlignmentX(LEFT_ALIGNMENT);
         ligne.setPreferredSize(new Dimension(1, 1));
         ligne.setMinimumSize(new Dimension(1, 1));
         ligne.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
