@@ -4,6 +4,7 @@ import java.util.ArrayList;
 
 import application.ihm.frameApplication;
 import application.metier.architecture_donnees.*;
+import application.metier.actions_realisees.*;
 import application.metier.xml.*;
 
 public class Controleur
