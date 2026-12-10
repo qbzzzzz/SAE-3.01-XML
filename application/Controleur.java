@@ -14,6 +14,7 @@ public class Controleur
 	/*=====================*/
 
 	private frameApplication ihm;
+	private final Actions    actions;
 	private Projet           projet;
 
 
@@ -23,8 +24,8 @@ public class Controleur
 
 	public Controleur()
 	{
-		this.projet = new Projet("Nouveau projet");
-		this.ihm    = new frameApplication(this);
+		this.ihm     = new frameApplication(this);
+		this.actions = new Actions();
 	}
 
 
@@ -355,8 +356,10 @@ public class Controleur
 	// Appelee par le bouton "Ouvrir"
 	public void ouvrir(String fichier)
 	{
-		this.projet = this.lireFichier(fichier);
+		this.projet = new Projet( this.lireFichier(fichier) );
 		this.ihm.majProjet();
+		this.actions.vider();
+		this.actions.ajouterAction(this.projet);
 	}
 
 
