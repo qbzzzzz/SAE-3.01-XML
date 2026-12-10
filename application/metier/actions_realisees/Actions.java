@@ -27,7 +27,9 @@ public class Action
 		if ( this.lstAction.get(this.actionActuelle + 1) != null )
 			for ( int cpt=this.actionActuelle; this.lstAction.get(cpt) == null; cpt++ )
 				this.lstAction.get(cpt) = null;
+		
 		this.lstAction.add(act);
+		this.peutAnnuler = true;
 	}
 
 	public Action Annuler()
@@ -35,6 +37,11 @@ public class Action
 		if ( peutAnnuler )
 		{
 			this.actionActuelle - 1
+			
+			if ( actionActuelle == 0 )
+				this.peutAnnuler = false;
+			this.peutRetablir = true;
+			
 			return this.lstAction.get(this.actionActuelle);
 		}
 		return null;
@@ -45,6 +52,11 @@ public class Action
 		if ( peutRetablir )
 		{
 			this.actionActuelle + 1
+			
+			if ( lstAction.get(actionActuelle + 1) == null )
+				this.peutRetablir = false;
+			this.peutAnnuler = true;
+			
 			return this.lstAction.get(this.actionActuelle);
 		}
 		return null;
@@ -56,5 +68,8 @@ public class Action
 		if ( this.lstAction.get(this.actionActuelle + 1) != null )
 			for ( int cpt=0; this.lstAction.get(cpt) == null; cpt++ )
 				this.lstAction.get(cpt) = null;
+		
+		this.peutAnnuler  = false;
+		this.peutRetablir = false;
 	}
 }
