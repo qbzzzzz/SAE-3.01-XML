@@ -170,7 +170,7 @@ public class PanelDiagramme extends JPanel
         {
             classe.setBorder(new LineBorder(Color.BLUE, 3));
 
-            System.out.println("Classe sélectionnée : " + classe.getClass().getSimpleName());
+            System.out.println("Classe sélectionnée : " + classe.getNom());
         }
 
         this.repaint();

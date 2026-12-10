@@ -144,4 +144,14 @@ public class PanelClasse extends JPanel
     {
         return this.largeur;
     }
+
+    public int getHauteur()
+    {
+        return this.getPreferredSize().height;
+    }
+
+    public String getNom()
+    {
+        return panelNom.getComponent(0) instanceof JLabel ? ((JLabel) panelNom.getComponent(0)).getText() : "";
+    }
 }
