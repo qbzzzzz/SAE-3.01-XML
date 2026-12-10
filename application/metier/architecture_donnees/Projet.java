@@ -4,13 +4,18 @@ import java.util.ArrayList;
 
 public class Projet
 {
-	/*===== ATTRIBUTS =====*/
+	/*===== ATTRIBUTS =====*/	
 	private       String              nom;
 	private final ArrayList<Classe>   lstClasse;
 	private final ArrayList<Relation> lstRelation;
 
 
 	/*===== CONSTRUCTEURS =====*/
+	public Projet(Projet autre)
+	{
+		this(autre.nom, autre.lstClasse, autre.lstRelation);
+	}
+
 	public Projet()
 	{
 		this("Projet");

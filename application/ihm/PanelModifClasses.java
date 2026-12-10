@@ -1,4 +1,3 @@
-
 package application.ihm;
 
 import javax.swing.*;
@@ -34,10 +33,6 @@ public class PanelModifClasses extends JPanel implements ActionListener
     private ArrayList<LigneAttribut> lstAttributs;
     private ArrayList<LigneMethode> lstMethodes;
 
-    // Classes créées
-    private ArrayList<Classe> lstClasses;
-    private ArrayList<PanelClasse> lstPanelsClasses;
-
 
     /*===== CONSTRUCTEUR =====*/
 
@@ -48,9 +43,6 @@ public class PanelModifClasses extends JPanel implements ActionListener
 
         this.lstAttributs = new ArrayList<>();
         this.lstMethodes = new ArrayList<>();
-
-        this.lstClasses = new ArrayList<>();
-        this.lstPanelsClasses = new ArrayList<>();
 
         this.setLayout(new BorderLayout());
 
@@ -223,10 +215,10 @@ public class PanelModifClasses extends JPanel implements ActionListener
             return;
         }
 
-        // Vérifier que le nom n'est pas déjà utilisé
-        for (Classe c : this.lstClasses)
+        // Vérifier que le nom n'est pas déjà utilisé (dans le modèle)
+        for (int c = 0; c < this.ctrl.getNbClasses(); c++)
         {
-            if (c.getNom().equals(nom))
+            if (this.ctrl.getNomClasse(c).equals(nom))
             {
                 JOptionPane.showMessageDialog(this,
                     "Une classe porte déjà ce nom.");
@@ -235,29 +227,40 @@ public class PanelModifClasses extends JPanel implements ActionListener
             }
         }
 
-        // Créer l'objet Classe
-        Classe classe = new Classe(nom);
+        // Vérifier le diagramme AVANT de toucher au modèle
+        PanelDiagramme diagramme = trouverDiagramme();
+
+        if (diagramme == null)
+        {
+            JOptionPane.showMessageDialog(this,
+                "Impossible de trouver le diagramme.");
+
+            return;
+        }
+
+        // Créer la classe dans le modèle (via le contrôleur)
+        this.ctrl.ajouterClasse();
+
+        int i = this.ctrl.getNbClasses() - 1;
+
+        this.ctrl.setNomClasse(i, nom);
 
         // Ajouter les attributs
         for (LigneAttribut ligne : this.lstAttributs)
         {
-            String nomAttribut = ligne.txtNom.getText().trim();
+            String nomAttribut  = ligne.txtNom.getText().trim();
             String typeAttribut = ligne.txtType.getText().trim();
 
             if (!nomAttribut.isEmpty() && !typeAttribut.isEmpty())
             {
-                classe.ajouterAttribut();
+                this.ctrl.ajouterAttribut(i);
 
-                Attribut attribut = classe.getAttributs().get(
-                    classe.getAttributs().size() - 1
-                );
+                int j = this.ctrl.getNbAttributs(i) - 1;
 
-                attribut.setNom(nomAttribut);
-                attribut.setType(typeAttribut);
-
-                attribut.setVisibilite(
-                    (Visibilite) ligne.comboVisibilite.getSelectedItem()
-                );
+                this.ctrl.setNomAttribut(i, j, nomAttribut);
+                this.ctrl.setTypeAttribut(i, j, typeAttribut);
+                this.ctrl.setVisibiliteAttribut(i, j,
+                    (Visibilite) ligne.comboVisibilite.getSelectedItem());
             }
         }
 
@@ -269,75 +272,29 @@ public class PanelModifClasses extends JPanel implements ActionListener
 
             if (!nomMethode.isEmpty())
             {
-                classe.ajouterMethode();
-
-                Methode methode = classe.getMethodes().get(
-                    classe.getMethodes().size() - 1
-                );
-
-                methode.setNom(nomMethode);
-
                 if (typeRetour.isEmpty())
                 {
                     typeRetour = "void";
                 }
 
-                methode.setTypeRetour(typeRetour);
+                this.ctrl.ajouterMethode(i);
 
-                methode.setVisibilite(
-                    (Visibilite) ligne.comboVisibilite.getSelectedItem()
-                );
+                int j = this.ctrl.getNbMethodes(i) - 1;
+
+                this.ctrl.setNomMethode(i, j, nomMethode);
+                this.ctrl.setTypeRetourMethode(i, j, typeRetour);
+                this.ctrl.setVisibiliteMethode(i, j,
+                    (Visibilite) ligne.comboVisibilite.getSelectedItem());
             }
         }
 
-        // Créer l'affichage graphique de la classe
-        PanelClasse panelClasse = new PanelClasse(classe.getNom());
+        // Afficher la classe du modèle dans le diagramme
+        Classe classe = this.ctrl.getProjet().getClasse(i);
 
-        // Afficher les attributs
-        for (Attribut attribut : classe.getAttributs())
-        {
-            String texte = attribut.getVisibilite().getSymbole()
-                + " " + attribut.getNom()
-                + " : " + attribut.getType();
+        int x = 50 + (i % 3) * 250;
+        int y = 50 + (i / 3) * 250;
 
-            panelClasse.ajouterAttribut(texte);
-        }
-
-        // Afficher les méthodes
-        for (Methode methode : classe.getMethodes())
-        {
-            String texte = methode.getVisibilite().getSymbole()
-                + " " + methode.getNom()
-                + "(" + methode.getParametre() + ")"
-                + " : " + methode.getTypeRetour();
-
-            panelClasse.ajouterMethode(texte);
-        }
-
-        // Enregistrer la classe
-        this.lstClasses.add(classe);
-        this.lstPanelsClasses.add(panelClasse);
-
-        // Ajouter la classe au diagramme
-        PanelDiagramme diagramme = trouverDiagramme();
-
-        if (diagramme == null)
-        {
-            JOptionPane.showMessageDialog(this,
-                "Impossible de trouver le diagramme.");
-
-            this.lstClasses.remove(classe);
-            this.lstPanelsClasses.remove(panelClasse);
-
-            return;
-        }
-
-        int numero = this.lstClasses.size() - 1;
-
-        int x = 50 + (numero % 3) * 250;
-        int y = 50 + (numero / 3) * 250;
-
-        diagramme.ajouterClasse(panelClasse, x, y);
+        PanelClasse panelClasse = diagramme.ajouterClasseDuProjet(classe, x, y);
 
         // Sélectionner automatiquement la nouvelle classe
         diagramme.selectionnerClasse(panelClasse);
@@ -406,17 +363,16 @@ public class PanelModifClasses extends JPanel implements ActionListener
             return;
         }
 
-        // Retrouver la classe dans les listes
-        int indice = this.lstPanelsClasses.indexOf(panel);
+        // Indice de la classe dans le modèle (même ordre que le diagramme)
+        int indice = diagramme.getIndiceClasse(panel);
 
         // Supprimer l'affichage dans le diagramme
         diagramme.supprimerClasse(panel);
 
-        // Supprimer également l'objet métier s'il est dans nos listes
+        // Supprimer la classe du modèle (l'arborescence se met à jour via le contrôleur)
         if (indice != -1)
         {
-            this.lstPanelsClasses.remove(indice);
-            this.lstClasses.remove(indice);
+            this.ctrl.supprimerClasse(indice);
         }
 
         JOptionPane.showMessageDialog(this,

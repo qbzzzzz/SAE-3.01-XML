@@ -24,8 +24,9 @@ public class Controleur
 
 	public Controleur()
 	{
-		this.ihm     = new frameApplication(this);
 		this.actions = new Actions();
+		this.projet  = new Projet("Nouveau projet"); // projet vide : l'IHM en a besoin des sa creation
+		this.ihm     = new frameApplication(this);
 	}
 
 
@@ -42,8 +43,17 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setProjet(Projet projet) { this.projet = projet;      }
-	public void setNomProjet(String nom) { this.projet.setNom( nom ); }
+	public void setProjet(Projet projet)
+	{
+		this.projet = projet;
+		this.notifier();
+	}
+
+	public void setNomProjet(String nom)
+	{
+		this.projet.setNom( nom );
+		this.notifier();
+	}
 
 
 	/*===================*/
@@ -66,18 +76,55 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomClasse(int i, String nom)                      { this.getClasse(i).setNom( nom );                 }
-	public void setVisibiliteClasse(int i, Visibilite visibilite)    { this.getClasse(i).setVisibilite( visibilite );   }
-	public void setDeclarationClasse(int i, Declaration declaration) { this.getClasse(i).setDeclaration( declaration ); }
+	public void setNomClasse(int i, String nom)
+	{
+		this.getClasse(i).setNom( nom );
+		this.notifier();
+	}
 
-	public void setClasseAbstraite(int i, boolean estAbstraite) { this.getClasse(i).setEstAbstraite( estAbstraite ); }
-	public void setClasseStatic(int i, boolean estStatic)       { this.getClasse(i).setEstStatic( estStatic );       }
-	public void setClasseFinal(int i, boolean estFinal)         { this.getClasse(i).setEstFinal( estFinal );         }
+	public void setVisibiliteClasse(int i, Visibilite visibilite)
+	{
+		this.getClasse(i).setVisibilite( visibilite );
+		this.notifier();
+	}
+
+	public void setDeclarationClasse(int i, Declaration declaration)
+	{
+		this.getClasse(i).setDeclaration( declaration );
+		this.notifier();
+	}
+
+	public void setClasseAbstraite(int i, boolean estAbstraite)
+	{
+		this.getClasse(i).setEstAbstraite( estAbstraite );
+		this.notifier();
+	}
+
+	public void setClasseStatic(int i, boolean estStatic)
+	{
+		this.getClasse(i).setEstStatic( estStatic );
+		this.notifier();
+	}
+
+	public void setClasseFinal(int i, boolean estFinal)
+	{
+		this.getClasse(i).setEstFinal( estFinal );
+		this.notifier();
+	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterClasse()        { this.projet.ajouterClasse( new Classe("Classe") ); }
-	public void supprimerClasse(int i) { this.projet.supprimerClasse( this.getClasse(i) );  }
+	public void ajouterClasse()
+	{
+		this.projet.ajouterClasse( new Classe("Classe") );
+		this.notifier();
+	}
+
+	public void supprimerClasse(int i)
+	{
+		this.projet.supprimerClasse( this.getClasse(i) );
+		this.notifier();
+	}
 
 
 	/*=====================*/
@@ -100,23 +147,43 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomRelation(int i, String nom)         { this.getRelation(i).setNom( nom );   }
-	public void setTypeRelation(int i, TypeRelation type) { this.getRelation(i).setType( type ); }
+	public void setNomRelation(int i, String nom)
+	{
+		this.getRelation(i).setNom( nom );
+		this.notifier();
+	}
+
+	public void setTypeRelation(int i, TypeRelation type)
+	{
+		this.getRelation(i).setType( type );
+		this.notifier();
+	}
 
 	public void setClasseDepartRelation(int i, int indiceClasse)
 	{
 		this.getRelation(i).setClasseDepart( this.getClasse(indiceClasse) );
+		this.notifier();
 	}
 
 	public void setClasseArriveeRelation(int i, int indiceClasse)
 	{
 		this.getRelation(i).setClasseArrivee( this.getClasse(indiceClasse) );
+		this.notifier();
 	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterRelation()        { this.projet.ajouterRelation( new Relation() );        }
-	public void supprimerRelation(int i) { this.projet.supprimerRelation( this.getRelation(i) ); }
+	public void ajouterRelation()
+	{
+		this.projet.ajouterRelation( new Relation() );
+		this.notifier();
+	}
+
+	public void supprimerRelation(int i)
+	{
+		this.projet.supprimerRelation( this.getRelation(i) );
+		this.notifier();
+	}
 
 
 	/*=====================*/
@@ -134,17 +201,49 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomAttribut(int i, int j, String nom)                   { this.getAttribut(i, j).setNom( nom );               }
-	public void setTypeAttribut(int i, int j, String type)                 { this.getAttribut(i, j).setType( type );             }
-	public void setVisibiliteAttribut(int i, int j, Visibilite visibilite) { this.getAttribut(i, j).setVisibilite( visibilite ); }
+	public void setNomAttribut(int i, int j, String nom)
+	{
+		this.getAttribut(i, j).setNom( nom );
+		this.notifier();
+	}
 
-	public void setAttributStatic(int i, int j, boolean estStatic) { this.getAttribut(i, j).setEstStatic( estStatic ); }
-	public void setAttributFinal(int i, int j, boolean estFinal)   { this.getAttribut(i, j).setEstFinal( estFinal );   }
+	public void setTypeAttribut(int i, int j, String type)
+	{
+		this.getAttribut(i, j).setType( type );
+		this.notifier();
+	}
+
+	public void setVisibiliteAttribut(int i, int j, Visibilite visibilite)
+	{
+		this.getAttribut(i, j).setVisibilite( visibilite );
+		this.notifier();
+	}
+
+	public void setAttributStatic(int i, int j, boolean estStatic)
+	{
+		this.getAttribut(i, j).setEstStatic( estStatic );
+		this.notifier();
+	}
+
+	public void setAttributFinal(int i, int j, boolean estFinal)
+	{
+		this.getAttribut(i, j).setEstFinal( estFinal );
+		this.notifier();
+	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterAttribut(int i)          { this.getClasse(i).ajouterAttribut();           }
-	public void supprimerAttribut(int i, int j) { this.getClasse(i).getAttributs().remove( j ); }
+	public void ajouterAttribut(int i)
+	{
+		this.getClasse(i).ajouterAttribut();
+		this.notifier();
+	}
+
+	public void supprimerAttribut(int i, int j)
+	{
+		this.getClasse(i).getAttributs().remove( j );
+		this.notifier();
+	}
 
 
 	/*======================*/
@@ -168,7 +267,10 @@ public class Controleur
 		Variable variable = this.getAttribut(i, j).getVariable();
 
 		if (variable instanceof Constante)
+		{
 			((Constante) variable).setValeur( valeur );
+			this.notifier();
+		}
 	}
 
 	public void setAttributConstante(int i, int j, boolean estConstante)
@@ -180,10 +282,12 @@ public class Controleur
 		{
 			attribut.setVariable( new Constante(variable.getNom(), variable.getType(), "") );
 			attribut.setEstFinal( true );
+			this.notifier();
 		}
 		else if (!estConstante && attribut.estConstante())
 		{
 			attribut.setVariable( new Variable(variable.getNom(), variable.getType()) );
+			this.notifier();
 		}
 	}
 
@@ -205,18 +309,55 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomMethode(int i, int j, String nom)                   { this.getMethode(i, j).setNom( nom );               }
-	public void setTypeRetourMethode(int i, int j, String typeRetour)     { this.getMethode(i, j).setTypeRetour( typeRetour ); }
-	public void setVisibiliteMethode(int i, int j, Visibilite visibilite) { this.getMethode(i, j).setVisibilite( visibilite ); }
+	public void setNomMethode(int i, int j, String nom)
+	{
+		this.getMethode(i, j).setNom( nom );
+		this.notifier();
+	}
 
-	public void setMethodeAbstraite(int i, int j, boolean estAbstraite) { this.getMethode(i, j).setEstAbstraite( estAbstraite ); }
-	public void setMethodeStatic(int i, int j, boolean estStatic)       { this.getMethode(i, j).setEstStatic( estStatic );       }
-	public void setMethodeFinal(int i, int j, boolean estFinal)         { this.getMethode(i, j).setEstFinal( estFinal );         }
+	public void setTypeRetourMethode(int i, int j, String typeRetour)
+	{
+		this.getMethode(i, j).setTypeRetour( typeRetour );
+		this.notifier();
+	}
+
+	public void setVisibiliteMethode(int i, int j, Visibilite visibilite)
+	{
+		this.getMethode(i, j).setVisibilite( visibilite );
+		this.notifier();
+	}
+
+	public void setMethodeAbstraite(int i, int j, boolean estAbstraite)
+	{
+		this.getMethode(i, j).setEstAbstraite( estAbstraite );
+		this.notifier();
+	}
+
+	public void setMethodeStatic(int i, int j, boolean estStatic)
+	{
+		this.getMethode(i, j).setEstStatic( estStatic );
+		this.notifier();
+	}
+
+	public void setMethodeFinal(int i, int j, boolean estFinal)
+	{
+		this.getMethode(i, j).setEstFinal( estFinal );
+		this.notifier();
+	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterMethode(int i)          { this.getClasse(i).ajouterMethode();          }
-	public void supprimerMethode(int i, int j) { this.getClasse(i).getMethodes().remove( j ); }
+	public void ajouterMethode(int i)
+	{
+		this.getClasse(i).ajouterMethode();
+		this.notifier();
+	}
+
+	public void supprimerMethode(int i, int j)
+	{
+		this.getClasse(i).getMethodes().remove( j );
+		this.notifier();
+	}
 
 
 	/*=================================*/
@@ -229,13 +370,31 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomParametreMethode(int i, int j, int k, String nom)   { this.getParametreMethode(i, j, k).setNom( nom );   }
-	public void setTypeParametreMethode(int i, int j, int k, String type) { this.getParametreMethode(i, j, k).setType( type ); }
+	public void setNomParametreMethode(int i, int j, int k, String nom)
+	{
+		this.getParametreMethode(i, j, k).setNom( nom );
+		this.notifier();
+	}
+
+	public void setTypeParametreMethode(int i, int j, int k, String type)
+	{
+		this.getParametreMethode(i, j, k).setType( type );
+		this.notifier();
+	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterParametreMethode(int i, int j)          { this.getMethode(i, j).ajouterParametre();       }
-	public void supprimerParametreMethode(int i, int j, int k) { this.getMethode(i, j).supprimerParametre( k ); }
+	public void ajouterParametreMethode(int i, int j)
+	{
+		this.getMethode(i, j).ajouterParametre();
+		this.notifier();
+	}
+
+	public void supprimerParametreMethode(int i, int j, int k)
+	{
+		this.getMethode(i, j).supprimerParametre( k );
+		this.notifier();
+	}
 
 
 	/*=========================*/
@@ -253,12 +412,22 @@ public class Controleur
 	public void setVisibiliteConstructeur(int i, int j, Visibilite visibilite)
 	{
 		this.getConstructeur(i, j).setVisibilite( visibilite );
+		this.notifier();
 	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterConstructeur(int i)          { this.getClasse(i).ajouterConstructeur();          }
-	public void supprimerConstructeur(int i, int j) { this.getClasse(i).getConstructeurs().remove( j ); }
+	public void ajouterConstructeur(int i)
+	{
+		this.getClasse(i).ajouterConstructeur();
+		this.notifier();
+	}
+
+	public void supprimerConstructeur(int i, int j)
+	{
+		this.getClasse(i).getConstructeurs().remove( j );
+		this.notifier();
+	}
 
 
 	/*======================================*/
@@ -271,13 +440,31 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomParametreConstructeur(int i, int j, int k, String nom)   { this.getParametreConstructeur(i, j, k).setNom( nom );   }
-	public void setTypeParametreConstructeur(int i, int j, int k, String type) { this.getParametreConstructeur(i, j, k).setType( type ); }
+	public void setNomParametreConstructeur(int i, int j, int k, String nom)
+	{
+		this.getParametreConstructeur(i, j, k).setNom( nom );
+		this.notifier();
+	}
+
+	public void setTypeParametreConstructeur(int i, int j, int k, String type)
+	{
+		this.getParametreConstructeur(i, j, k).setType( type );
+		this.notifier();
+	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterParametreConstructeur(int i, int j)          { this.getConstructeur(i, j).ajouterParametre();       }
-	public void supprimerParametreConstructeur(int i, int j, int k) { this.getConstructeur(i, j).supprimerParametre( k ); }
+	public void ajouterParametreConstructeur(int i, int j)
+	{
+		this.getConstructeur(i, j).ajouterParametre();
+		this.notifier();
+	}
+
+	public void supprimerParametreConstructeur(int i, int j, int k)
+	{
+		this.getConstructeur(i, j).supprimerParametre( k );
+		this.notifier();
+	}
 
 
 	/*===========================*/
@@ -297,20 +484,43 @@ public class Controleur
 
 
 	/*===== SETTERS =====*/
-	public void setNomConstanteEnum(int i, int j, String nom) { this.getConstanteEnum(i, j).setNom( nom ); }
+	public void setNomConstanteEnum(int i, int j, String nom)
+	{
+		this.getConstanteEnum(i, j).setNom( nom );
+		this.notifier();
+	}
 
 	public void setValeurConstanteEnum(int i, int j, int k, String valeur)
 	{
 		this.getConstanteEnum(i, j).getLstString().set( k, valeur );
+		this.notifier();
 	}
 
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-	public void ajouterConstanteEnum(int i)          { this.getClasse(i).ajouterConstanteEnum();          }
-	public void supprimerConstanteEnum(int i, int j) { this.getClasse(i).getConstantesEnum().remove( j ); }
+	public void ajouterConstanteEnum(int i)
+	{
+		this.getClasse(i).ajouterConstanteEnum();
+		this.notifier();
+	}
 
-	public void ajouterValeurConstanteEnum(int i, int j)          { this.getConstanteEnum(i, j).ajouterString( "" );  }
-	public void supprimerValeurConstanteEnum(int i, int j, int k) { this.getConstanteEnum(i, j).supprimerEnum( k ); }
+	public void supprimerConstanteEnum(int i, int j)
+	{
+		this.getClasse(i).getConstantesEnum().remove( j );
+		this.notifier();
+	}
+
+	public void ajouterValeurConstanteEnum(int i, int j)
+	{
+		this.getConstanteEnum(i, j).ajouterString( "" );
+		this.notifier();
+	}
+
+	public void supprimerValeurConstanteEnum(int i, int j, int k)
+	{
+		this.getConstanteEnum(i, j).supprimerEnum( k );
+		this.notifier();
+	}
 
 
 	/*========================*/
@@ -343,6 +553,13 @@ public class Controleur
 	private Variable      getParametreMethode(int i, int j, int k)      { return this.getMethode(i, j).getParametres().get(k);      }
 	private Variable      getParametreConstructeur(int i, int j, int k) { return this.getConstructeur(i, j).getParametres().get(k); }
 
+	// Previent l'IHM que le modele a change (l'IHM est null pendant sa propre creation)
+	private void notifier()
+	{
+		if (this.ihm != null)
+			this.ihm.majArborescence();
+	}
+
 
 	/*======================*/
 	/*===== LectureXML =====*/
@@ -357,7 +574,7 @@ public class Controleur
 	public void ouvrir(String fichier)
 	{
 		this.projet = new Projet( this.lireFichier(fichier) );
-		this.ihm.majProjet();
+		this.ihm.majProjet();   // redessine le diagramme ET l'arborescence
 		this.actions.vider();
 		this.actions.ajouterAction(this.projet);
 	}
@@ -369,7 +586,7 @@ public class Controleur
 
 		return new Projet(fichier, lecture.getClasses(), lecture.getRelations());
 	}
-	
+
 	/*================*/
 	/*===== MAIN =====*/
 	/*================*/

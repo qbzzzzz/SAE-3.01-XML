@@ -1,11 +1,10 @@
 package application.ihm;
 
-import javax.swing.JFrame;
-import javax.swing.JScrollPane;
-import java.awt.BorderLayout;
-
 import application.Controleur;
 import application.metier.architecture_donnees.*;
+import java.awt.BorderLayout;
+import javax.swing.JFrame;
+import javax.swing.JScrollPane;
 
 public class frameApplication extends JFrame
 {
@@ -28,7 +27,7 @@ public class frameApplication extends JFrame
         // Barre latérale
         this.add(new panelOutils(this, ctrl), BorderLayout.WEST);
 
-        // Zone du diagramme (vide au démarrage)
+        // Zone du diagramme
         this.diagramme = new PanelDiagramme();
         this.diagramme.afficherProjet(ctrl.getProjet());
 
@@ -51,12 +50,19 @@ public class frameApplication extends JFrame
         // Diagramme
         this.diagramme.afficherProjet(projet);
 
-        // Arborescence : on remplace l'ancienne par une nouvelle
-        this.remove(this.panelArborescence);
-        this.panelArborescence = new PanelArborescence(projet);
-        this.add(this.panelArborescence, BorderLayout.EAST);
+        // Arborescence : on lui donne le nouveau projet
+        this.panelArborescence.setProjet(projet);
 
         this.revalidate();
         this.repaint();
+    }
+
+    // Appelée par le contrôleur après chaque modification du modèle
+    public void majArborescence()
+    {
+        if (this.panelArborescence != null)
+        {
+            this.panelArborescence.setProjet(this.ctrl.getProjet());
+        }
     }
 }

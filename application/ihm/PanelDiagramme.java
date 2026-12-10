@@ -1,4 +1,3 @@
-
 package application.ihm;
 
 import javax.swing.JPanel;
@@ -98,6 +97,38 @@ public class PanelDiagramme extends JPanel
         }
 
         return panel;
+    }
+
+    // Affiche UNE classe deja presente dans le projet (sans redessiner tout le diagramme)
+    public PanelClasse ajouterClasseDuProjet(Classe classe, int x, int y)
+    {
+        PanelClasse panel = this.creerPanelClasse(classe);
+
+        this.ajouterClasse(panel, x, y);
+
+        return panel;
+    }
+
+    // Indice d'un panneau parmi les classes affichees
+    // (meme ordre que projet.getClasses() : les panneaux sont ajoutes dans l'ordre du projet)
+    public int getIndiceClasse(PanelClasse classe)
+    {
+        int indice = 0;
+
+        for (Component composant : this.getComponents())
+        {
+            if (composant instanceof PanelClasse)
+            {
+                if (composant == classe)
+                {
+                    return indice;
+                }
+
+                indice++;
+            }
+        }
+
+        return -1;
     }
 
     // Ajouter une classe
