@@ -4,6 +4,8 @@ package application.ihm;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Component;
+
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -21,75 +23,49 @@ public class PanelClasse extends JPanel
     public PanelClasse(String nom)
     {
         this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
         this.setBackground(Color.WHITE);
-        this.setBorder(BorderFactory.createLineBorder(Color.GRAY));
 
-        // Nom de la classe
+        this.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(Color.BLACK, 1),
+            BorderFactory.createEmptyBorder(3, 3, 3, 3)
+        ));
+
+        // Panneau du nom
         this.panelNom = new JPanel();
-        this.panelNom.setBackground(new Color(235, 236, 242));
-        this.panelNom.setAlignmentX(LEFT_ALIGNMENT);
-        this.panelNom.setBorder(
-            BorderFactory.createEmptyBorder(8, 10, 8, 10)
-        );
+        this.panelNom.setBackground(new Color(220, 230, 245));
+        this.panelNom.setLayout(new BoxLayout(this.panelNom, BoxLayout.Y_AXIS));
+        this.panelNom.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel labelNom = new JLabel(nom, SwingConstants.CENTER);
-        labelNom.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 14));
+        JLabel lblNom = new JLabel(nom, SwingConstants.CENTER);
+        lblNom.setFont(new Font("Monospaced", Font.BOLD, 13));
+        lblNom.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        this.panelNom.add(labelNom);
+        this.panelNom.add(lblNom);
 
+        // Panneau des attributs
+        this.panelAttributs = new JPanel();
+        this.panelAttributs.setBackground(Color.WHITE);
+        this.panelAttributs.setLayout(new BoxLayout(this.panelAttributs, BoxLayout.Y_AXIS));
+        this.panelAttributs.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Panneau des méthodes
+        this.panelMethodes = new JPanel();
+        this.panelMethodes.setBackground(Color.WHITE);
+        this.panelMethodes.setLayout(new BoxLayout(this.panelMethodes, BoxLayout.Y_AXIS));
+        this.panelMethodes.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Ajout des panneaux et séparateurs
         this.add(this.panelNom);
-        this.add(creerSeparateur());
-
-        // Attributs
-        this.panelAttributs = creerSection();
+        this.add(this.creerSeparateur());
         this.add(this.panelAttributs);
-
-        this.add(creerSeparateur());
-
-        // Méthodes
-        this.panelMethodes = creerSection();
+        this.add(this.creerSeparateur());
         this.add(this.panelMethodes);
 
-        actualiser();
+        this.actualiser();
     }
 
-    public void ajouterAttribut(String attribut)
-    {
-        this.panelAttributs.add(creerTexte(attribut));
-        actualiser();
-    }
-
-    public void ajouterMethode(String methode)
-    {
-        this.panelMethodes.add(creerTexte(methode));
-        actualiser();
-    }
-
-    private JPanel creerSection()
-    {
-        JPanel section = new JPanel();
-
-        section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
-        section.setBackground(Color.WHITE);
-        section.setAlignmentX(LEFT_ALIGNMENT);
-
-        section.setBorder(
-            BorderFactory.createEmptyBorder(6, 10, 6, 10)
-        );
-
-        return section;
-    }
-
-    private JLabel creerTexte(String texte)
-    {
-        JLabel label = new JLabel(texte);
-
-        label.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 11));
-        label.setForeground(new Color(80, 80, 80));
-
-        return label;
-    }
-
+    // Créer un séparateur fin
     private JPanel creerSeparateur()
     {
         JPanel ligne = new JPanel();
@@ -103,41 +79,28 @@ public class PanelClasse extends JPanel
         return ligne;
     }
 
-    private void actualiser()
+    // Ajouter un attribut
+    public void ajouterAttribut(String attribut)
     {
-        // Récupération des dimensions des trois parties
-        Dimension nom = this.panelNom.getPreferredSize();
-        Dimension attributs = this.panelAttributs.getPreferredSize();
-        Dimension methodes = this.panelMethodes.getPreferredSize();
+        JLabel lbl = new JLabel(attribut);
+        lbl.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Calcul de la largeur nécessaire
-        this.largeur = Math.max(nom.width, attributs.width);
-        this.largeur = Math.max(this.largeur, methodes.width);
+        this.panelAttributs.add(lbl);
 
-        // Calcul de la hauteur totale
-        int hauteur = nom.height
-                    + attributs.height
-                    + methodes.height
-                    + 2;
+        this.actualiser();
+    }
 
-        // Ajout de la bordure
-        this.largeur += 2;
-        hauteur += 2;
+    // Ajouter une méthode
+    public void ajouterMethode(String methode)
+    {
+        JLabel lbl = new JLabel(methode);
+        lbl.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Application de la nouvelle taille
-        Dimension taille = new Dimension(largeur, hauteur);
+        this.panelMethodes.add(lbl);
 
-        this.setPreferredSize(taille);
-        this.setSize(taille);
-
-        this.revalidate();
-        this.repaint();
-
-        if (this.getParent() != null)
-        {
-            this.getParent().revalidate();
-            this.getParent().repaint();
-        }
+        this.actualiser();
     }
 
     public int getLargeur()
@@ -145,9 +108,77 @@ public class PanelClasse extends JPanel
         return this.largeur;
     }
 
-    public int getHauteur()
+    // Actualiser les dimensions de la classe
+    public void actualiser()
     {
-        return this.getPreferredSize().height;
+        int largeurMax = 120;
+
+        // Largeur du nom
+        for (Component composant : this.panelNom.getComponents())
+        {
+            largeurMax = Math.max(
+                largeurMax,
+                composant.getPreferredSize().width + 20
+            );
+        }
+
+        // Largeur des attributs
+        for (Component composant : this.panelAttributs.getComponents())
+        {
+            largeurMax = Math.max(
+                largeurMax,
+                composant.getPreferredSize().width + 20
+            );
+        }
+
+        // Largeur des méthodes
+        for (Component composant : this.panelMethodes.getComponents())
+        {
+            largeurMax = Math.max(
+                largeurMax,
+                composant.getPreferredSize().width + 20
+            );
+        }
+
+        this.largeur = largeurMax;
+
+        // Hauteur des panneaux
+        int hauteurNom = 30;
+        int hauteurAttributs = this.panelAttributs.getPreferredSize().height + 10;
+        int hauteurMethodes = this.panelMethodes.getPreferredSize().height + 10;
+
+        // Dimensions des panneaux
+        Dimension tailleNom = new Dimension(largeurMax, hauteurNom);
+        Dimension tailleAttributs = new Dimension(largeurMax, hauteurAttributs);
+        Dimension tailleMethodes = new Dimension(largeurMax, hauteurMethodes);
+
+        this.panelNom.setPreferredSize(tailleNom);
+        this.panelNom.setMinimumSize(tailleNom);
+        this.panelNom.setMaximumSize(tailleNom);
+
+        this.panelAttributs.setPreferredSize(tailleAttributs);
+        this.panelAttributs.setMinimumSize(tailleAttributs);
+        this.panelAttributs.setMaximumSize(tailleAttributs);
+
+        this.panelMethodes.setPreferredSize(tailleMethodes);
+        this.panelMethodes.setMinimumSize(tailleMethodes);
+        this.panelMethodes.setMaximumSize(tailleMethodes);
+
+        // Dimensions de la classe
+        int hauteur = hauteurNom
+                    + hauteurAttributs
+                    + hauteurMethodes
+                    + 12;
+
+        Dimension tailleClasse = new Dimension(largeurMax + 6, hauteur + 6);
+
+        this.setPreferredSize(tailleClasse);
+        this.setMinimumSize(tailleClasse);
+        this.setMaximumSize(tailleClasse);
+        this.setSize(tailleClasse);
+
+        this.revalidate();
+        this.repaint();
     }
 
     public String getNom()
