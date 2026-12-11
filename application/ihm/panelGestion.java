@@ -1,9 +1,7 @@
 package application.ihm;
 
-import java.awt.Dimension;
+import java.awt.BorderLayout;
 import java.awt.Font;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
 import java.awt.event.*;
 import javax.swing.*;
 import application.Controleur;
@@ -11,87 +9,97 @@ import application.Controleur;
 public class panelGestion extends JPanel implements ActionListener
 {
 
-	private JButton				btnOuvrir;
-	private JButton				btnEnregistrer;
-	private JButton				btnEnregistrerSous;
-	private JButton				btnExporterPdf;
-	private JButton				btnAnnuler;
-	private JButton				btnRetablir;
+    private JMenuItem           itemOuvrir;
+    private JMenuItem           itemEnregistrer;
+    private JMenuItem           itemEnregistrerSous;
+    private JMenuItem           itemExporterPdf;
+    private JMenuItem           itemAnnuler;
+    private JMenuItem           itemRetablir;
+	private JMenuItem           itemAide;
 
-	private frameApplication 	frmAppli;
-	private Controleur			ctrl;
+    private frameApplication    frmAppli;
+    private Controleur          ctrl;
 
-	public panelGestion(frameApplication frmAppli, Controleur ctrl)
+    public panelGestion(frameApplication frmAppli, Controleur ctrl)
     {
-		this.frmAppli = frmAppli;
-		this.ctrl     = ctrl;
+        this.frmAppli = frmAppli;
+        this.ctrl     = ctrl;
 
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
-		this.btnOuvrir			= new JButton("Ouvrir");
-		this.btnEnregistrer		= new JButton("Enregistrer");
-		this.btnEnregistrerSous	= new JButton("Enregistrer Sous");
-		this.btnExporterPdf		= new JButton("Exporter PDF");
-		this.btnAnnuler			= new JButton("Annuler");
-		this.btnRetablir		= new JButton("Rétablir");
+        /*-------------------------*/
+        /* Création des composants */
+        /*-------------------------*/
+        JMenuBar menuBarre   = new JMenuBar();
+        JMenu    menuFichier = new JMenu("Fichier");
+        JMenu    menuEdition = new JMenu("Édition");
+		JMenu	 menuAide    = new JMenu("Aide");
 
-		Font fontBtn = new Font("Arial", Font.BOLD, 16);
-		this.btnOuvrir 			.setFont(fontBtn);
-		this.btnEnregistrer 	.setFont(fontBtn);
-		this.btnEnregistrerSous .setFont(fontBtn);
-		this.btnExporterPdf 	.setFont(fontBtn);
-		this.btnAnnuler 		.setFont(fontBtn);
-		this.btnRetablir 		.setFont(fontBtn);
+        this.itemOuvrir          = new JMenuItem("Ouvrir");
+        this.itemEnregistrer     = new JMenuItem("Enregistrer");
+        this.itemEnregistrerSous = new JMenuItem("Enregistrer Sous");
+        this.itemExporterPdf     = new JMenuItem("Exporter PDF");
+        this.itemAnnuler         = new JMenuItem("Annuler");
+        this.itemRetablir        = new JMenuItem("Rétablir");
+		this.itemAide            = new JMenuItem("Manuel d'utilisation");
+        Font fontMenu = new Font("Arial", Font.BOLD, 16);
+        menuFichier              .setFont(fontMenu);
+        menuEdition              .setFont(fontMenu);
+        menuAide                 .setFont(fontMenu);
+        this.itemOuvrir          .setFont(fontMenu);
+        this.itemEnregistrer     .setFont(fontMenu);
+        this.itemEnregistrerSous .setFont(fontMenu);
+        this.itemExporterPdf     .setFont(fontMenu);
+        this.itemAnnuler         .setFont(fontMenu);
+        this.itemRetablir        .setFont(fontMenu);
+        this.itemAide            .setFont(fontMenu);
+
+        /*-------------------------------*/
+        /* Positionnement des composants */
+        /*-------------------------------*/
+        this.setLayout(new BorderLayout());
+
+        menuFichier.add(this.itemOuvrir);
+        menuFichier.add(this.itemEnregistrer);
+        menuFichier.add(this.itemEnregistrerSous);
+        menuFichier.addSeparator();
+        menuFichier.add(this.itemExporterPdf);
+
+        menuEdition.add(this.itemAnnuler);
+        menuEdition.add(this.itemRetablir);
+
+        menuAide.add(this.itemAide);
+        menuBarre.add(menuFichier);
+        menuBarre.add(menuEdition);
+        menuBarre.add(menuAide);
+        this.add(menuBarre, BorderLayout.CENTER);
 
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
-		this.setLayout(new GridBagLayout());
+        /*---------------------------*/
+        /* Activation des composants */
+        /*---------------------------*/
+        this.itemOuvrir          .addActionListener(this);
+        this.itemEnregistrer     .addActionListener(this);
+        this.itemEnregistrerSous .addActionListener(this);
+        this.itemExporterPdf     .addActionListener(this);
+        this.itemAnnuler         .addActionListener(this);
+        this.itemRetablir        .addActionListener(this);
+        this.itemAide            .addActionListener(this);
+    }
 
-		JPanel panelFichiers = new JPanel(new GridLayout(1, 4, 10, 10));
-        panelFichiers.setOpaque(false);
-		JPanel panelActions  = new JPanel(new GridLayout(1, 2, 10, 10));
-		panelActions.setOpaque(false);
-
-        panelFichiers.add(this.btnOuvrir);
-        panelFichiers.add(this.btnEnregistrer);
-		panelFichiers.add(this.btnEnregistrerSous);
-		panelFichiers.add(this.btnExporterPdf);
-		panelActions.add(this.btnAnnuler);
-		panelActions.add(this.btnRetablir);
-
-        this.add(panelFichiers);
-		this.add(panelActions);
-
-
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
-		this.btnOuvrir 			.addActionListener(this);
-		this.btnEnregistrer 	.addActionListener(this);
-		this.btnEnregistrerSous .addActionListener(this);
-		this.btnExporterPdf 	.addActionListener(this);
-		this.btnAnnuler 		.addActionListener(this);
-		this.btnRetablir 		.addActionListener(this);
-
-	}
-
-	public void actionPerformed(ActionEvent e)
+    public void actionPerformed(ActionEvent e)
     {
-		if (e.getSource() == this.btnOuvrir)
-		{
-			// Fenetre de choix du fichier, ouverte dans le dossier des XML
-			JFileChooser choix = new JFileChooser("application/xml");
+        if (e.getSource() == this.itemOuvrir)
+        {
+            // Fenetre de choix du fichier, ouverte dans le dossier des XML
+            JFileChooser choix = new JFileChooser("application/xml");
 
-			if (choix.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
-				this.ctrl.ouvrir(choix.getSelectedFile().getPath());
-		}
-		if (e.getSource() == this.btnEnregistrer)		{System.out.println("Enregistrer");}
-		if (e.getSource() == this.btnEnregistrerSous)	{System.out.println("Enregistrer Sous");}
-		if (e.getSource() == this.btnExporterPdf)		{System.out.println("Exporter PDF");}
-		if (e.getSource() == this.btnAnnuler)			{System.out.println("Annuler");}
-		if (e.getSource() == this.btnRetablir)			{System.out.println("Retablir");}
-	}
+            if (choix.showOpenDialog(this) == JFileChooser.APPROVE_OPTION)
+                this.ctrl.ouvrir(choix.getSelectedFile().getPath());
+        }
+        if (e.getSource() == this.itemEnregistrer)       {System.out.println("Enregistrer");}
+        if (e.getSource() == this.itemEnregistrerSous)   {System.out.println("Enregistrer Sous");}
+        if (e.getSource() == this.itemExporterPdf)       {System.out.println("Exporter PDF");}
+        if (e.getSource() == this.itemAnnuler)           {System.out.println("Annuler");}
+        if (e.getSource() == this.itemRetablir)          {System.out.println("Retablir");}
+        if (e.getSource() == this.itemAide)             {System.out.println("Aide");}
+    }
 }
