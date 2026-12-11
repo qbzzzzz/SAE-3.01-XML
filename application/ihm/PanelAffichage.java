@@ -1,8 +1,6 @@
 package application.ihm;
 
-import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.event.*;
 import javax.swing.*;
@@ -10,55 +8,56 @@ import application.Controleur;
 
 public class PanelAffichage extends JPanel implements ActionListener
 {
-    private JButton				btnAffichageRole;
-	private JButton				btnAffichageNom;
-	private JButton				btnAffichageAttributs;
-	private JButton				btnAffichageMethode;
+    private JCheckBox           cbAffichageRole;
+    private JCheckBox           cbAffichageNom;
+    private JCheckBox           cbAffichageAttributs;
+    private JCheckBox           cbAffichageMethode;
 
 
     public PanelAffichage(frameApplication frmAppli, Controleur ctrl)
     {
-        this.setLayout(new GridLayout(3, 1, 10, 10));
+        this.setLayout(new GridLayout(0, 1, 10, 10));
 
         /*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
-        
-		this.btnAffichageRole		= new JButton("Afficher les rôles");
-		this.btnAffichageNom		= new JButton("Afficher les noms");
-		this.btnAffichageAttributs	= new JButton("Afficher les attributs");
-		this.btnAffichageMethode	= new JButton("Afficher les méthodes");
+        /* Création des composants */
+        /*-------------------------*/
 
-        Font fontBtn = new Font("Arial", Font.BOLD, 16);
-		this.btnAffichageRole		.setFont(fontBtn);
-		this.btnAffichageNom		.setFont(fontBtn);
-		this.btnAffichageAttributs	.setFont(fontBtn);
-		this.btnAffichageMethode	.setFont(fontBtn);
+        // true = cochée au démarrage (tout est affiché par défaut)
+        this.cbAffichageRole       = new JCheckBox("Afficher les rôles",     true);
+        this.cbAffichageNom        = new JCheckBox("Afficher les noms",      true);
+        this.cbAffichageAttributs  = new JCheckBox("Afficher les attributs", true);
+        this.cbAffichageMethode    = new JCheckBox("Afficher les méthodes",  true);
+
+        Font fontCb = new Font("Arial", Font.BOLD, 16);
+        this.cbAffichageRole       .setFont(fontCb);
+        this.cbAffichageNom        .setFont(fontCb);
+        this.cbAffichageAttributs  .setFont(fontCb);
+        this.cbAffichageMethode    .setFont(fontCb);
 
         /*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
+        /* Positionnement des composants */
+        /*-------------------------------*/
 
-        this.add(this.btnAffichageRole);
-        this.add(this.btnAffichageNom);
-		this.add(this.btnAffichageAttributs);
-		this.add(this.btnAffichageMethode);
+        this.add(this.cbAffichageRole);
+        this.add(this.cbAffichageNom);
+        this.add(this.cbAffichageAttributs);
+        this.add(this.cbAffichageMethode);
 
         /*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
+        /* Activation des composants */
+        /*---------------------------*/
 
-		this.btnAffichageRole		.addActionListener(this);
-		this.btnAffichageNom		.addActionListener(this);
-		this.btnAffichageAttributs	.addActionListener(this);
-		this.btnAffichageMethode	.addActionListener(this);
-	}
+        this.cbAffichageRole       .addActionListener(this);
+        this.cbAffichageNom        .addActionListener(this);
+        this.cbAffichageAttributs  .addActionListener(this);
+        this.cbAffichageMethode    .addActionListener(this);
+    }
 
     public void actionPerformed(ActionEvent e)
     {
-		if (e.getSource() == this.btnAffichageRole)			{System.out.println("Afficher Role");}
-		if (e.getSource() == this.btnAffichageNom)			{System.out.println("Afficher nom");}
-		if (e.getSource() == this.btnAffichageAttributs)	{System.out.println("Afficher attribut");}
-		if (e.getSource() == this.btnAffichageMethode)		{System.out.println("Afficher methode");}
-	}
+        if (e.getSource() == this.cbAffichageRole)      {System.out.println("Afficher rôles : "     + this.cbAffichageRole.isSelected());}
+        if (e.getSource() == this.cbAffichageNom)       {System.out.println("Afficher noms : "      + this.cbAffichageNom.isSelected());}
+        if (e.getSource() == this.cbAffichageAttributs) {System.out.println("Afficher attributs : " + this.cbAffichageAttributs.isSelected());}
+        if (e.getSource() == this.cbAffichageMethode)   {System.out.println("Afficher méthodes : "  + this.cbAffichageMethode.isSelected());}
+    }
 }
