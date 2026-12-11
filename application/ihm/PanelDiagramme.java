@@ -3,6 +3,7 @@ package application.ihm;
 import javax.swing.JPanel;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
+import javax.swing.SwingUtilities;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -10,12 +11,20 @@ import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.Point;
+import java.awt.Graphics;
 
 import application.metier.architecture_donnees.*;
 
 public class PanelDiagramme extends JPanel
 {
     private PanelClasse classeSelectionnee;
+
+    private int decalageX;
+    private int decalageY;
+
+    private MouseAdapter souris;
+    private Projet projet;
 
     public PanelDiagramme()
     {
@@ -24,6 +33,43 @@ public class PanelDiagramme extends JPanel
         this.setPreferredSize(new Dimension(1200, 800));
 
         this.classeSelectionnee = null;
+
+        this.souris = new MouseAdapter()
+        {
+            public void mousePressed(MouseEvent e)
+            {
+                PanelClasse classe = trouverPanelClasse(e.getComponent());
+                if (classe == null)
+                    return;
+
+                selectionnerClasse(classe);
+
+                // Position de la souris dans le repere du diagramme
+                Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), PanelDiagramme.this);
+
+                decalageX = p.x - classe.getX();
+                decalageY = p.y - classe.getY();
+            }
+
+            public void mouseDragged(MouseEvent e)
+            {
+                PanelClasse classe = trouverPanelClasse(e.getComponent());
+                if (classe == null)
+                    return;
+
+                Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), PanelDiagramme.this);
+
+                int x = p.x - decalageX;
+                int y = p.y - decalageY;
+
+                // On ne sort pas du diagramme par le haut ou la gauche
+                if (x < 0) x = 0;
+                if (y < 0) y = 0;
+
+                deplacerClasse(classe, x, y);
+                agrandirSiBesoin(classe);
+            }
+        };
     }
 
     // Afficher toutes les classes d'un projet (3 par ligne)
@@ -32,6 +78,8 @@ public class PanelDiagramme extends JPanel
         // On vide le diagramme
         this.removeAll();
         this.classeSelectionnee = null;
+
+        this.projet = projet;
 
         int x = 20;
         int y = 20;
@@ -71,6 +119,7 @@ public class PanelDiagramme extends JPanel
         if (c.estAbstraite())                            titre = titre + " {abstract}";
 
         PanelClasse panel = new PanelClasse(titre);
+        panel.setClasse(c);
 
         for (ConstanteEnum ce : c.getConstantesEnum())
             panel.ajouterAttribut(ce.getNom());
@@ -150,38 +199,45 @@ public class PanelDiagramme extends JPanel
         this.repaint();
     }
 
-    // Installer les écouteurs sur tous les composants
     private void ajouterEcouteurClic(Component composant)
     {
-        composant.addMouseListener(new MouseAdapter()
-        {
-            @Override
-            public void mousePressed(MouseEvent e)
-            {
-                Component element = e.getComponent();
-
-                while (element != null && !(element instanceof PanelClasse))
-                {
-                    element = element.getParent();
-                }
-
-                if (element instanceof PanelClasse)
-                {
-                    System.out.println("Clic sur une classe détecté !");
-                    selectionnerClasse((PanelClasse) element);
-                }
-            }
-        });
+        composant.addMouseListener(this.souris);
+        composant.addMouseMotionListener(this.souris);
 
         if (composant instanceof Container)
         {
             Container conteneur = (Container) composant;
 
             for (Component enfant : conteneur.getComponents())
-            {
                 ajouterEcouteurClic(enfant);
-            }
         }
+    }
+
+    // Remonte les parents jusqu'au PanelClasse (null si on n'en trouve pas)
+    private PanelClasse trouverPanelClasse(Component composant)
+    {
+        Component element = composant;
+
+        while (element != null && !(element instanceof PanelClasse))
+            element = element.getParent();
+
+        return (PanelClasse) element;
+    }
+
+    // Agrandit la zone si une classe s'approche du bord droit ou du bas
+    private void agrandirSiBesoin(PanelClasse classe)
+    {
+        int largeur = this.getPreferredSize().width;
+        int hauteur = this.getPreferredSize().height;
+
+        if (classe.getX() + classe.getWidth() + 50 > largeur)
+            largeur = classe.getX() + classe.getWidth() + 50;
+
+        if (classe.getY() + classe.getHeight() + 50 > hauteur)
+            hauteur = classe.getY() + classe.getHeight() + 50;
+
+        this.setPreferredSize(new Dimension(largeur, hauteur));
+        this.revalidate();
     }
 
     // Sélectionner une classe
@@ -201,7 +257,6 @@ public class PanelDiagramme extends JPanel
         {
             classe.setBorder(new LineBorder(Color.BLUE, 3));
 
-            System.out.println("Classe sélectionnée : " + classe.getNom());
         }
 
         this.repaint();
@@ -237,6 +292,51 @@ public class PanelDiagramme extends JPanel
             this.remove(classe);
             this.revalidate();
             this.repaint();
+        }
+    }
+
+    // Retrouve la case affichée d'une classe du métier (null si absente)
+    private PanelClasse trouverPanel(Classe classe)
+    {
+        for (Component composant : this.getComponents())
+        {
+            if (composant instanceof PanelClasse)
+            {
+                PanelClasse panel = (PanelClasse) composant;
+
+                if (panel.getClasse() == classe)
+                    return panel;
+            }
+        }
+
+        return null;
+    }
+
+    protected void paintComponent(Graphics g)
+    {
+        super.paintComponent(g);
+
+        if (this.projet == null)
+        {
+            return;
+        }
+
+        g.setColor(Color.DARK_GRAY);
+
+        for (Relation r : this.projet.getRelations())
+        {
+            PanelClasse depart  = this.trouverPanel(r.getClasseDepart());
+            PanelClasse arrivee = this.trouverPanel(r.getClasseArrivee());
+
+            if (depart == null || arrivee == null)
+                continue;
+
+            int x1 = depart.getX()  + depart.getWidth()   / 2;
+            int y1 = depart.getY()  + depart.getHeight()  / 2;
+            int x2 = arrivee.getX() + arrivee.getWidth()  / 2;
+            int y2 = arrivee.getY() + arrivee.getHeight() / 2;
+
+            g.drawLine(x1, y1, x2, y2);
         }
     }
 }
