@@ -1,4 +1,4 @@
-package application.metier.architecture_donnees;
+package application.metier.architecture_donnees.enums;
 
 public enum Visibilite
 {

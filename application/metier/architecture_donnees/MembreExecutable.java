@@ -1,5 +1,7 @@
 package application.metier.architecture_donnees;
 
+import application.metier.architecture_donnees.enums.Visibilite;
+
 import java.util.ArrayList;
 
 public abstract class MembreExecutable

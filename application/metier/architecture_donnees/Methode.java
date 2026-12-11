@@ -1,5 +1,8 @@
 package application.metier.architecture_donnees;
 
+import application.metier.architecture_donnees.enums.Stereotype;
+import application.metier.architecture_donnees.enums.Visibilite;
+
 import java.util.ArrayList;
 
 public class Methode extends MembreExecutable
@@ -7,7 +10,11 @@ public class Methode extends MembreExecutable
 	/*===== ATTRIBUTS =====*/
 	private String typeRetour;
 
-	private boolean estAbstraite;
+	private String multiplicite;
+
+	private final ArrayList<String> lstStereotype;
+
+	private boolean estAbstract;
 	private boolean estStatic;
 	private boolean estFinal;
 
@@ -19,12 +26,16 @@ public class Methode extends MembreExecutable
 	}
 
 	public Methode(String nom, Visibilite visibilite, ArrayList<Variable> parametres,
-	               String typeRetour, boolean estAbstraite, boolean estStatic, boolean estFinal)
+	               String typeRetour, boolean estAbstract, boolean estStatic, boolean estFinal)
 	{
 		super(nom, visibilite, parametres);
 
 		this.typeRetour   = typeRetour;
-		this.estAbstraite = estAbstraite;
+		this.multiplicite = "1";
+
+		this.lstStereotype = new ArrayList<String>();
+
+		this.estAbstract  = estAbstract;
 		this.estStatic    = estStatic;
 		this.estFinal     = estFinal;
 	}
@@ -32,9 +43,19 @@ public class Methode extends MembreExecutable
 
 	/*===== GETTERS =====*/
 	public String getTypeRetour() { return this.typeRetour;   }
-	public boolean estAbstraite() { return this.estAbstraite; }
-	public boolean estStatic()    { return this.estStatic;    }
-	public boolean estFinal()     { return this.estFinal;     }
+	public String getMultiplicite() { return this.multiplicite; }
+	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
+	public int getNbStereotypes()              { return this.lstStereotype.size(); }
+	public String getStereotype(int indice)    { return this.lstStereotype.get(indice); }
+
+	public boolean possedeStereotype(String stereotype)     { return this.lstStereotype.contains(stereotype); }
+	public boolean possedeStereotype(Stereotype stereotype) { return this.possedeStereotype(stereotype.getValeur()); }
+
+
+	public boolean estAbstract()   { return this.estAbstract; }
+	public boolean estAbstraite()  { return this.estAbstract(); }
+	public boolean estStatic()     { return this.estStatic; }
+	public boolean estFinal()      { return this.estFinal; }
 
 	public boolean estPrive()
 	{
@@ -44,9 +65,25 @@ public class Methode extends MembreExecutable
 
 	/*===== SETTERS =====*/
 	public void setTypeRetour(String typeRetour)       { this.typeRetour = typeRetour;     }
-	public void setEstAbstraite(boolean estAbstraite)  { this.estAbstraite = estAbstraite; }
-	public void setEstStatic(boolean estStatic)        { this.estStatic = estStatic;       }
-	public void setEstFinal(boolean estFinal)          { this.estFinal = estFinal;         }
+	public void setMultiplicite(String multiplicite) { this.multiplicite = multiplicite; }
+
+	public void setEstAbstract(boolean estAbstract)   { this.estAbstract = estAbstract; }
+	public void setEstAbstraite(boolean estAbstraite) { this.setEstAbstract( estAbstraite ); }
+	public void setEstStatic(boolean estStatic)       { this.estStatic = estStatic; }
+	public void setEstFinal(boolean estFinal)         { this.estFinal = estFinal; }
+
+
+	public void setStereotype(int indice, String stereotype) { this.lstStereotype.set( indice, stereotype ); }
+
+	/*===== AJOUTS =====*/
+	public void ajouterStereotype(String stereotype)     { this.lstStereotype.add( stereotype ); }
+	public void ajouterStereotype(Stereotype stereotype) { this.ajouterStereotype( stereotype.getValeur() ); }
+
+
+	/*===== SUPPRESSIONS =====*/
+	public void supprimerStereotype(int indice)            { this.lstStereotype.remove( indice ); }
+	public void supprimerStereotype(String stereotype)     { this.lstStereotype.remove( stereotype ); }
+	public void supprimerStereotype(Stereotype stereotype) { this.supprimerStereotype( stereotype.getValeur() ); }
 
 
 	/*===== COPIE =====*/
@@ -57,9 +94,12 @@ public class Methode extends MembreExecutable
 		copie.setNom         ( this.getNom()        );
 		copie.setVisibilite  ( this.getVisibilite() );
 		copie.setTypeRetour  ( this.getTypeRetour() );
-		copie.setEstAbstraite( this.estAbstraite()  );
-		copie.setEstStatic   ( this.estStatic()     );
-		copie.setEstFinal    ( this.estFinal()      );
+		copie.setMultiplicite( this.multiplicite );
+
+		copie.lstStereotype.addAll( this.lstStereotype );
+		copie.setEstAbstract( this.estAbstract );
+		copie.setEstStatic( this.estStatic );
+		copie.setEstFinal( this.estFinal );
 
 		this.copierParametres( copie );
 
