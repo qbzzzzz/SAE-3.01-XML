@@ -12,6 +12,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
+import application.metier.architecture_donnees.Classe;
+
 public class PanelClasse extends JPanel
 {
     private final JPanel panelNom;
@@ -19,6 +21,11 @@ public class PanelClasse extends JPanel
     private final JPanel panelMethodes;
 
     private int largeur;
+
+    private Classe classe;
+
+    public Classe getClasse()              { return this.classe;   }
+    public void   setClasse(Classe classe) { this.classe = classe; }
 
     public PanelClasse(String nom)
     {
