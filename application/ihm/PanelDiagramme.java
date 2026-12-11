@@ -87,23 +87,12 @@ public class PanelDiagramme extends JPanel
 	/*===================*/
 	public PanelClasse getClasseSelectionnee() { return this.classeSelectionnee; }
 
-	// Indice d'un panneau parmi les classes affichees
-	// (meme ordre que projet.getClasses() : les panneaux sont ajoutes dans l'ordre du projet)
+	// Retourne l'indice de la classe dans le projet
 	public int getIndiceClasse(PanelClasse classe)
 	{
-		int indice = 0;
+		if ( this.projet == null || classe == null ) return -1;
 
-		for ( Component composant : this.getComponents() )
-		{
-			if ( composant instanceof PanelClasse )
-			{
-				if ( composant == classe ) return indice;
-
-				indice++;
-			}
-		}
-
-		return -1;
+		return this.projet.getClasses().indexOf( classe.getClasse() );
 	}
 
 
