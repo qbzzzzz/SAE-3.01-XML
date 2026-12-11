@@ -156,8 +156,8 @@ public class PanelClasse extends JPanel
 
 		// Hauteur des panneaux
 		int hauteurNom       = 30;
-		int hauteurAttributs = this.panelAttributs.getPreferredSize().height + 10;
-		int hauteurMethodes  = this.panelMethodes .getPreferredSize().height + 10;
+		int hauteurAttributs = this.panelAttributs.getLayout().preferredLayoutSize(this.panelAttributs).height + 10;
+		int hauteurMethodes  = this.panelMethodes .getLayout().preferredLayoutSize(this.panelMethodes) .height + 10;
 
 		// Dimensions des panneaux
 		Dimension tailleNom       = new Dimension(largeurMax, hauteurNom);
