@@ -1,11 +1,13 @@
 package application.ihm;
 
+import application.Controleur;
 import application.metier.architecture_donnees.*;
 
 import javax.swing.JPanel;
 import javax.swing.border.Border;
 import javax.swing.border.LineBorder;
 import javax.swing.SwingUtilities;
+import javax.swing.JOptionPane;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -33,6 +35,12 @@ public class PanelDiagramme extends JPanel
 	private MouseAdapter souris;
 	private Projet       projet;
 
+	private boolean modeRelier = false;
+	private String nomRelation;
+	private TypeRelation typeRelation;
+	private PanelClasse classeDepartRelation;
+	private Controleur ctrlRelation;
+
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
@@ -49,6 +57,13 @@ public class PanelDiagramme extends JPanel
 		{
 			public void mousePressed(MouseEvent e)
 			{
+				// Si le mode liaison est activé
+				if (PanelDiagramme.this.modeRelier)
+				{
+					traiterClicRelation(trouverPanelClasse(e.getComponent()));
+					return;
+				}
+
 				PanelClasse classe = PanelDiagramme.this.trouverPanelClasse(e.getComponent());
 				if ( classe == null ) return;
 
@@ -63,6 +78,8 @@ public class PanelDiagramme extends JPanel
 
 			public void mouseDragged(MouseEvent e)
 			{
+				if (modeRelier){return;}
+
 				PanelClasse classe = PanelDiagramme.this.trouverPanelClasse(e.getComponent());
 				if ( classe == null ) return;
 
@@ -402,6 +419,77 @@ private Point pointBordure(PanelClasse classe, PanelClasse autre)
 	/*================================*/
 	/*===== DESSIN DES RELATIONS =====*/
 	/*================================*/
+	public void activerModeRelier(String nomRelation, TypeRelation type, Controleur ctrl)
+	{
+		this.modeRelier = true;
+		this.nomRelation = nomRelation;
+		this.typeRelation = type;
+		this.classeDepartRelation = null;
+		this.ctrlRelation = ctrl;
+
+		JOptionPane.showMessageDialog(
+			this,
+			"Clique sur la première classe, puis sur la deuxième classe."
+		);
+	}
+
+	private void traiterClicRelation(PanelClasse classe)
+	{
+		if (classe == null)
+			return;
+
+		// Premier clic : choisir la classe de départ
+		if (this.classeDepartRelation == null)
+		{
+			this.classeDepartRelation = classe;
+			this.selectionnerClasse(classe);
+
+			JOptionPane.showMessageDialog(
+				this,
+				"Classe de départ sélectionnée. Clique maintenant sur la classe d'arrivée."
+			);
+
+			return;
+		}
+
+		// Deuxième clic : choisir la classe d'arrivée
+		int indiceDepart  = this.getIndiceClasse(this.classeDepartRelation);
+		int indiceArrivee = this.getIndiceClasse(classe);
+
+		if (indiceDepart == -1 || indiceArrivee == -1)
+		{
+			JOptionPane.showMessageDialog(this, "Impossible de trouver les classes.");
+			this.annulerModeRelier();
+			return;
+		}
+
+		// Créer la relation dans le projet
+		this.ctrlRelation.ajouterRelation();
+
+		int indiceRelation = this.ctrlRelation.getNbRelations() - 1;
+
+		this.ctrlRelation.setNomRelation(indiceRelation, this.nomRelation);
+		this.ctrlRelation.setTypeRelation(indiceRelation, this.typeRelation);
+		this.ctrlRelation.setClasseDepartRelation(indiceRelation, indiceDepart);
+		this.ctrlRelation.setClasseArriveeRelation(indiceRelation, indiceArrivee);
+
+		// Terminer le mode de liaison
+		this.selectionnerClasse(classe);
+		this.annulerModeRelier();
+
+		this.repaint();
+
+		JOptionPane.showMessageDialog(this, "Relation créée avec succès !");
+	}
+
+	private void annulerModeRelier()
+	{
+		this.modeRelier = false;
+		this.typeRelation = null;
+		this.classeDepartRelation = null;
+		this.ctrlRelation = null;
+	}
+
 	protected void paintComponent(Graphics g)
 	{
 		super.paintComponent( g );

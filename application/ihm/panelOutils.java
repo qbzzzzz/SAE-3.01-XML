@@ -11,7 +11,7 @@ import javax.swing.*;
 import application.Controleur;
 
 
-public class panelOutils extends JPanel implements ActionListener
+public class panelOutils extends JPanel
 {
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
@@ -29,7 +29,9 @@ public class panelOutils extends JPanel implements ActionListener
 		/* Création des composants */
 		/*-------------------------*/
 
-		Font fontBtn = new Font("Arial", Font.BOLD, 16);
+		PanelModifClasses panelModifClass     = new PanelModifClasses(frmAppli, ctrl);
+		PanelPropriete    panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
+		PanelAffichage    panelAffichage      = new PanelAffichage(frmAppli, ctrl);
 
 		/*-------------------------------*/
 		/* Positionnement des composants */
@@ -37,30 +39,18 @@ public class panelOutils extends JPanel implements ActionListener
 
 		this.setLayout( new GridBagLayout() );
 
-		PanelModifClasses panelModifClass     = new PanelModifClasses(frmAppli, ctrl);
-		PanelPropriete    panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
-		PanelAffichage    panelAffichage      = new PanelAffichage(frmAppli, ctrl);
-
 		panelModifClass     .setOpaque( false );
 		panelModifPropriete .setOpaque( false );
 		panelAffichage      .setOpaque( false );
 
 		this.setLayout( new GridLayout(3, 1, 10, 10) );
 
-		this.add( panelModifClass     );
-		this.add( panelModifPropriete );
-		this.add( panelAffichage      );
-
 		/*---------------------------*/
 		/* Activation des composants */
 		/*---------------------------*/
-	}
 
-
-	/*====================*/
-	/*===== METHODES =====*/
-	/*====================*/
-	public void actionPerformed(ActionEvent e)
-	{
+		this.add( panelModifClass     );
+		this.add( panelModifPropriete );
+		this.add( panelAffichage      );
 	}
 }

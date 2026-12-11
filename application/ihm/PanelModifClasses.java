@@ -287,8 +287,6 @@ public class PanelModifClasses extends JPanel implements ActionListener
 		// Sélectionner automatiquement la nouvelle classe
 		diagramme.selectionnerClasse( panelClasse );
 
-		JOptionPane.showMessageDialog( this, "Classe créée avec succès !" );
-
 		this.reinitialiserFormulaire();
 		this.retourMenu();
 	}
@@ -356,11 +354,61 @@ public class PanelModifClasses extends JPanel implements ActionListener
 		{
 			this.ctrl.supprimerClasse( indice );
 		}
-
-		JOptionPane.showMessageDialog( this, "Classe supprimée !" );
 	}
 
+	/*============================================*/
+	/*===== Relier LA CLASSE SELECTIONNEE =====*/
+	/*============================================*/
 
+	private void relierClasses()
+	{
+		TypeRelation[] types = ctrl.getTypesRelations();
+
+		// 1. Création des composants
+		JTextField txtNomRelation = new JTextField();
+		JComboBox<TypeRelation> cbTypes = new JComboBox<>(types);
+		cbTypes.setSelectedItem(TypeRelation.ASSOCIATION);
+
+		// 2. Assemblage dans l'ordre d'affichage souhaité
+		Object[] message = {
+			"Nom de la relation :", txtNomRelation,
+			"Choisis le type de relation :", cbTypes
+		};
+
+		// 3. Affichage de la fenêtre
+		int option = JOptionPane.showConfirmDialog(
+			this,
+			message,
+			"Relier des classes",
+			JOptionPane.OK_CANCEL_OPTION,
+			JOptionPane.QUESTION_MESSAGE
+		);
+
+		// L'utilisateur a annulé ou fermé la fenêtre
+		if (option != JOptionPane.OK_OPTION)
+			return;
+
+		// 4. Récupération des valeurs
+		String nomRelation = txtNomRelation.getText().trim();
+		TypeRelation type = (TypeRelation) cbTypes.getSelectedItem();
+
+		if (type == null)
+			return;
+
+		PanelDiagramme diagramme = trouverDiagramme();
+
+		if (diagramme == null)
+		{
+			JOptionPane.showMessageDialog(
+				this,
+				"Impossible de trouver le diagramme."
+			);
+			return;
+		}
+
+		// 5. Appel mis à jour avec nomRelation en premier paramètre
+		diagramme.activerModeRelier(nomRelation, type, ctrl);
+	}
 	/*==========================*/
 	/*===== RETOUR AU MENU =====*/
 	/*==========================*/
@@ -368,8 +416,8 @@ public class PanelModifClasses extends JPanel implements ActionListener
 	{
 		this.cardLayout.show( this.panelCartes, "menu" );
 	}
-
-
+	
+	
 	/*================================*/
 	/*===== TROUVER LE DIAGRAMME =====*/
 	/*================================*/
@@ -417,7 +465,7 @@ public class PanelModifClasses extends JPanel implements ActionListener
 		}
 		else if ( e.getSource() == this.btnRelier )
 		{
-			JOptionPane.showMessageDialog( this, "La fonctionnalité de liaison sera ajoutée prochainement." );
+			relierClasses();
 		}
 	}
 
