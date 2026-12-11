@@ -14,4 +14,18 @@ public class Constructeur extends MembreExecutable
 	{
 		super(nom, visibilite, parametres);
 	}
+
+
+	/*===== COPIE =====*/
+	public Constructeur copier()
+	{
+		Constructeur copie = new Constructeur();
+
+		copie.setNom       ( this.getNom()        );
+		copie.setVisibilite( this.getVisibilite() );
+
+		this.copierParametres( copie );
+
+		return copie;
+	}
 }

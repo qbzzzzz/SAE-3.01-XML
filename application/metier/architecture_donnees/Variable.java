@@ -28,4 +28,11 @@ public class Variable
 	/*===== SETTERS =====*/
 	public void setNom(String nom)   { this.nom  = nom;  }
 	public void setType(String type) { this.type = type; }
+
+
+	/*===== COPIE =====*/
+	public Variable copier()
+	{
+		return new Variable(this.getNom(), this.getType());
+	}
 }

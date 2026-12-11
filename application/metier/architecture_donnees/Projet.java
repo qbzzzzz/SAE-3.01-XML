@@ -11,11 +11,6 @@ public class Projet
 
 
 	/*===== CONSTRUCTEURS =====*/
-	public Projet(Projet autre)
-	{
-		this(autre.nom, autre.lstClasse, autre.lstRelation);
-	}
-
 	public Projet()
 	{
 		this("Projet");
@@ -81,5 +76,29 @@ public class Projet
 			this.lstRelation.removeIf( r -> r.getClasseDepart()  == classe ||
 			                                r.getClasseArrivee() == classe    );
 		}
+	}
+
+
+	/*===== COPIE =====*/
+	public Projet copier()
+	{
+		ArrayList<Classe>   lstClasseCopie   = new ArrayList<Classe>();
+		ArrayList<Relation> lstRelationCopie = new ArrayList<Relation>();
+
+		for ( Classe classe : this.lstClasse )
+			lstClasseCopie.add( classe.copier() );
+
+		for ( Relation relation : this.lstRelation )
+		{
+			int indiceDepart  = this.lstClasse.indexOf( relation.getClasseDepart() );
+			int indiceArrivee = this.lstClasse.indexOf( relation.getClasseArrivee() );
+
+			Classe depart  = indiceDepart  == -1 ? null : lstClasseCopie.get(indiceDepart);
+			Classe arrivee = indiceArrivee == -1 ? null : lstClasseCopie.get(indiceArrivee);
+
+			lstRelationCopie.add( relation.copier(depart, arrivee) );
+		}
+
+		return new Projet(this.nom, lstClasseCopie, lstRelationCopie);
 	}
 }

@@ -59,6 +59,14 @@ public abstract class MembreExecutable
 	public void ajouterParametre(Variable variable) { this.parametres.add( variable );       }
 
 
+	/*===== COPIE =====*/
+	protected void copierParametres(MembreExecutable copie)
+	{
+		for ( Variable variable : this.getParametres() )
+			copie.getParametres().add( variable.copier() );
+	}
+
+
 	/*===== SUPPRESSIONS =====*/
 	public void supprimerParametre(int indice)        { this.parametres.remove( indice );   }
 	public void supprimerParametre(Variable variable) { this.parametres.remove( variable ); }

@@ -47,6 +47,20 @@ public class ConstanteEnum
 	}
 
 
+	/*===== COPIE =====*/
+	public ConstanteEnum copier()
+	{
+		ConstanteEnum copie = new ConstanteEnum();
+
+		copie.setNom( this.getNom() );
+
+		for ( String valeur : this.getLstString() )
+			copie.ajouterString( valeur );
+
+		return copie;
+	}
+
+
 	/*===== SUPPRESSIONS =====*/
 	public void supprimerEnum(int indice) { this.lstString.remove( indice ); }
 }

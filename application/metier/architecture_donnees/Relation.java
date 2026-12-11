@@ -36,4 +36,11 @@ public class Relation
 	public void setType(TypeRelation type)             { this.type          = type;          }
 	public void setClasseDepart(Classe classeDepart)   { this.classeDepart  = classeDepart;  }
 	public void setClasseArrivee(Classe classeArrivee) { this.classeArrivee = classeArrivee; }
+
+
+	/*===== COPIE =====*/
+	public Relation copier(Classe depart, Classe arrivee)
+	{
+		return new Relation(this.nom, this.type, depart, arrivee);
+	}
 }

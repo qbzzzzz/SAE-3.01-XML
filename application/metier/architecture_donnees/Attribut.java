@@ -48,5 +48,16 @@ public class Attribut
 	public void setEstFinal(boolean estFinal)        { this.estFinal  = estFinal;    }
 
 
-	
+	/*===== COPIE =====*/
+	public Attribut copier()
+	{
+		Attribut copie = new Attribut();
+
+		copie.setVariable  ( this.getVariable().copier() );
+		copie.setVisibilite( this.getVisibilite()        );
+		copie.setEstStatic ( this.estStatic()            );
+		copie.setEstFinal  ( this.estFinal()             );
+
+		return copie;
+	}
 }

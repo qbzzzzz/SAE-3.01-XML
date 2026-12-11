@@ -12,11 +12,10 @@ public class Action
 	/*===== CONSTRUCTEURS =====*/
 	public Action(Projet projet)
 	{
-		this.projet = null;
-		//this.projet = projet.copier();
+		this.projet = projet.copier();
 	}
 
 
 	/*===== GETTERS =====*/
-	//public Projet getProjet() { return this.projet.copier(); }
+	public Projet getProjet() { return this.projet.copier(); }
 }

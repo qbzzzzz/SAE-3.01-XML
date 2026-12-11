@@ -154,6 +154,34 @@ public class Classe
 		this.lstConstanteEnum.removeIf( c -> c.getNom().equals(nom) );
 	}
 
+	/*=================*/
+	/*===== COPIE =====*/
+	/*=================*/
+	public Classe copier()
+	{
+		Classe copie = new Classe(this.nom);
+
+		copie.setVisibilite( this.visibilite );
+		copie.setDeclaration( this.declaration );
+		copie.setEstAbstraite( this.estAbstraite );
+		copie.setEstStatic( this.estStatic );
+		copie.setEstFinal( this.estFinal );
+
+		for ( Attribut attribut : this.lstAttribut )
+			copie.lstAttribut.add( attribut.copier() );
+
+		for ( Methode methode : this.lstMethode )
+			copie.lstMethode.add( methode.copier() );
+
+		for ( Constructeur constructeur : this.lstConstructeur )
+			copie.lstConstructeur.add( constructeur.copier() );
+
+		for ( ConstanteEnum constante : this.lstConstanteEnum )
+			copie.lstConstanteEnum.add( constante.copier() );
+
+		return copie;
+	}
+
 
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/

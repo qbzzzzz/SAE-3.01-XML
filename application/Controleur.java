@@ -27,8 +27,11 @@ public class Controleur
 	public Controleur()
 	{
 		this.projet  = new Projet();
-		this.ihm     = new frameApplication(this);
 		this.actions = new Actions();
+
+		this.enregistrerAction();
+
+		this.ihm     = new frameApplication(this);
 	}
 
 
@@ -575,10 +578,12 @@ public class Controleur
 	// Appelee par le bouton "Ouvrir"
 	public void ouvrir(String fichier)
 	{
-		this.projet = new Projet( this.lireFichier(fichier) );
+		this.projet = this.lireFichier(fichier);
+
+		this.viderHistorique();
+		this.enregistrerAction();
+
 		this.ihm.majProjet();
-		this.actions.vider();
-		this.actions.ajouterAction(this.projet);
 	}
 
 
@@ -588,7 +593,44 @@ public class Controleur
 
 		return new Projet(fichier, lecture.getClasses(), lecture.getRelations());
 	}
-	
+
+
+	/*======================*/
+	/*===== HISTORIQUE =====*/
+	/*======================*/
+
+	/*===== GETTERS =====*/
+	public boolean peutAnnuler()  { return this.actions.peutAnnuler();  }
+	public boolean peutRetablir() { return this.actions.peutRetablir(); }
+
+
+	/*===== METHODES =====*/
+	public void enregistrerAction() { this.actions.ajouterAction( new Action(this.projet) ); }
+	public void viderHistorique()   { this.actions.vider();                                  }
+
+	public void annuler()
+	{
+		Action act = this.actions.annuler();
+
+		if ( act != null )
+		{
+			this.projet = act.getProjet();
+			this.ihm.majProjet();
+		}
+	}
+
+	public void retablir()
+	{
+		Action act = this.actions.retablir();
+
+		if ( act != null )
+		{
+			this.projet = act.getProjet();
+			this.ihm.majProjet();
+		}
+	}
+
+
 	/*================*/
 	/*===== MAIN =====*/
 	/*================*/

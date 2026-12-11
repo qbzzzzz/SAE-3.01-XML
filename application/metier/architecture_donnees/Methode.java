@@ -47,4 +47,22 @@ public class Methode extends MembreExecutable
 	public void setEstAbstraite(boolean estAbstraite)  { this.estAbstraite = estAbstraite; }
 	public void setEstStatic(boolean estStatic)        { this.estStatic = estStatic;       }
 	public void setEstFinal(boolean estFinal)          { this.estFinal = estFinal;         }
+
+
+	/*===== COPIE =====*/
+	public Methode copier()
+	{
+		Methode copie = new Methode();
+
+		copie.setNom         ( this.getNom()        );
+		copie.setVisibilite  ( this.getVisibilite() );
+		copie.setTypeRetour  ( this.getTypeRetour() );
+		copie.setEstAbstraite( this.estAbstraite()  );
+		copie.setEstStatic   ( this.estStatic()     );
+		copie.setEstFinal    ( this.estFinal()      );
+
+		this.copierParametres( copie );
+
+		return copie;
+	}
 }

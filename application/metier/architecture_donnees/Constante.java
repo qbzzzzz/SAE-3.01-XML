@@ -25,4 +25,11 @@ public class Constante extends Variable
 
 	/*===== SETTERS =====*/
 	public void setValeur(String valeur) { this.valeur = valeur; }
+
+
+	/*===== COPIE =====*/
+	public Constante copier()
+	{
+		return new Constante(this.getNom(), this.getType(), this.getValeur());
+	}
 }
