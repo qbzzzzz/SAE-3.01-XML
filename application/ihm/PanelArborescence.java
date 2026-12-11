@@ -12,6 +12,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
 
 
 public class PanelArborescence extends JPanel
@@ -38,7 +39,7 @@ public class PanelArborescence extends JPanel
 		this.setBorder( BorderFactory.createTitledBorder("Arborescence") );
 
 		this.arbre = new JTree(this.construireRacine());
-		this.deplierTout();
+		this.deplierDossiers();
 
 		this.add( new JScrollPane(this.arbre), BorderLayout.CENTER );
 	}
@@ -56,7 +57,7 @@ public class PanelArborescence extends JPanel
 		modele.setRoot( this.construireRacine() );
 		modele.reload();
 
-		this.deplierTout();
+		this.deplierDossiers();
 	}
 
 	public void setProjet(Projet projet)
@@ -65,19 +66,28 @@ public class PanelArborescence extends JPanel
 		this.rafraichir();
 	}
 
-	private void deplierTout()
+	// Deplier uniquement les dossiers principaux
+	private void deplierDossiers()
 	{
-		// Le nombre de lignes grandit a mesure que les noeuds s'ouvrent
-		for ( int i = 0; i < this.arbre.getRowCount(); i++ )
-		{
-			this.arbre.expandRow( i );
-		}
+		this.arbre.expandRow( 0 );
+
+		DefaultMutableTreeNode racine = (DefaultMutableTreeNode) this.arbre.getModel().getRoot();
+
+		for ( int i = 0; i < racine.getChildCount(); i++ )
+			this.arbre.expandPath( new TreePath(new Object[]{racine, racine.getChildAt(i)}) );
 	}
 
 
 	/*===================================*/
 	/*===== CONSTRUCTION DE L'ARBRE =====*/
 	/*===================================*/
+	private DefaultMutableTreeNode construireRacine()
+	{
+		DefaultMutableTreeNode racine = new DefaultMutableTreeNode("Projet");
+		this.ajouterEnfants( racine, this.projet );
+
+		return racine;
+	}
 
 	private void ajouterEnfants(DefaultMutableTreeNode parent, Object element)
 	{
