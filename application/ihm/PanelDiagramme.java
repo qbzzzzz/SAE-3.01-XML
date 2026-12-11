@@ -11,10 +11,13 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.Point;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.BasicStroke;
 
 
 public class PanelDiagramme extends JPanel
@@ -150,7 +153,7 @@ public class PanelDiagramme extends JPanel
 
 		if ( c.getDeclaration() == Declaration.INTERFACE ) titre = "<<interface>> "   + titre;
 		if ( c.getDeclaration() == Declaration.ENUM      ) titre = "<<enumeration>> " + titre;
-		if ( c.estAbstraite()                             ) titre = titre + " {abstract}";
+		if ( c.estAbstraite()                            ) titre = titre + " {abstract}";
 
 		PanelClasse panel = new PanelClasse(titre);
 		panel.setClasse( c );
@@ -166,6 +169,24 @@ public class PanelDiagramme extends JPanel
 			if ( a.estFinal()  ) texte = texte + " {frozen}";
 
 			panel.ajouterAttribut( texte );
+		}
+
+		// Ajouter les constructeurs
+		for ( Constructeur constructeur : c.getConstructeurs() )
+		{
+			String parametres = "";
+
+			for ( Variable v : constructeur.getParametres() )
+			{
+				if ( !parametres.isEmpty() ) parametres += ", ";
+
+				parametres += v.getNom() + " : " + v.getType();
+			}
+
+			String texte = constructeur.getVisibilite().getSymbole() + " "
+			             + constructeur.getNom() + "(" + parametres + ")";
+
+			panel.ajouterMethode( texte );
 		}
 
 		for ( Methode m : c.getMethodes() )
@@ -200,8 +221,13 @@ public class PanelDiagramme extends JPanel
 	public void ajouterClasse(PanelClasse classe, int x, int y)
 	{
 		Dimension taille = classe.getPreferredSize();
+		Rectangle zone   = new Rectangle(x, y, taille.width, taille.height);
 
-		classe.setBounds( x, y, taille.width, taille.height );
+		// Rechercher un emplacement libre
+		while ( !this.zoneLibre(zone, null) )
+			zone.y += 20;
+
+		classe.setBounds( zone.x, zone.y, zone.width, zone.height );
 		classe.putClientProperty( "bordureInitiale", classe.getBorder() );
 
 		// Ajouter d'abord la classe au diagramme
@@ -236,7 +262,37 @@ public class PanelDiagramme extends JPanel
 	{
 		if ( classe.getParent() == this )
 		{
-			classe.setLocation( x, y );
+			Rectangle zone = classe.getBounds();
+
+			int pasX = Integer.compare(x, zone.x);
+			int pasY = Integer.compare(y, zone.y);
+
+			// Déplacement horizontal
+			while ( zone.x != x )
+			{
+				zone.x += pasX;
+
+				if ( !this.zoneLibre(zone, classe) )
+				{
+					zone.x -= pasX;
+					break;
+				}
+			}
+
+			// Déplacement vertical
+			while ( zone.y != y )
+			{
+				zone.y += pasY;
+
+				if ( !this.zoneLibre(zone, classe) )
+				{
+					zone.y -= pasY;
+					break;
+				}
+			}
+
+			classe.setLocation( zone.x, zone.y );
+
 			this.revalidate();
 			this.repaint();
 		}
@@ -317,6 +373,42 @@ public class PanelDiagramme extends JPanel
 		return null;
 	}
 
+	// Detection des collisions
+	private boolean zoneLibre(Rectangle zone, PanelClasse classeIgnoree)
+	{
+		for ( Component composant : this.getComponents() )
+		{
+			if ( composant instanceof PanelClasse && composant != classeIgnoree )
+			{
+				if ( zone.intersects(composant.getBounds()) ) return false;
+			}
+		}
+
+		return true;
+	}
+
+private Point pointBordure(PanelClasse classe, PanelClasse autre)
+{
+	double centreX = classe.getX() + classe.getWidth()  / 2.0;
+	double centreY = classe.getY() + classe.getHeight() / 2.0;
+
+	double dx = autre.getX() + autre.getWidth()  / 2.0 - centreX;
+	double dy = autre.getY() + autre.getHeight() / 2.0 - centreY;
+
+	if ( dx == 0 && dy == 0 )
+		return new Point((int) centreX, (int) centreY);
+
+	double facteur = 1.0 / Math.max(
+		Math.abs(dx) / (classe.getWidth()  / 2.0),
+		Math.abs(dy) / (classe.getHeight() / 2.0)
+	);
+
+	return new Point(
+		(int) Math.round(centreX + dx * facteur),
+		(int) Math.round(centreY + dy * facteur)
+	);
+}
+
 
 	/*================================*/
 	/*===== DESSIN DES RELATIONS =====*/
@@ -327,21 +419,83 @@ public class PanelDiagramme extends JPanel
 
 		if ( this.projet == null ) return;
 
-		g.setColor( Color.DARK_GRAY );
+		Graphics2D g2 = (Graphics2D) g.create();
+		g2.setColor( Color.DARK_GRAY );
 
 		for ( Relation r : this.projet.getRelations() )
 		{
 			PanelClasse depart  = this.trouverPanel(r.getClasseDepart());
 			PanelClasse arrivee = this.trouverPanel(r.getClasseArrivee());
+			TypeRelation type   = r.getType();
 
-			if ( depart == null || arrivee == null ) continue;
+			if ( depart == null || arrivee == null || type == null ) continue;
 
-			int x1 = depart.getX()  + depart.getWidth()   / 2;
-			int y1 = depart.getY()  + depart.getHeight()  / 2;
-			int x2 = arrivee.getX() + arrivee.getWidth()  / 2;
-			int y2 = arrivee.getY() + arrivee.getHeight() / 2;
+			Point[] points;
 
-			g.drawLine( x1, y1, x2, y2 );
+			// Relation d'une classe avec elle-meme
+			if ( depart == arrivee )
+			{
+				int x  = depart.getX() + depart.getWidth();
+				int y1 = depart.getY() + depart.getHeight() / 3;
+				int y2 = depart.getY() + depart.getHeight() * 2 / 3;
+
+				points = new Point[]{ new Point(x,      y1),
+				                      new Point(x + 30, y1),
+				                      new Point(x + 30, y2),
+				                      new Point(x,      y2) };
+			}
+			else
+			{
+				points = new Point[]{ this.pointBordure(depart, arrivee),
+				                      this.pointBordure(arrivee, depart) };
+			}
+
+			// Dessiner les segments de la relation
+			for ( int i = 0; i < points.length - 1; i++ )
+				this.dessinerSegment( g2, type, points[i], points[i + 1], i == points.length - 2 );
 		}
+
+		g2.dispose();
 	}
+
+	private void dessinerSegment(Graphics2D g, TypeRelation type, Point depart, Point arrivee, boolean symbole)
+	{
+		double dx = arrivee.x - depart.x;
+		double dy = arrivee.y - depart.y;
+
+		int longueur = (int) Math.round(Math.hypot(dx, dy));
+		if ( longueur == 0 ) return;
+
+		Graphics2D g2 = (Graphics2D) g.create();
+
+		// Orienter le repere dans la direction de la relation
+		g2.translate( depart.x, depart.y );
+		g2.rotate   ( Math.atan2(dy, dx) );
+
+		int taille = Math.min(16, longueur);
+		int demi   = Math.min(7, taille / 2);
+
+		// L'heritage et l'implementation possedent un triangle
+		boolean triangle = symbole && (type == TypeRelation.HERITAGE || type == TypeRelation.IMPLEMENTATION);
+		int fin = triangle ? longueur - taille : longueur;
+
+		// Dessiner en pointilles pour une implementation
+		if ( type == TypeRelation.IMPLEMENTATION )
+			g2.setStroke( new BasicStroke(1, BasicStroke.CAP_BUTT,
+			                             BasicStroke.JOIN_MITER, 10, new float[]{6, 4}, 0) );
+
+		g2.drawLine( 0, 0, fin, 0 );
+
+		// Dessiner le triangle avec un trait continu
+		if ( triangle )
+		{
+			g2.setStroke( new BasicStroke(1) );
+
+			g2.drawPolygon( new int[]{longueur, longueur - taille, longueur - taille},
+			                new int[]{0, -demi, demi}, 3 );
+		}
+
+		g2.dispose();
+	}
+
 }
