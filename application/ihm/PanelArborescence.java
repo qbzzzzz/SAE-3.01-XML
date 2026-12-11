@@ -79,15 +79,6 @@ public class PanelArborescence extends JPanel
 	/*===== CONSTRUCTION DE L'ARBRE =====*/
 	/*===================================*/
 
-	private DefaultMutableTreeNode construireRacine()
-	{
-		DefaultMutableTreeNode racine = new DefaultMutableTreeNode("Projet");
-
-		this.ajouterEnfants( racine, this.projet );
-
-		return racine;
-	}
-
 	private void ajouterEnfants(DefaultMutableTreeNode parent, Object element)
 	{
 		if ( element instanceof Projet )
@@ -101,8 +92,12 @@ public class PanelArborescence extends JPanel
 		{
 			Classe classe = (Classe) element;
 
-			this.ajouterCategorie( parent, "Attributs", classe.getAttributs() );
-			this.ajouterCategorie( parent, "Méthodes",  classe.getMethodes()  );
+			this.ajouterCategorie( parent, "Attributs",     classe.getAttributs()     );
+			this.ajouterCategorie( parent, "Constructeurs", classe.getConstructeurs() );
+			this.ajouterCategorie( parent, "Méthodes",      classe.getMethodes()      );
+
+			if ( classe.getDeclaration() == Declaration.ENUM )
+				this.ajouterCategorie( parent, "Constantes", classe.getConstantesEnum() );
 		}
 		else if ( element instanceof List<?> )
 		{
@@ -111,7 +106,6 @@ public class PanelArborescence extends JPanel
 				DefaultMutableTreeNode noeud = new DefaultMutableTreeNode(this.libelle(enfant));
 
 				parent.add( noeud );
-
 				this.ajouterEnfants( noeud, enfant );
 			}
 		}
@@ -129,31 +123,48 @@ public class PanelArborescence extends JPanel
 	private String libelle(Object element)
 	{
 		if ( element instanceof Classe )
-		{
 			return ((Classe) element).getNom();
-		}
 
 		if ( element instanceof Attribut )
 		{
 			Attribut attribut = (Attribut) element;
+			String   symbole  = attribut.getVisibilite() != null ? attribut.getVisibilite().getSymbole() : "";
 
-			return attribut.getVisibilite().getSymbole() + " "
-			     + attribut.getNom() + " : " + attribut.getType();
+			return symbole + " " + attribut.getNom() + " : " + attribut.getType();
+		}
+
+		if ( element instanceof Constructeur )
+		{
+			Constructeur constructeur = (Constructeur) element;
+			String parametres = "";
+
+			for ( Variable v : constructeur.getParametres() )
+			{
+				if ( !parametres.isEmpty() ) parametres += ", ";
+				parametres += v.getNom() + " : " + v.getType();
+			}
+
+			String symbole = constructeur.getVisibilite() != null ? constructeur.getVisibilite().getSymbole() : "";
+
+			return symbole + " " + constructeur.getNom() + "(" + parametres + ")";
 		}
 
 		if ( element instanceof Methode )
 		{
 			Methode methode    = (Methode) element;
 			String  parametres = methode.getParametre();
+			String  symbole    = methode.getVisibilite() != null ? methode.getVisibilite().getSymbole() : "";
 
-			String texte = methode.getVisibilite().getSymbole() + " "
-			             + methode.getNom() + "(" + (parametres == null ? "" : parametres) + ")";
+			String texte = symbole + " " + methode.getNom() + "(" + (parametres == null ? "" : parametres) + ")";
 
 			if ( methode.getTypeRetour() != null && !methode.getTypeRetour().equals("void") )
-				texte = texte + " : " + methode.getTypeRetour();
+				texte += " : " + methode.getTypeRetour();
 
 			return texte;
 		}
+
+		if ( element instanceof ConstanteEnum )
+			return ((ConstanteEnum) element).getNom();
 
 		if ( element instanceof Relation )
 		{
