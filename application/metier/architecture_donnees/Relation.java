@@ -1,5 +1,7 @@
 package application.metier.architecture_donnees;
 
+import application.metier.architecture_donnees.enums.TypeRelation;
+
 public class Relation
 {
 	/*===== ATTRIBUTS =====*/
@@ -7,6 +9,8 @@ public class Relation
 	private TypeRelation type;
 	private Classe       classeDepart;
 	private Classe       classeArrivee;
+	private String       multipliciteDepart;
+	private String       multipliciteArrivee;
 
 
 	/*===== CONSTRUCTEURS =====*/
@@ -21,6 +25,8 @@ public class Relation
 		this.type          = type;
 		this.classeDepart  = classeDepart;
 		this.classeArrivee = classeArrivee;
+		this.multipliciteDepart  = null;
+		this.multipliciteArrivee = null;
 	}
 
 
@@ -29,6 +35,8 @@ public class Relation
 	public TypeRelation getType()    { return this.type;          }
 	public Classe getClasseDepart()  { return this.classeDepart;  }
 	public Classe getClasseArrivee() { return this.classeArrivee; }
+	public String getMultipliciteDepart()  { return this.multipliciteDepart;  }
+	public String getMultipliciteArrivee() { return this.multipliciteArrivee; }
 
 
 	/*===== SETTERS =====*/
@@ -36,11 +44,18 @@ public class Relation
 	public void setType(TypeRelation type)             { this.type          = type;          }
 	public void setClasseDepart(Classe classeDepart)   { this.classeDepart  = classeDepart;  }
 	public void setClasseArrivee(Classe classeArrivee) { this.classeArrivee = classeArrivee; }
+	public void setMultipliciteDepart(String multipliciteDepart)   { this.multipliciteDepart  = multipliciteDepart;  }
+	public void setMultipliciteArrivee(String multipliciteArrivee) { this.multipliciteArrivee = multipliciteArrivee; }
 
 
 	/*===== COPIE =====*/
 	public Relation copier(Classe depart, Classe arrivee)
 	{
-		return new Relation(this.nom, this.type, depart, arrivee);
+		Relation copie = new Relation(this.nom, this.type, depart, arrivee);
+
+		copie.setMultipliciteDepart ( this.multipliciteDepart  );
+		copie.setMultipliciteArrivee( this.multipliciteArrivee );
+
+		return copie;
 	}
 }

@@ -1,5 +1,6 @@
 package application;
 
+import application.metier.architecture_donnees.enums.*;
 import application.metier.architecture_donnees.*;
 import application.metier.actions_realisees.*;
 import application.metier.xml.*;
@@ -70,7 +71,8 @@ public class Controleur
 	public Visibilite  getVisibiliteClasse(int i)  { return this.getClasse(i).getVisibilite();  }
 	public Declaration getDeclarationClasse(int i) { return this.getClasse(i).getDeclaration(); }
 
-	public boolean     estClasseAbstraite(int i) { return this.getClasse(i).estAbstraite(); }
+	public boolean     estClasseAbstract(int i) { return this.getClasse(i).estAbstract(); }
+	public boolean     estClasseAbstraite(int i) { return this.getClasse(i).estAbstract(); }
 	public boolean     estClasseStatic(int i)    { return this.getClasse(i).estStatic();    }
 	public boolean     estClasseFinal(int i)     { return this.getClasse(i).estFinal();     }
 
@@ -78,6 +80,14 @@ public class Controleur
 	public int         getNbMethodes(int i)       { return this.getClasse(i).getMethodes().size();       }
 	public int         getNbConstructeurs(int i)  { return this.getClasse(i).getConstructeurs().size();  }
 	public int         getNbConstantesEnum(int i) { return this.getClasse(i).getConstantesEnum().size(); }
+
+
+	public int               getPosXClasse(int i)                              { return this.getClasse(i).getPosX(); }
+	public int               getPosYClasse(int i)                              { return this.getClasse(i).getPosY(); }
+	public ArrayList<String> getStereotypesClasse(int i)                       { return new ArrayList<String>( this.getClasse(i).getStereotypes() ); }
+	public int               getNbStereotypesClasse(int i)                     { return this.getClasse(i).getNbStereotypes(); }
+	public String            getStereotypeClasse(int i, int j)                 { return this.getClasse(i).getStereotype(j); }
+	public boolean           possedeStereotypeClasse(int i, String stereotype) { return this.getClasse(i).possedeStereotype(stereotype); }
 
 
 	/*===== SETTERS =====*/
@@ -99,10 +109,15 @@ public class Controleur
 		this.notifier();
 	}
 
+	public void setClasseAbstract(int i, boolean estAbstract)
+	{
+		this.getClasse(i).setEstAbstract( estAbstract );
+		this.notifier();
+	}
+
 	public void setClasseAbstraite(int i, boolean estAbstraite)
 	{
-		this.getClasse(i).setEstAbstraite( estAbstraite );
-		this.notifier();
+		this.setClasseAbstract( i, estAbstraite );
 	}
 
 	public void setClasseStatic(int i, boolean estStatic)
@@ -118,6 +133,32 @@ public class Controleur
 	}
 
 
+	public void setPosXClasse(int i, int posX)
+	{
+		this.getClasse(i).setPosX( posX );
+		this.notifier();
+	}
+
+	public void setPosYClasse(int i, int posY)
+	{
+		this.getClasse(i).setPosY( posY );
+		this.notifier();
+	}
+
+	public void setPositionClasse(int i, int posX, int posY)
+	{
+		this.getClasse(i).setPosX( posX );
+		this.getClasse(i).setPosY( posY );
+		this.notifier();
+	}
+
+	public void setStereotypeClasse(int i, int j, String stereotype)
+	{
+		this.getClasse(i).setStereotype( j, stereotype );
+		this.notifier();
+	}
+
+
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
 	public void ajouterClasse()
 	{
@@ -128,6 +169,18 @@ public class Controleur
 	public void supprimerClasse(int i)
 	{
 		this.projet.supprimerClasse( this.getClasse(i) );
+		this.notifier();
+	}
+
+	public void ajouterStereotypeClasse(int i, String stereotype)
+	{
+		this.getClasse(i).ajouterStereotype( stereotype );
+		this.notifier();
+	}
+
+	public void supprimerStereotypeClasse(int i, int j)
+	{
+		this.getClasse(i).supprimerStereotype( j );
 		this.notifier();
 	}
 
@@ -149,6 +202,10 @@ public class Controleur
 	{
 		return this.projet.getClasses().indexOf( this.getRelation(i).getClasseArrivee() );
 	}
+
+
+	public String getMultipliciteDepartRelation(int i)  { return this.getRelation(i).getMultipliciteDepart(); }
+	public String getMultipliciteArriveeRelation(int i) { return this.getRelation(i).getMultipliciteArrivee(); }
 
 
 	/*===== SETTERS =====*/
@@ -173,6 +230,19 @@ public class Controleur
 	public void setClasseArriveeRelation(int i, int indiceClasse)
 	{
 		this.getRelation(i).setClasseArrivee( this.getClasse(indiceClasse) );
+		this.notifier();
+	}
+
+
+	public void setMultipliciteDepartRelation(int i, String multiplicite)
+	{
+		this.getRelation(i).setMultipliciteDepart( multiplicite );
+		this.notifier();
+	}
+
+	public void setMultipliciteArriveeRelation(int i, String multiplicite)
+	{
+		this.getRelation(i).setMultipliciteArrivee( multiplicite );
 		this.notifier();
 	}
 
@@ -203,6 +273,13 @@ public class Controleur
 	public boolean    estAttributStatic(int i, int j)    { return this.getAttribut(i, j).estStatic();    }
 	public boolean    estAttributFinal(int i, int j)     { return this.getAttribut(i, j).estFinal();     }
 	public boolean    estAttributConstante(int i, int j) { return this.getAttribut(i, j).estConstante(); }
+
+
+	public String            getMultipliciteAttribut(int i, int j)                      { return this.getAttribut(i, j).getMultiplicite(); }
+	public ArrayList<String> getStereotypesAttribut(int i, int j)                       { return new ArrayList<String>( this.getAttribut(i, j).getStereotypes() ); }
+	public int               getNbStereotypesAttribut(int i, int j)                     { return this.getAttribut(i, j).getNbStereotypes(); }
+	public String            getStereotypeAttribut(int i, int j, int k)                 { return this.getAttribut(i, j).getStereotype(k); }
+	public boolean           possedeStereotypeAttribut(int i, int j, String stereotype) { return this.getAttribut(i, j).possedeStereotype(stereotype); }
 
 
 	/*===== SETTERS =====*/
@@ -237,6 +314,19 @@ public class Controleur
 	}
 
 
+	public void setMultipliciteAttribut(int i, int j, String multiplicite)
+	{
+		this.getAttribut(i, j).setMultiplicite( multiplicite );
+		this.notifier();
+	}
+
+	public void setStereotypeAttribut(int i, int j, int k, String stereotype)
+	{
+		this.getAttribut(i, j).setStereotype( k, stereotype );
+		this.notifier();
+	}
+
+
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
 	public void ajouterAttribut(int i)
 	{
@@ -247,6 +337,18 @@ public class Controleur
 	public void supprimerAttribut(int i, int j)
 	{
 		this.getClasse(i).getAttributs().remove( j );
+		this.notifier();
+	}
+
+	public void ajouterStereotypeAttribut(int i, int j, String stereotype)
+	{
+		this.getAttribut(i, j).ajouterStereotype( stereotype );
+		this.notifier();
+	}
+
+	public void supprimerStereotypeAttribut(int i, int j, int k)
+	{
+		this.getAttribut(i, j).supprimerStereotype( k );
 		this.notifier();
 	}
 
@@ -306,11 +408,19 @@ public class Controleur
 	public String     getTypeRetourMethode(int i, int j) { return this.getMethode(i, j).getTypeRetour(); }
 	public Visibilite getVisibiliteMethode(int i, int j) { return this.getMethode(i, j).getVisibilite(); }
 
-	public boolean    estMethodeAbstraite(int i, int j) { return this.getMethode(i, j).estAbstraite(); }
+	public boolean    estMethodeAbstract(int i, int j) { return this.getMethode(i, j).estAbstract(); }
+	public boolean    estMethodeAbstraite(int i, int j) { return this.getMethode(i, j).estAbstract(); }
 	public boolean    estMethodeStatic(int i, int j)    { return this.getMethode(i, j).estStatic();    }
 	public boolean    estMethodeFinal(int i, int j)     { return this.getMethode(i, j).estFinal();     }
 
 	public int        getNbParametresMethode(int i, int j) { return this.getMethode(i, j).getParametres().size(); }
+
+
+	public String            getMultipliciteMethode(int i, int j)                      { return this.getMethode(i, j).getMultiplicite(); }
+	public ArrayList<String> getStereotypesMethode(int i, int j)                       { return new ArrayList<String>( this.getMethode(i, j).getStereotypes() ); }
+	public int               getNbStereotypesMethode(int i, int j)                     { return this.getMethode(i, j).getNbStereotypes(); }
+	public String            getStereotypeMethode(int i, int j, int k)                 { return this.getMethode(i, j).getStereotype(k); }
+	public boolean           possedeStereotypeMethode(int i, int j, String stereotype) { return this.getMethode(i, j).possedeStereotype(stereotype); }
 
 
 	/*===== SETTERS =====*/
@@ -332,10 +442,15 @@ public class Controleur
 		this.notifier();
 	}
 
+	public void setMethodeAbstract(int i, int j, boolean estAbstract)
+	{
+		this.getMethode(i, j).setEstAbstract( estAbstract );
+		this.notifier();
+	}
+
 	public void setMethodeAbstraite(int i, int j, boolean estAbstraite)
 	{
-		this.getMethode(i, j).setEstAbstraite( estAbstraite );
-		this.notifier();
+		this.setMethodeAbstract( i, j, estAbstraite );
 	}
 
 	public void setMethodeStatic(int i, int j, boolean estStatic)
@@ -351,6 +466,19 @@ public class Controleur
 	}
 
 
+	public void setMultipliciteMethode(int i, int j, String multiplicite)
+	{
+		this.getMethode(i, j).setMultiplicite( multiplicite );
+		this.notifier();
+	}
+
+	public void setStereotypeMethode(int i, int j, int k, String stereotype)
+	{
+		this.getMethode(i, j).setStereotype( k, stereotype );
+		this.notifier();
+	}
+
+
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
 	public void ajouterMethode(int i)
 	{
@@ -361,6 +489,18 @@ public class Controleur
 	public void supprimerMethode(int i, int j)
 	{
 		this.getClasse(i).getMethodes().remove( j );
+		this.notifier();
+	}
+
+	public void ajouterStereotypeMethode(int i, int j, String stereotype)
+	{
+		this.getMethode(i, j).ajouterStereotype( stereotype );
+		this.notifier();
+	}
+
+	public void supprimerStereotypeMethode(int i, int j, int k)
+	{
+		this.getMethode(i, j).supprimerStereotype( k );
 		this.notifier();
 	}
 
@@ -541,6 +681,9 @@ public class Controleur
 	public String getValeurVisibilite(Visibilite visibilite)    { return visibilite.getValeur();  }
 	public String getValeurDeclaration(Declaration declaration) { return declaration.getValeur(); }
 	public String getValeurTypeRelation(TypeRelation type)      { return type.getValeur();        }
+
+	public Stereotype[] getStereotypes() { return Stereotype.values(); }
+	public String getValeurStereotype(Stereotype stereotype) { return stereotype.getValeur(); }
 
 
 	/*============================*/
