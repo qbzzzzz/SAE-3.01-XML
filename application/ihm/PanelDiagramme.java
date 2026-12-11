@@ -453,6 +453,28 @@ private Point pointBordure(PanelClasse classe, PanelClasse autre)
 			// Dessiner les segments de la relation
 			for ( int i = 0; i < points.length - 1; i++ )
 				this.dessinerSegment( g2, type, points[i], points[i + 1], i == points.length - 2 );
+
+			// Afficher le nom de la relation
+			String nom = r.getNom();
+
+			if ( nom != null && !nom.isEmpty() )
+			{
+				int x = (points[0].x + points[1].x) / 2;
+				int y = (points[0].y + points[1].y) / 2;
+
+				if ( depart == arrivee )
+				{
+					x = points[1].x + 5;
+					y = (points[1].y + points[2].y) / 2;
+				}
+				else
+				{
+					x -= g2.getFontMetrics().stringWidth(nom) / 2;
+					y -= 5;
+				}
+
+				g2.drawString( nom, x, y );
+			}
 		}
 
 		g2.dispose();
