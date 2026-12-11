@@ -163,15 +163,15 @@ public class PanelDiagramme extends JPanel
 
 		for ( Attribut a : c.getAttributs() )
 		{
-			String texte = a.getVisibilite().getSymbole() + " " + a.getNom() + " : " + a.getType();
+			String symbole = a.getVisibilite() != null ? a.getVisibilite().getSymbole() : "";
+			String texte   = symbole + " " + a.getNom() + " : " + a.getType();
 
-			if ( a.estStatic() ) texte = texte + " {static}";
-			if ( a.estFinal()  ) texte = texte + " {frozen}";
+			if ( a.estStatic() ) texte += " {static}";
+			if ( a.estFinal()  ) texte += " {frozen}";
 
 			panel.ajouterAttribut( texte );
 		}
 
-		// Ajouter les constructeurs
 		for ( Constructeur constructeur : c.getConstructeurs() )
 		{
 			String parametres = "";
@@ -179,23 +179,23 @@ public class PanelDiagramme extends JPanel
 			for ( Variable v : constructeur.getParametres() )
 			{
 				if ( !parametres.isEmpty() ) parametres += ", ";
-
 				parametres += v.getNom() + " : " + v.getType();
 			}
 
-			String texte = constructeur.getVisibilite().getSymbole() + " "
-			             + constructeur.getNom() + "(" + parametres + ")";
+			String symbole = constructeur.getVisibilite() != null ? constructeur.getVisibilite().getSymbole() : "";
+			String texte   = symbole + " " + constructeur.getNom() + "(" + parametres + ")";
 
 			panel.ajouterMethode( texte );
 		}
 
 		for ( Methode m : c.getMethodes() )
 		{
-			String texte = m.getVisibilite().getSymbole() + " " + m.getNom() + "(" + m.getParametre() + ")";
+			String symbole = m.getVisibilite() != null ? m.getVisibilite().getSymbole() : "";
+			String texte   = symbole + " " + m.getNom() + "(" + m.getParametre() + ")";
 
-			if ( !m.getTypeRetour().equals("void") ) texte = texte + " : " + m.getTypeRetour();
-			if ( m.estStatic()                     ) texte = texte + " {static}";
-			if ( m.estAbstraite()                  ) texte = texte + " {abstract}";
+			if ( m.getTypeRetour() != null && !m.getTypeRetour().equals("void") ) texte += " : " + m.getTypeRetour();
+			if ( m.estStatic()                                                  ) texte += " {static}";
+			if ( m.estAbstraite()                                               ) texte += " {abstract}";
 
 			panel.ajouterMethode( texte );
 		}
