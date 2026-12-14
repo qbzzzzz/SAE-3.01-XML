@@ -1,8 +1,10 @@
+
 package application.ihm;
 
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.awt.event.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.*;
 
@@ -36,9 +38,7 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 		this.setLayout( new GridLayout(5, 1, 10, 10) );
 
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
+        this.setLayout(new GridLayout(5, 1, 10, 10));
 
 		this.btnRenommer          = new JButton("Renommer");
 		this.btnAjouterAttribut   = new JButton("Ajouter un attribut");
