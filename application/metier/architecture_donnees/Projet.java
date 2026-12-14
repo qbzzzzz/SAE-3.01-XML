@@ -1,6 +1,7 @@
 package application.metier.architecture_donnees;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Projet
 {
@@ -51,7 +52,7 @@ public class Projet
 	public Relation getRelation(String nom)
 	{
 		for (Relation relation : this.lstRelation)
-			if (relation.getNom().equals(nom))
+			if (Objects.equals(relation.getNom(), nom))
 				return relation;
 		return null;
 	}
