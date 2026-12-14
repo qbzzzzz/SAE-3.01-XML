@@ -7,6 +7,7 @@ import java.util.ArrayList;
 
 import application.Controleur;
 import application.metier.architecture_donnees.*;
+import application.metier.architecture_donnees.enums.*;
 
 
 public class PanelModifClasses extends JPanel implements ActionListener

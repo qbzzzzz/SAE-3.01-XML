@@ -8,6 +8,7 @@ import org.jdom2.Element;
 import org.jdom2.input.SAXBuilder;
 
 import application.metier.architecture_donnees.*;
+import application.metier.architecture_donnees.enums.*;
 
 
 public class LectureXML

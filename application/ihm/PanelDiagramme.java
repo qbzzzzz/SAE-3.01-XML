@@ -2,6 +2,7 @@ package application.ihm;
 
 import application.Controleur;
 import application.metier.architecture_donnees.*;
+import application.metier.architecture_donnees.enums.*;
 
 import javax.swing.JPanel;
 import javax.swing.border.Border;
