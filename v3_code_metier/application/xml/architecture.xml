@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE diagramme SYSTEM "diagramme.dtd">
+<diagramme>
+  <classe nom="frameApplication" position_x="20" position_y="20">
+    <attribut nom="typeSel" type="String"/>
+    <attribut nom="iSel" type="int"/>
+    <attribut nom="jSel" type="int"/>
+    <methode nom="majProjet"/>
+    <methode nom="selectionner" parametre="type : String, i : int, j : int"/>
+    <methode nom="exporterPdf"/>
+  </classe>
+  <classe nom="PanelDiagramme" position_x="20" position_y="260">
+    <methode nom="majProjet"/>
+    <methode nom="majSelection"/>
+    <methode nom="exporterPdf" type="String" parametre="fichier : String"/>
+  </classe>
+  <classe nom="PanelClasse" position_x="20" position_y="430">
+    <methode nom="majSelection" parametre="type : String, j : int"/>
+  </classe>
+  <classe nom="PanelArborescence" position_x="300" position_y="260">
+    <methode nom="majProjet"/>
+    <methode nom="majSelection"/>
+  </classe>
+  <classe nom="PanelFormulaire" position_x="300" position_y="400">
+    <methode nom="majFormulaire"/>
+    <methode nom="valider" visibilite="private"/>
+  </classe>
+  <classe nom="Controleur" position_x="560" position_y="20">
+    <attribut nom="fichier" type="String"/>
+    <attribut nom="estModifie" type="boolean"/>
+    <methode nom="ouvrir" type="String" parametre="fichier : String"/>
+    <methode nom="enregistrerSous" type="String" parametre="fichier : String"/>
+    <methode nom="creerClasse" type="String" parametre="nom : String, x : int, y : int"/>
+    <methode nom="modifierAttribut" type="String"/>
+    <methode nom="creerRelation" type="String"/>
+    <methode nom="annuler"/>
+  </classe>
+  <classe nom="Projet" position_x="900" position_y="20">
+    <attribut nom="nom" type="String"/>
+    <methode nom="positionnerAutomatiquement"/>
+    <methode nom="copier" type="Projet"/>
+  </classe>
+  <classe nom="Classe" position_x="900" position_y="220">
+    <attribut nom="nom" type="String"/>
+    <attribut nom="posX" type="int"/>
+    <attribut nom="posY" type="int"/>
+    <attribut nom="afficherAttributs" type="boolean"/>
+    <attribut nom="afficherMethodes" type="boolean"/>
+  </classe>
+  <classe nom="Attribut" position_x="760" position_y="470">
+    <attribut nom="multiplicite" type="String"/>
+    <attribut nom="estAffiche" type="boolean"/>
+  </classe>
+  <classe nom="Methode" position_x="1000" position_y="470">
+    <attribut nom="typeRetour" type="String"/>
+    <attribut nom="estAffiche" type="boolean"/>
+  </classe>
+  <classe nom="Relation" position_x="1200" position_y="20">
+    <attribut nom="type" type="TypeRelation"/>
+    <attribut nom="multipliciteDepart" type="String"/>
+    <attribut nom="multipliciteArrivee" type="String"/>
+  </classe>
+  <classe nom="Actions" position_x="560" position_y="330">
+    <methode nom="ajouterAction" parametre="act : Action"/>
+    <methode nom="annuler" type="Action"/>
+  </classe>
+  <classe nom="LectureXML" position_x="560" position_y="620">
+    <methode nom="getErreur" type="String"/>
+  </classe>
+  <classe nom="EcritureXML" position_x="760" position_y="620">
+    <methode nom="ecrire" type="String" parametre="projet : Projet, fichier : String"><propriete>static</propriete></methode>
+  </classe>
+  <classe nom="EcriturePDF" position_x="300" position_y="560">
+    <methode nom="ecrire" type="String"/>
+  </classe>
+  <classe nom="Verification" position_x="1200" position_y="250">
+    <methode nom="verifierClasse" type="String"><propriete>static</propriete></methode>
+    <methode nom="verifierAttribut" type="String"><propriete>static</propriete></methode>
+    <methode nom="verifierRelation" type="String"><propriete>static</propriete></methode>
+  </classe>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="frameApplication" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="Projet" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="Actions" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="frameApplication" classe_arrivee="PanelDiagramme" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="frameApplication" classe_arrivee="PanelArborescence" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="frameApplication" classe_arrivee="PanelFormulaire" sens="vers_arrivee" multiplicite_arrivee="1"/>
+  <relation type_relation="association" classe_depart="PanelDiagramme" classe_arrivee="PanelClasse" sens="vers_arrivee" multiplicite_arrivee="0..*"/>
+  <relation type_relation="association" classe_depart="Projet" classe_arrivee="Classe" sens="vers_arrivee" multiplicite_arrivee="0..*"/>
+  <relation type_relation="association" classe_depart="Projet" classe_arrivee="Relation" sens="vers_arrivee" multiplicite_arrivee="0..*"/>
+  <relation type_relation="association" classe_depart="Classe" classe_arrivee="Attribut" sens="vers_arrivee" multiplicite_arrivee="0..*"/>
+  <relation type_relation="association" classe_depart="Classe" classe_arrivee="Methode" sens="vers_arrivee" multiplicite_arrivee="0..*"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="LectureXML" sens="vers_arrivee"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="EcritureXML" sens="vers_arrivee"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="EcriturePDF" sens="vers_arrivee"/>
+  <relation type_relation="association" classe_depart="Controleur" classe_arrivee="Verification" sens="vers_arrivee"/>
+</diagramme>

@@ -1,0 +1,230 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Editeur UML - Manuel d'utilisation</title>
+<style>
+body  { font-family: Arial, sans-serif; font-size: 12pt; margin: 18px; }
+h1    { font-size: 20pt; color: #1F3864; }
+h2    { font-size: 15pt; color: #1F3864; margin-top: 18px; page-break-after: avoid; }
+h3    { font-size: 12pt; color: #2E5597; }
+code  { font-family: monospace; font-size: 11pt; }
+.legende { font-size: 10pt; color: #555555; }
+table { page-break-inside: avoid; }
+td    { font-size: 11pt; padding: 3px; vertical-align: top; }
+th    { font-size: 11pt; padding: 3px; background-color: #DCE6F5; text-align: left; }
+</style>
+</head>
+<body>
+
+<h1>Editeur UML &ndash; Manuel d'utilisation</h1>
+
+<p>L'Editeur UML transforme un fichier XML en <b>diagramme de classes UML</b>. On peut ensuite
+le modifier, l'enregistrer de nouveau en XML et l'exporter en PDF. Il n'y a rien à dessiner :
+l'application place les classes et trace les liens.</p>
+
+<p><b>Sommaire :</b>
+<a href="#lancer">1. Lancer l'application</a> &ndash;
+<a href="#fenetre">2. La fenêtre</a> &ndash;
+<a href="#ouvrir">3. Ouvrir un fichier</a> &ndash;
+<a href="#selection">4. Sélectionner et déplacer</a> &ndash;
+<a href="#modifier">5. Modifier</a> &ndash;
+<a href="#ajouter">6. Ajouter</a> &ndash;
+<a href="#affichage">7. Masquer / afficher</a> &ndash;
+<a href="#enregistrer">8. Enregistrer et exporter</a> &ndash;
+<a href="#xml">9. Écrire le fichier XML</a> &ndash;
+<a href="#raccourcis">10. Raccourcis</a></p>
+
+<a name="lancer"></a>
+<h2>1. Lancer l'application</h2>
+<p>Java 8 ou plus récent doit être installé (Linux ou Windows). Double-cliquez sur
+<code>ProjetUML.jar</code>, ou tapez dans un terminal ouvert dans le dossier du projet :</p>
+<p><code>java -jar ProjetUML.jar</code></p>
+<p>Si le fichier <code>.jar</code> n'existe pas, recompilez le projet avec <code>project_setup.sh</code>
+(Linux) ou <code>project_setup.bat</code> (Windows).</p>
+
+<a name="fenetre"></a>
+<h2>2. La fenêtre</h2>
+<p><img src="img/fenetre.png" width="640" height="388"></p>
+<p class="legende">La fenêtre principale : la classe Adherent est sélectionnée.</p>
+<ul>
+<li><b>En haut</b> : les menus <i>Fichier</i>, <i>Édition</i> et <i>Aide</i>.</li>
+<li><b>À gauche</b>, de haut en bas :
+  <ul>
+  <li><b>Diagramme</b> : ajouter une classe ou un lien, supprimer, disposer automatiquement les
+  classes, annuler et rétablir ;</li>
+  <li><b>Propriétés</b> : les caractéristiques du composant sélectionné ;</li>
+  <li><b>Affichage</b> : les options d'affichage de tout le diagramme.</li>
+  </ul></li>
+<li><b>Au centre</b> : le <b>Cadre Graphique</b>, qui affiche le diagramme.</li>
+<li><b>À droite</b> : l'<b>arborescence</b> de tous les composants (classes, membres, liens).</li>
+<li><b>En bas</b> : la barre d'état, qui affiche les messages (en rouge pour une erreur). L'application
+n'ouvre presque jamais de fenêtre de message.</li>
+</ul>
+<p>L'arborescence et les propriétés forment le <b>Cadre Paramétrage</b>. Il est <b>synchronisé</b>
+avec le Cadre Graphique : une modification faite dans l'un apparaît tout de suite dans l'autre.</p>
+
+<a name="ouvrir"></a>
+<h2>3. Ouvrir un fichier XML</h2>
+<p>Menu <b>Fichier &gt; Ouvrir</b> (<code>Ctrl+O</code>), puis choisissez un dossier et un fichier
+<code>.xml</code>. Le diagramme s'affiche aussitôt. Les classes sont placées aux positions
+<code>position_x</code> et <code>position_y</code> écrites dans le fichier. Une classe
+sans position est placée sous les autres.</p>
+<p><b>Fichier &gt; Nouveau</b> (<code>Ctrl+N</code>) crée un diagramme vide.</p>
+
+<a name="selection"></a>
+<h2>4. Sélectionner et déplacer</h2>
+<ul>
+<li><b>Cliquer sur une classe</b> la sélectionne : elle est entourée en bleu.</li>
+<li><b>Cliquer sur une ligne</b> (attribut ou méthode) sélectionne ce membre : la ligne est
+surlignée en jaune.</li>
+<li><b>Cliquer sur un lien</b> (sur le trait) le sélectionne : il devient bleu.</li>
+<li><b>Cliquer dans l'arborescence</b> (à droite) sélectionne aussi le composant dans le
+diagramme. Inversement, sélectionner dans le diagramme déroule l'arbre.</li>
+<li>Un clic sur le fond enlève la sélection.</li>
+<li>Seul le bouton gauche de la souris sert : le <b>clic droit ne fait rien</b>.</li>
+</ul>
+<p><b>Déplacer une classe</b> : faites-la glisser avec la souris. Les liens suivent. Une classe
+ne peut pas en recouvrir une autre.</p>
+<p><b>Grand diagramme</b> : utilisez les barres de défilement ou la molette. Vous pouvez aussi
+faire glisser le fond du diagramme pour vous déplacer.</p>
+<p><b>Disposition automatique</b> (bouton à gauche ou menu Édition) : range toutes les classes
+sur une grille.</p>
+<p><img src="img/auto.png" width="480" height="291"></p>
+<p class="legende">Le même diagramme après une disposition automatique.</p>
+
+<a name="modifier"></a>
+<h2>5. Modifier les caractéristiques</h2>
+<p>Sélectionnez un composant : ses caractéristiques s'affichent dans le panneau <b>Propriétés</b>, à gauche.
+Sans sélection, rien n'est affiché. Changez les valeurs, puis cliquez sur
+<b>Valider les modifications</b> (ou appuyez sur <b>Entrée</b> dans une zone de texte).</p>
+<table border="0" cellspacing="12">
+<tr>
+<td><img src="img/formulaire_methode.png" width="256" height="452"></td>
+<td><img src="img/formulaire_lien.png" width="256" height="452"></td>
+</tr>
+<tr>
+<td class="legende">Une méthode : paramètres sous la forme <code>a : int, b : String</code>.</td>
+<td class="legende">Un lien : type, classes, multiplicités, rôles.</td>
+</tr>
+</table>
+<table border="1" cellspacing="0">
+<tr><th>Composant</th><th>Ce que l'on peut changer</th></tr>
+<tr><td>Classe</td><td>nom, visibilité, stéréotypes (ex : <code>interface</code>,
+<code>enumeration</code>), position x et y, {abstract}, {leaf}, {static}, affichage des
+compartiments</td></tr>
+<tr><td>Attribut</td><td>nom, type, visibilité, multiplicité, {static}, {frozen}, affiché ou non</td></tr>
+<tr><td>Méthode</td><td>nom, type de retour, visibilité, paramètres, {static}, {abstract}, {leaf},
+affichée ou non</td></tr>
+<tr><td>Lien</td><td>type (association, héritage, implémentation), nom, classes de départ et
+d'arrivée, multiplicités, rôles, classe-association, sens (case <i>Navigable seulement vers
+l'arrivée</i> : une flèche est dessinée). Le bouton <b>Inverser le sens du lien</b> échange le
+départ et l'arrivée.</td></tr>
+</table>
+<p>Si une valeur n'est pas correcte (nom vide, nom déjà utilisé, multiplicité <code>3..1</code>...),
+la barre d'état explique le problème en rouge et rien n'est modifié.</p>
+<p><img src="img/erreur.png" width="420" height="24"></p>
+<p><b>Annuler / Rétablir</b> (<code>Ctrl+Z</code> / <code>Ctrl+Y</code>) : revient sur les dernières
+modifications, déplacements compris.</p>
+
+<a name="ajouter"></a>
+<h2>6. Ajouter et supprimer</h2>
+<p>Aucune fenêtre ne s'ouvre : le composant est créé avec des valeurs par défaut, il est
+sélectionné, et on le modifie tout de suite dans le panneau Propriétés.</p>
+<ul>
+<li><b>Ajouter une classe</b> (bouton à gauche ou menu Édition) : une classe <i>Classe1</i> apparaît
+dans la partie visible du diagramme. Le curseur est dans la zone <i>Nom</i> : tapez le nom puis
+<b>Entrée</b>.</li>
+<li><b>Ajouter un attribut ou une méthode</b> : sélectionnez la classe, puis cliquez sur le bouton du
+panneau Propriétés. Le membre (<i>attribut1 : int</i>, <i>methode1()</i>) est ajouté et sélectionné :
+changez son nom, son type... puis <b>Entrée</b>. Une méthode qui porte le nom de la classe est un
+constructeur. Dans une énumération, on ajoute une constante.</li>
+<li><b>Ajouter un lien</b> : le panneau Propriétés affiche un formulaire <i>Nouveau lien</i>. Choisissez
+le type, les classes, et si besoin les multiplicités, les rôles, la classe-association et le sens.
+Cliquez ensuite sur <b>Créer le lien</b>.</li>
+<li><b>Supprimer</b> : sélectionnez le composant puis bouton <i>Supprimer</i> ou touche
+<code>Suppr</code>. Il n'y a pas de confirmation : <code>Ctrl+Z</code> annule la suppression.
+Supprimer une classe supprime aussi ses liens.</li>
+</ul>
+<p><img src="img/nouveau_lien.png" width="256" height="452"></p>
+<p class="legende">Le formulaire de création d'un lien.</p>
+
+<a name="affichage"></a>
+<h2>7. Masquer ou afficher</h2>
+<ul>
+<li><b>Pour tout le diagramme</b> : les cases à cocher <i>Affichage</i> à gauche masquent tous les
+attributs, toutes les méthodes, les noms des liens ou les multiplicités. Elles ne changent pas
+le fichier.</li>
+<li><b>Pour une classe</b> : décochez <i>Afficher le compartiment des attributs</i> (ou des méthodes).</li>
+<li><b>Pour un membre</b> : décochez <i>Affiché dans le diagramme</i>. La classe affiche alors
+<b>...</b> pour montrer qu'une partie est cachée. Le membre reste visible dans l'arbre.</li>
+</ul>
+<p>Les options d'une classe ou d'un membre sont enregistrées dans le fichier XML.</p>
+<p><img src="img/membre_masque.png" width="240" height="175"></p>
+<p class="legende">L'attribut nbAdherents est masqué : « ... » apparaît.</p>
+
+<a name="enregistrer"></a>
+<h2>8. Enregistrer et exporter</h2>
+<ul>
+<li><b>Fichier &gt; Enregistrer</b> (<code>Ctrl+S</code>) : écrit les modifications dans le fichier
+XML d'origine.</li>
+<li><b>Fichier &gt; Enregistrer sous</b> (<code>Ctrl+Maj+S</code>) : choisissez un dossier et un nom
+pour faire une copie.</li>
+<li><b>Fichier &gt; Exporter en PDF</b> (<code>Ctrl+E</code>) : crée un PDF qui contient tout le
+diagramme.</li>
+</ul>
+<p>Le titre de la fenêtre affiche <b>*</b> quand des modifications ne sont pas enregistrées.
+Avant de fermer ou d'ouvrir un autre fichier, l'application demande s'il faut enregistrer :
+c'est la seule fenêtre de question.</p>
+
+<a name="xml"></a>
+<h2>9. Écrire le fichier XML</h2>
+<p>Le fichier respecte la DTD <code>V4.dtd</code> (dossier <code>lib</code>). Exemple :</p>
+<pre>
+&lt;diagramme&gt;
+  &lt;classe nom="Personne" position_x="150" position_y="20"&gt;
+    &lt;propriete&gt;abstract&lt;/propriete&gt;
+    &lt;attribut nom="nom" type="String" visibilite="#"/&gt;
+    &lt;methode  nom="getNom" type="String" visibilite="+"/&gt;
+  &lt;/classe&gt;
+  &lt;classe nom="Adherent" affiche_methodes="non"&gt;
+    &lt;attribut nom="nbAdherents" type="int" affiche="non"/&gt;
+  &lt;/classe&gt;
+  &lt;classe nom="Livre"/&gt;
+  &lt;classe nom="Reservation"/&gt;
+  &lt;relation type_relation="heritage"
+            classe_depart="Adherent" classe_arrivee="Personne"/&gt;
+  &lt;relation nom="reserve" type_relation="association"
+            classe_depart="Personne" classe_arrivee="Livre"
+            multiplicite_depart="0..*" multiplicite_arrivee="0..3"
+            role_depart="lecteur" role_arrivee="reservations"
+            sens="vers_arrivee" classe_association="Reservation"/&gt;
+&lt;/diagramme&gt;
+</pre>
+<ul>
+<li><b>visibilite</b> : <code>public</code>/<code>+</code>, <code>private</code>/<code>-</code>,
+<code>protected</code>/<code>#</code>, <code>package</code>/<code>~</code>.</li>
+<li><b>stereotype</b> d'une classe : <code>interface</code> ou <code>enumeration</code> (ou un autre texte).</li>
+<li><b>propriete</b> : <code>abstract</code>, <code>static</code>, <code>leaf</code> (classe ou méthode),
+<code>frozen</code> (attribut constant), ou un autre texte (ex : <code>ordered</code>).</li>
+<li><b>Affichage</b> : <code>affiche="non"</code> cache un attribut ou une méthode ;
+<code>affiche_attributs="non"</code> et <code>affiche_methodes="non"</code> cachent un compartiment de classe.</li>
+<li><b>type_relation</b> : <code>association</code>, <code>heritage</code> ou <code>implementation</code>.
+Le triangle est dessiné du côté de <code>classe_arrivee</code>.</li>
+<li><b>sens</b> : <code>bidirectionnel</code> (par défaut) ou <code>vers_arrivee</code> (flèche vers la classe d'arrivée).</li>
+<li><b>role_depart</b>, <b>role_arrivee</b> : rôles écrits aux bouts du lien ;
+<b>classe_association</b> : classe reliée au milieu du lien par des pointillés.</li>
+</ul>
+
+<a name="raccourcis"></a>
+<h2>10. Raccourcis clavier</h2>
+<table border="1" cellspacing="0">
+<tr><th>Touches</th><th>Action</th><th>Touches</th><th>Action</th></tr>
+<tr><td>Ctrl+N</td><td>Nouveau</td><td>Ctrl+Z</td><td>Annuler</td></tr>
+<tr><td>Ctrl+O</td><td>Ouvrir</td><td>Ctrl+Y</td><td>Rétablir</td></tr>
+<tr><td>Ctrl+S</td><td>Enregistrer</td><td>Suppr</td><td>Supprimer la sélection</td></tr>
+<tr><td>Ctrl+Maj+S</td><td>Enregistrer sous</td><td>F1</td><td>Ce manuel</td></tr>
+<tr><td>Ctrl+E</td><td>Exporter en PDF</td><td>Ctrl+Q</td><td>Quitter</td></tr>
+</table>
+
+</body>
+</html>

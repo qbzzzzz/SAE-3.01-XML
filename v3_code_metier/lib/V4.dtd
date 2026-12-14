@@ -1,0 +1,48 @@
+<!-- DTD du projet XML2UML - version 4
+     Reprend la V3 et ajoute ce que demande le cahier des charges :
+       - L3   : option d'affichage (affiche, affiche_attributs, affiche_methodes)
+       - M2.3 : sens, roles et classe-association d'une relation -->
+
+<!ELEMENT diagramme (classe+, relation*) >
+
+<!ELEMENT classe ((stereotype | propriete)*, attribut*, methode*)>
+<!ATTLIST classe
+    nom               ID          #REQUIRED
+    visibilite        CDATA       "public"
+    position_x        CDATA       #IMPLIED
+    position_y        CDATA       #IMPLIED
+    affiche_attributs (oui | non) "oui"
+    affiche_methodes  (oui | non) "oui">
+
+<!ELEMENT attribut (stereotype | propriete)*>
+<!ATTLIST attribut
+    nom          CDATA       #REQUIRED
+    type         CDATA       #REQUIRED
+    visibilite   CDATA       "private"
+    multiplicite CDATA       "1"
+    affiche      (oui | non) "oui">
+
+<!ELEMENT methode (stereotype | propriete)*>
+<!ATTLIST methode
+    nom          CDATA       #REQUIRED
+    type         CDATA       "void"
+    visibilite   CDATA       "public"
+    parametre    CDATA       #IMPLIED
+    multiplicite CDATA       "1"
+    affiche      (oui | non) "oui">
+
+<!ELEMENT stereotype (#PCDATA)>
+<!ELEMENT propriete  (#PCDATA)>
+
+<!ELEMENT relation EMPTY>
+<!ATTLIST relation
+    nom                   CDATA                                 #IMPLIED
+    type_relation         ( association | heritage | implementation ) #REQUIRED
+    classe_depart         IDREF                                 #REQUIRED
+    classe_arrivee        IDREF                                 #REQUIRED
+    sens                  ( bidirectionnel | vers_arrivee )     "bidirectionnel"
+    multiplicite_depart   CDATA                                 #IMPLIED
+    multiplicite_arrivee  CDATA                                 #IMPLIED
+    role_depart           CDATA                                 #IMPLIED
+    role_arrivee          CDATA                                 #IMPLIED
+    classe_association    IDREF                                 #IMPLIED>
