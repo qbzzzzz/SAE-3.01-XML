@@ -1,57 +1,58 @@
+
 package application.ihm;
 
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.event.*;
+import application.Controleur;
 
 import javax.swing.*;
-
-import application.Controleur;
+import java.awt.*;
 
 
 public class panelOutils extends JPanel
 {
-	/*=====================*/
-	/*===== ATTRIBUTS =====*/
-	/*=====================*/
-	private frameApplication frmAppli;
-	private Controleur       ctrl;
+    private frameApplication frmAppli;
+    private Controleur ctrl;
 
 	private PanelPropriete   panelModifPropriete;
 
 
-	/*=========================*/
-	/*===== CONSTRUCTEURS =====*/
-	/*=========================*/
-	public panelOutils(frameApplication frmAppli, Controleur ctrl)
-	{
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
+    public panelOutils(frameApplication frmAppli, Controleur ctrl)
+    {
+        this.frmAppli = frmAppli;
+        this.ctrl = ctrl;
 
+<<<<<<< HEAD
 		PanelModifClasses panelModifClass = new PanelModifClasses(frmAppli, ctrl);
 		PanelAffichage    panelAffichage  = new PanelAffichage(frmAppli, ctrl);
 
 		this.panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
+=======
+        PanelModifClasses panelModifClass =
+            new PanelModifClasses(frmAppli, ctrl);
+>>>>>>> 3f3fb6680720ba0e0f335f01e51db48ec3fb625d
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
+        PanelPropriete panelModifPropriete =
+            new PanelPropriete(frmAppli, ctrl);
 
-		this.setLayout( new GridBagLayout() );
+        PanelAffichage panelAffichage =
+            new PanelAffichage(frmAppli, ctrl);
 
+<<<<<<< HEAD
 		panelModifClass          .setOpaque( false );
 		this.panelModifPropriete .setOpaque( false );
 		panelAffichage           .setOpaque( false );
+=======
+        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+>>>>>>> 3f3fb6680720ba0e0f335f01e51db48ec3fb625d
 
-		this.setLayout( new GridLayout(3, 1, 10, 10) );
+        panelModifClass.setOpaque(false);
+        panelModifPropriete.setOpaque(false);
+        panelAffichage.setOpaque(false);
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
+        panelModifClass.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelModifPropriete.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelAffichage.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+<<<<<<< HEAD
 		this.add( panelModifClass          );
 		this.add( this.panelModifPropriete );
 		this.add( panelAffichage           );
@@ -67,4 +68,13 @@ public class panelOutils extends JPanel
 	{
 		this.panelModifPropriete.majSelection( classeSelectionnee );
 	}
+=======
+        // Le panneau des propriétés est caché au démarrage
+        panelModifPropriete.setVisible(false);
+
+        this.add(panelModifClass);
+        this.add(panelModifPropriete);
+        this.add(panelAffichage);
+    }
+>>>>>>> 3f3fb6680720ba0e0f335f01e51db48ec3fb625d
 }
