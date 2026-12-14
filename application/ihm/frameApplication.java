@@ -53,6 +53,13 @@ public class frameApplication extends JFrame
 	}
 
 
+	/*===================*/
+	/*===== GETTERS =====*/
+	/*===================*/
+
+	public PanelDiagramme getDiagramme() { return this.diagramme; }
+
+
 	/*====================*/
 	/*===== METHODES =====*/
 	/*====================*/

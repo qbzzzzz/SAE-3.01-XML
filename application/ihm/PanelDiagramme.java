@@ -14,7 +14,13 @@ import application.metier.architecture_donnees.enums.*;
 
 public class PanelDiagramme extends JPanel
 {
+    private static final double ZOOM_MIN = 0.30;
+    private static final double ZOOM_MAX = 3.00;
+    private static final double ZOOM_PAS = 0.10;
+
     private PanelClasse classeSelectionnee;
+
+    private double zoom = 1.0;
 
     private int decalageX;
     private int decalageY;
@@ -108,6 +114,42 @@ public class PanelDiagramme extends JPanel
         // Permet de détecter les clics sur le fond du diagramme
         this.addMouseListener(this.souris);
         this.addMouseMotionListener(this.souris);
+
+        // Ctrl + molette : zoom centré sur le curseur, sinon défilement normal
+        this.addMouseWheelListener(new MouseWheelListener()
+        {
+            @Override
+            public void mouseWheelMoved(MouseWheelEvent e)
+            {
+                if (!e.isControlDown())
+                {
+                    PanelDiagramme.this.transmettreAuDefilement(e);
+                    return;
+                }
+
+                if (e.getWheelRotation() < 0)
+                    PanelDiagramme.this.zoomer(PanelDiagramme.this.zoom + ZOOM_PAS, e.getPoint());
+
+                if (e.getWheelRotation() > 0)
+                    PanelDiagramme.this.zoomer(PanelDiagramme.this.zoom - ZOOM_PAS, e.getPoint());
+            }
+        });
+
+        // Ctrl + 0 : retour à 100 %
+        Action actionReset = new AbstractAction()
+        {
+            @Override
+            public void actionPerformed(ActionEvent e)
+            {
+                PanelDiagramme.this.reinitialiserZoom();
+            }
+        };
+
+        this.getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_0, InputEvent.CTRL_DOWN_MASK), "zoomReset");
+        this.getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+            KeyStroke.getKeyStroke(KeyEvent.VK_NUMPAD0, InputEvent.CTRL_DOWN_MASK), "zoomReset");
+        this.getActionMap().put("zoomReset", actionReset);
     }
 
 
@@ -120,12 +162,137 @@ public class PanelDiagramme extends JPanel
         return this.classeSelectionnee;
     }
 
+    public double getZoom()
+    {
+        return this.zoom;
+    }
+
     public int getIndiceClasse(PanelClasse classe)
     {
         if (this.projet == null || classe == null)
             return -1;
 
         return this.projet.getClasses().indexOf(classe.getClasse());
+    }
+
+
+    /*==================*/
+    /*===== ZOOM =======*/
+    /*==================*/
+
+    public void zoomAvant()
+    {
+        this.zoomer(this.zoom + ZOOM_PAS, this.centreVisible());
+    }
+
+    public void zoomArriere()
+    {
+        this.zoomer(this.zoom - ZOOM_PAS, this.centreVisible());
+    }
+
+    public void reinitialiserZoom()
+    {
+        this.zoomer(1.0, this.centreVisible());
+    }
+
+
+    // Change le zoom ; "ancre" est le point (en pixels du diagramme) qui reste sous le curseur
+    private void zoomer(double nouveauZoom, Point ancre)
+    {
+        nouveauZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nouveauZoom));
+        nouveauZoom = Math.round(nouveauZoom * 100) / 100.0;
+
+        if (nouveauZoom == this.zoom)
+            return;
+
+        double rapport = nouveauZoom / this.zoom;
+
+        this.zoom = nouveauZoom;
+
+        for (Component composant : this.getComponents())
+        {
+            if (composant instanceof PanelClasse)
+            {
+                PanelClasse panel = (PanelClasse) composant;
+
+                int x = (int) Math.round(panel.getX() * rapport);
+                int y = (int) Math.round(panel.getY() * rapport);
+
+                panel.setZoom(this.zoom);
+                panel.setLocation(x, y);
+            }
+        }
+
+        this.majTaillePreferee();
+
+        // Garde le point visé au même endroit à l'écran
+        if (ancre != null && this.getParent() instanceof JViewport)
+        {
+            JViewport vue = (JViewport) this.getParent();
+            Point     pos = vue.getViewPosition();
+
+            int x = (int) Math.round(ancre.x * rapport) - (ancre.x - pos.x);
+            int y = (int) Math.round(ancre.y * rapport) - (ancre.y - pos.y);
+
+            vue.setViewPosition(new Point(Math.max(0, x), Math.max(0, y)));
+        }
+
+        this.revalidate();
+        this.repaint();
+    }
+
+
+    // Taille d'origine multipliée par le zoom
+    private int echelle(int valeur)
+    {
+        return (int) Math.round(valeur * this.zoom);
+    }
+
+
+    // Recalcule la taille du diagramme pour contenir toutes les classes
+    private void majTaillePreferee()
+    {
+        int largeur = this.echelle(1200);
+        int hauteur = this.echelle(800);
+
+        for (Component composant : this.getComponents())
+        {
+            if (composant instanceof PanelClasse)
+            {
+                largeur = Math.max(largeur, composant.getX() + composant.getWidth()  + 50);
+                hauteur = Math.max(hauteur, composant.getY() + composant.getHeight() + 50);
+            }
+        }
+
+        Dimension taille = new Dimension(largeur, hauteur);
+
+        this.setPreferredSize(taille);
+        this.setSize(taille);
+    }
+
+
+    // Centre de la zone actuellement visible (null si pas dans un JScrollPane)
+    private Point centreVisible()
+    {
+        if (!(this.getParent() instanceof JViewport))
+            return null;
+
+        JViewport vue = (JViewport) this.getParent();
+        Point     pos = vue.getViewPosition();
+
+        return new Point(pos.x + vue.getWidth() / 2, pos.y + vue.getHeight() / 2);
+    }
+
+
+    // Sans Ctrl, la molette doit continuer à faire défiler le JScrollPane
+    private void transmettreAuDefilement(MouseWheelEvent e)
+    {
+        Container parent = this.getParent();
+
+        if (parent == null)
+            return;
+
+        parent.dispatchEvent(SwingUtilities.convertMouseEvent(this, e, parent));
     }
 
 
@@ -142,8 +309,8 @@ public class PanelDiagramme extends JPanel
 
         this.actualiserVisibiliteProprietes();
 
-        int x = 20;
-        int y = 20;
+        int x = this.echelle(20);
+        int y = this.echelle(20);
         int hauteurMax = 0;
         int nb = 0;
 
@@ -152,7 +319,7 @@ public class PanelDiagramme extends JPanel
             PanelClasse panel = this.creerPanelClasse(c);
             this.ajouterClasse(panel, x, y);
 
-            x = x + panel.getLargeur() + 120;
+            x = x + panel.getLargeur() + this.echelle(120);
 
             if (panel.getHeight() > hauteurMax)
                 hauteurMax = panel.getHeight();
@@ -161,8 +328,8 @@ public class PanelDiagramme extends JPanel
 
             if (nb % 3 == 0)
             {
-                x = 20;
-                y = y + hauteurMax + 80;
+                x = this.echelle(20);
+                y = y + hauteurMax + this.echelle(80);
                 hauteurMax = 0;
             }
         }
@@ -187,6 +354,7 @@ public class PanelDiagramme extends JPanel
 
         PanelClasse panel = new PanelClasse(titre);
         panel.setClasse(c);
+        panel.setZoom(this.zoom);
 
         for (ConstanteEnum ce : c.getConstantesEnum())
             panel.ajouterAttribut(ce.getNom());
@@ -603,6 +771,7 @@ public class PanelDiagramme extends JPanel
 
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setColor(Color.DARK_GRAY);
+        g2.setFont(g2.getFont().deriveFont((float) (g2.getFont().getSize2D() * this.zoom)));
 
         for (Relation r : this.projet.getRelations())
         {
@@ -617,14 +786,15 @@ public class PanelDiagramme extends JPanel
 
             if (depart == arrivee)
             {
+                int ecart = this.echelle(30);
                 int x = depart.getX() + depart.getWidth();
                 int y1 = depart.getY() + depart.getHeight() / 3;
                 int y2 = depart.getY() + depart.getHeight() * 2 / 3;
 
                 points = new Point[] {
                     new Point(x, y1),
-                    new Point(x + 30, y1),
-                    new Point(x + 30, y2),
+                    new Point(x + ecart, y1),
+                    new Point(x + ecart, y2),
                     new Point(x, y2)
                 };
             }
@@ -691,8 +861,8 @@ public class PanelDiagramme extends JPanel
         g2.translate(depart.x, depart.y);
         g2.rotate(Math.atan2(dy, dx));
 
-        int taille = Math.min(16, longueur);
-        int demi = Math.min(7, taille / 2);
+        int taille = Math.min(this.echelle(16), longueur);
+        int demi = Math.min(this.echelle(7), taille / 2);
 
         boolean triangle = symbole &&
             (type == TypeRelation.HERITAGE ||
