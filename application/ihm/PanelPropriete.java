@@ -3,6 +3,7 @@ package application.ihm;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
@@ -12,6 +13,7 @@ import javax.swing.*;
 
 import application.Controleur;
 import application.metier.architecture_donnees.enums.*;
+
 
 public class PanelPropriete extends JPanel implements ActionListener
 {
@@ -25,12 +27,25 @@ public class PanelPropriete extends JPanel implements ActionListener
     private Controleur ctrl;
 
 
+    /*========================*/
+    /*===== CONSTRUCTEUR =====*/
+    /*========================*/
+
     public PanelPropriete(frameApplication frmAppli, Controleur ctrl)
     {
         this.frmAppli = frmAppli;
         this.ctrl = ctrl;
 
-        this.setLayout(new GridLayout(5, 1, 10, 10));
+        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+
+        this.setBorder(
+            BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        );
+
+        JLabel titre = new JLabel("Propriétés de la classe");
+
+        titre.setFont(new Font("Arial", Font.BOLD, 16));
+        titre.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         this.btnRenommer = new JButton("Renommer la classe");
         this.btnAjouterAttribut = new JButton("Ajouter un attribut");
@@ -38,7 +53,7 @@ public class PanelPropriete extends JPanel implements ActionListener
         this.btnAjouterMethode = new JButton("Ajouter une méthode");
         this.btnSupprimerMethode = new JButton("Supprimer une méthode");
 
-        Font police = new Font("Arial", Font.BOLD, 16);
+        Font police = new Font("Arial", Font.BOLD, 13);
 
         this.btnRenommer.setFont(police);
         this.btnAjouterAttribut.setFont(police);
@@ -46,10 +61,29 @@ public class PanelPropriete extends JPanel implements ActionListener
         this.btnAjouterMethode.setFont(police);
         this.btnSupprimerMethode.setFont(police);
 
+        Dimension taille = new Dimension(200, 38);
+
+        this.configurerBouton(this.btnRenommer, taille);
+        this.configurerBouton(this.btnAjouterAttribut, taille);
+        this.configurerBouton(this.btnSupprimerAttribut, taille);
+        this.configurerBouton(this.btnAjouterMethode, taille);
+        this.configurerBouton(this.btnSupprimerMethode, taille);
+
+        this.add(titre);
+        this.add(Box.createVerticalStrut(10));
+
         this.add(this.btnRenommer);
+        this.add(Box.createVerticalStrut(5));
+
         this.add(this.btnAjouterAttribut);
+        this.add(Box.createVerticalStrut(5));
+
         this.add(this.btnSupprimerAttribut);
+        this.add(Box.createVerticalStrut(5));
+
         this.add(this.btnAjouterMethode);
+        this.add(Box.createVerticalStrut(5));
+
         this.add(this.btnSupprimerMethode);
 
         this.btnRenommer.addActionListener(this);
@@ -61,10 +95,35 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 
     /*================================*/
-    /*===== RECUPERER LE DIAGRAMME ====*/
+    /*===== CONFIGURER LES BOUTONS ====*/
     /*================================*/
 
-    private PanelDiagramme trouverDiagramme(Container conteneur)
+    private void configurerBouton(JButton bouton, Dimension taille)
+    {
+        bouton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        bouton.setPreferredSize(taille);
+        bouton.setMinimumSize(taille);
+
+        bouton.setMaximumSize(
+            new Dimension(Integer.MAX_VALUE, taille.height)
+        );
+    }
+
+
+    /*================================*/
+    /*===== TROUVER LE DIAGRAMME =====*/
+    /*================================*/
+
+    private PanelDiagramme trouverDiagramme()
+    {
+        if (this.frmAppli == null)
+            return null;
+
+        return this.chercherDiagramme(this.frmAppli.getContentPane());
+    }
+
+
+    private PanelDiagramme chercherDiagramme(Container conteneur)
     {
         for (Component composant : conteneur.getComponents())
         {
@@ -74,7 +133,7 @@ public class PanelPropriete extends JPanel implements ActionListener
             if (composant instanceof Container)
             {
                 PanelDiagramme resultat =
-                    this.trouverDiagramme((Container) composant);
+                    this.chercherDiagramme((Container) composant);
 
                 if (resultat != null)
                     return resultat;
@@ -86,34 +145,48 @@ public class PanelPropriete extends JPanel implements ActionListener
 
 
     /*================================*/
+    /*===== RECUPERER LA SELECTION ====*/
+    /*================================*/
+
+    private PanelClasse getPanelSelectionne(PanelDiagramme diagramme)
+    {
+        if (diagramme == null)
+            return null;
+
+        return diagramme.getClasseSelectionnee();
+    }
+
+
+    /*================================*/
     /*===== RENOMMER LA CLASSE ========*/
     /*================================*/
 
     private void renommerClasse()
     {
-        PanelDiagramme diagramme =
-            this.trouverDiagramme(this.frmAppli.getContentPane());
+        PanelDiagramme diagramme = this.trouverDiagramme();
 
-        if (diagramme == null || diagramme.getClasseSelectionnee() == null)
-        {
-            JOptionPane.showMessageDialog(this, "Aucune classe sélectionnée.");
+        PanelClasse panel = this.getPanelSelectionne(diagramme);
+
+        if (panel == null)
             return;
-        }
 
-        PanelClasse panel = diagramme.getClasseSelectionnee();
         int indice = diagramme.getIndiceClasse(panel);
+
+        if (indice == -1)
+            return;
 
         String nom = JOptionPane.showInputDialog(
             this,
-            "Nouveau nom de la classe :",
+            "Nouveau nom :",
             panel.getClasse().getNom()
         );
 
-        if (nom != null && !nom.trim().isEmpty())
-        {
-            this.ctrl.setNomClasse(indice, nom.trim());
-            diagramme.actualiserClasse(panel);
-        }
+        if (nom == null || nom.trim().isEmpty())
+            return;
+
+        this.ctrl.setNomClasse(indice, nom.trim());
+
+        diagramme.actualiserClasse(panel);
     }
 
 
@@ -123,23 +196,23 @@ public class PanelPropriete extends JPanel implements ActionListener
 
     private void ajouterAttribut()
     {
-        PanelDiagramme diagramme =
-            this.trouverDiagramme(this.frmAppli.getContentPane());
+        PanelDiagramme diagramme = this.trouverDiagramme();
 
-        if (diagramme == null || diagramme.getClasseSelectionnee() == null)
-        {
-            JOptionPane.showMessageDialog(this, "Aucune classe sélectionnée.");
+        PanelClasse panel = this.getPanelSelectionne(diagramme);
+
+        if (panel == null)
             return;
-        }
 
-        PanelClasse panel = diagramme.getClasseSelectionnee();
         int indice = diagramme.getIndiceClasse(panel);
+
+        if (indice == -1)
+            return;
 
         JTextField nom = new JTextField();
         JTextField type = new JTextField();
 
         JComboBox<Visibilite> visibilite =
-            new JComboBox<Visibilite>(Visibilite.values());
+            new JComboBox<>(Visibilite.values());
 
         JPanel formulaire = new JPanel(new GridLayout(3, 2, 5, 5));
 
@@ -159,29 +232,32 @@ public class PanelPropriete extends JPanel implements ActionListener
             JOptionPane.OK_CANCEL_OPTION
         );
 
-        if (choix == JOptionPane.OK_OPTION)
-        {
-            if (nom.getText().trim().isEmpty() ||
-                type.getText().trim().isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs.");
-                return;
-            }
+        if (choix != JOptionPane.OK_OPTION)
+            return;
 
-            this.ctrl.ajouterAttribut(indice);
+        if (nom.getText().trim().isEmpty() ||
+            type.getText().trim().isEmpty())
+            return;
 
-            int nouvelIndice = this.ctrl.getNbAttributs(indice) - 1;
+        this.ctrl.ajouterAttribut(indice);
 
-            this.ctrl.setNomAttribut(indice, nouvelIndice, nom.getText().trim());
-            this.ctrl.setTypeAttribut(indice, nouvelIndice, type.getText().trim());
-            this.ctrl.setVisibiliteAttribut(
-                indice,
-                nouvelIndice,
-                (Visibilite) visibilite.getSelectedItem()
-            );
+        int nouvelIndice = this.ctrl.getNbAttributs(indice) - 1;
 
-            diagramme.actualiserClasse(panel);
-        }
+        this.ctrl.setNomAttribut(
+            indice, nouvelIndice, nom.getText().trim()
+        );
+
+        this.ctrl.setTypeAttribut(
+            indice, nouvelIndice, type.getText().trim()
+        );
+
+        this.ctrl.setVisibiliteAttribut(
+            indice,
+            nouvelIndice,
+            (Visibilite) visibilite.getSelectedItem()
+        );
+
+        diagramme.actualiserClasse(panel);
     }
 
 
@@ -191,52 +267,53 @@ public class PanelPropriete extends JPanel implements ActionListener
 
     private void supprimerAttribut()
     {
-        PanelDiagramme diagramme =
-            this.trouverDiagramme(this.frmAppli.getContentPane());
+        PanelDiagramme diagramme = this.trouverDiagramme();
 
-        if (diagramme == null || diagramme.getClasseSelectionnee() == null)
-        {
-            JOptionPane.showMessageDialog(this, "Aucune classe sélectionnée.");
+        PanelClasse panel = this.getPanelSelectionne(diagramme);
+
+        if (panel == null)
             return;
-        }
 
-        PanelClasse panel = diagramme.getClasseSelectionnee();
         int indice = diagramme.getIndiceClasse(panel);
+
+        if (indice == -1)
+            return;
 
         int nbAttributs = this.ctrl.getNbAttributs(indice);
 
         if (nbAttributs == 0)
-        {
-            JOptionPane.showMessageDialog(this, "Cette classe ne possède aucun attribut.");
             return;
-        }
 
         String[] attributs = new String[nbAttributs];
 
         for (int i = 0; i < nbAttributs; i++)
         {
-            attributs[i] = this.ctrl.getNomAttribut(indice, i)
+            attributs[i] =
+                this.ctrl.getNomAttribut(indice, i)
                 + " : "
                 + this.ctrl.getTypeAttribut(indice, i);
         }
 
-        JComboBox<String> liste = new JComboBox<String>(attributs);
+        JComboBox<String> liste = new JComboBox<>(attributs);
 
         int choix = JOptionPane.showConfirmDialog(
             this,
             liste,
-            "Choisir l'attribut à supprimer",
+            "Supprimer un attribut",
             JOptionPane.OK_CANCEL_OPTION
         );
 
-        if (choix == JOptionPane.OK_OPTION)
-        {
-            int indiceAttribut = liste.getSelectedIndex();
+        if (choix != JOptionPane.OK_OPTION)
+            return;
 
-            this.ctrl.supprimerAttribut(indice, indiceAttribut);
+        int indiceAttribut = liste.getSelectedIndex();
 
-            diagramme.actualiserClasse(panel);
-        }
+        if (indiceAttribut == -1)
+            return;
+
+        this.ctrl.supprimerAttribut(indice, indiceAttribut);
+
+        diagramme.actualiserClasse(panel);
     }
 
 
@@ -246,23 +323,23 @@ public class PanelPropriete extends JPanel implements ActionListener
 
     private void ajouterMethode()
     {
-        PanelDiagramme diagramme =
-            this.trouverDiagramme(this.frmAppli.getContentPane());
+        PanelDiagramme diagramme = this.trouverDiagramme();
 
-        if (diagramme == null || diagramme.getClasseSelectionnee() == null)
-        {
-            JOptionPane.showMessageDialog(this, "Aucune classe sélectionnée.");
+        PanelClasse panel = this.getPanelSelectionne(diagramme);
+
+        if (panel == null)
             return;
-        }
 
-        PanelClasse panel = diagramme.getClasseSelectionnee();
         int indice = diagramme.getIndiceClasse(panel);
+
+        if (indice == -1)
+            return;
 
         JTextField nom = new JTextField();
         JTextField typeRetour = new JTextField();
 
         JComboBox<Visibilite> visibilite =
-            new JComboBox<Visibilite>(Visibilite.values());
+            new JComboBox<>(Visibilite.values());
 
         JPanel formulaire = new JPanel(new GridLayout(3, 2, 5, 5));
 
@@ -282,34 +359,36 @@ public class PanelPropriete extends JPanel implements ActionListener
             JOptionPane.OK_CANCEL_OPTION
         );
 
-        if (choix == JOptionPane.OK_OPTION)
-        {
-            if (nom.getText().trim().isEmpty() ||
-                typeRetour.getText().trim().isEmpty())
-            {
-                JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs.");
-                return;
-            }
+        if (choix != JOptionPane.OK_OPTION)
+            return;
 
-            this.ctrl.ajouterMethode(indice);
+        if (nom.getText().trim().isEmpty())
+            return;
 
-            int nouvelIndice = this.ctrl.getNbMethodes(indice) - 1;
+        String retour = typeRetour.getText().trim();
 
-            this.ctrl.setNomMethode(indice, nouvelIndice, nom.getText().trim());
-            this.ctrl.setTypeRetourMethode(
-                indice,
-                nouvelIndice,
-                typeRetour.getText().trim()
-            );
+        if (retour.isEmpty())
+            retour = "void";
 
-            this.ctrl.setVisibiliteMethode(
-                indice,
-                nouvelIndice,
-                (Visibilite) visibilite.getSelectedItem()
-            );
+        this.ctrl.ajouterMethode(indice);
 
-            diagramme.actualiserClasse(panel);
-        }
+        int nouvelIndice = this.ctrl.getNbMethodes(indice) - 1;
+
+        this.ctrl.setNomMethode(
+            indice, nouvelIndice, nom.getText().trim()
+        );
+
+        this.ctrl.setTypeRetourMethode(
+            indice, nouvelIndice, retour
+        );
+
+        this.ctrl.setVisibiliteMethode(
+            indice,
+            nouvelIndice,
+            (Visibilite) visibilite.getSelectedItem()
+        );
+
+        diagramme.actualiserClasse(panel);
     }
 
 
@@ -319,52 +398,53 @@ public class PanelPropriete extends JPanel implements ActionListener
 
     private void supprimerMethode()
     {
-        PanelDiagramme diagramme =
-            this.trouverDiagramme(this.frmAppli.getContentPane());
+        PanelDiagramme diagramme = this.trouverDiagramme();
 
-        if (diagramme == null || diagramme.getClasseSelectionnee() == null)
-        {
-            JOptionPane.showMessageDialog(this, "Aucune classe sélectionnée.");
+        PanelClasse panel = this.getPanelSelectionne(diagramme);
+
+        if (panel == null)
             return;
-        }
 
-        PanelClasse panel = diagramme.getClasseSelectionnee();
         int indice = diagramme.getIndiceClasse(panel);
+
+        if (indice == -1)
+            return;
 
         int nbMethodes = this.ctrl.getNbMethodes(indice);
 
         if (nbMethodes == 0)
-        {
-            JOptionPane.showMessageDialog(this, "Cette classe ne possède aucune méthode.");
             return;
-        }
 
         String[] methodes = new String[nbMethodes];
 
         for (int i = 0; i < nbMethodes; i++)
         {
-            methodes[i] = this.ctrl.getNomMethode(indice, i)
+            methodes[i] =
+                this.ctrl.getNomMethode(indice, i)
                 + " : "
                 + this.ctrl.getTypeRetourMethode(indice, i);
         }
 
-        JComboBox<String> liste = new JComboBox<String>(methodes);
+        JComboBox<String> liste = new JComboBox<>(methodes);
 
         int choix = JOptionPane.showConfirmDialog(
             this,
             liste,
-            "Choisir la méthode à supprimer",
+            "Supprimer une méthode",
             JOptionPane.OK_CANCEL_OPTION
         );
 
-        if (choix == JOptionPane.OK_OPTION)
-        {
-            int indiceMethode = liste.getSelectedIndex();
+        if (choix != JOptionPane.OK_OPTION)
+            return;
 
-            this.ctrl.supprimerMethode(indice, indiceMethode);
+        int indiceMethode = liste.getSelectedIndex();
 
-            diagramme.actualiserClasse(panel);
-        }
+        if (indiceMethode == -1)
+            return;
+
+        this.ctrl.supprimerMethode(indice, indiceMethode);
+
+        diagramme.actualiserClasse(panel);
     }
 
 
@@ -372,21 +452,22 @@ public class PanelPropriete extends JPanel implements ActionListener
     /*===== GESTION DES BOUTONS =======*/
     /*================================*/
 
+    @Override
     public void actionPerformed(ActionEvent e)
     {
         if (e.getSource() == this.btnRenommer)
             this.renommerClasse();
 
-        if (e.getSource() == this.btnAjouterAttribut)
+        else if (e.getSource() == this.btnAjouterAttribut)
             this.ajouterAttribut();
 
-        if (e.getSource() == this.btnSupprimerAttribut)
+        else if (e.getSource() == this.btnSupprimerAttribut)
             this.supprimerAttribut();
 
-        if (e.getSource() == this.btnAjouterMethode)
+        else if (e.getSource() == this.btnAjouterMethode)
             this.ajouterMethode();
 
-        if (e.getSource() == this.btnSupprimerMethode)
+        else if (e.getSource() == this.btnSupprimerMethode)
             this.supprimerMethode();
     }
 }

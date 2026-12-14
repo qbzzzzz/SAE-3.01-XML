@@ -1,56 +1,47 @@
+
 package application.ihm;
 
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.event.*;
+import application.Controleur;
 
 import javax.swing.*;
-
-import application.Controleur;
+import java.awt.*;
 
 
 public class panelOutils extends JPanel
 {
-	/*=====================*/
-	/*===== ATTRIBUTS =====*/
-	/*=====================*/
-	private frameApplication frmAppli;
-	private Controleur       ctrl;
+    private frameApplication frmAppli;
+    private Controleur ctrl;
 
 
-	/*=========================*/
-	/*===== CONSTRUCTEURS =====*/
-	/*=========================*/
-	public panelOutils(frameApplication frmAppli, Controleur ctrl)
-	{
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
+    public panelOutils(frameApplication frmAppli, Controleur ctrl)
+    {
+        this.frmAppli = frmAppli;
+        this.ctrl = ctrl;
 
-		PanelModifClasses panelModifClass     = new PanelModifClasses(frmAppli, ctrl);
-		PanelPropriete    panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
-		PanelAffichage    panelAffichage      = new PanelAffichage(frmAppli, ctrl);
+        PanelModifClasses panelModifClass =
+            new PanelModifClasses(frmAppli, ctrl);
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
+        PanelPropriete panelModifPropriete =
+            new PanelPropriete(frmAppli, ctrl);
 
-		this.setLayout( new GridBagLayout() );
+        PanelAffichage panelAffichage =
+            new PanelAffichage(frmAppli, ctrl);
 
-		panelModifClass     .setOpaque( false );
-		panelModifPropriete .setOpaque( false );
-		panelAffichage      .setOpaque( false );
+        this.setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-		this.setLayout( new GridLayout(3, 1, 10, 10) );
+        panelModifClass.setOpaque(false);
+        panelModifPropriete.setOpaque(false);
+        panelAffichage.setOpaque(false);
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
+        panelModifClass.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelModifPropriete.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panelAffichage.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-		this.add( panelModifClass     );
-		this.add( panelModifPropriete );
-		this.add( panelAffichage      );
-	}
+        // Le panneau des propriétés est caché au démarrage
+        panelModifPropriete.setVisible(false);
+
+        this.add(panelModifClass);
+        this.add(panelModifPropriete);
+        this.add(panelAffichage);
+    }
 }
