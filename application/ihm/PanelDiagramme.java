@@ -320,6 +320,43 @@ public class PanelDiagramme extends JPanel
 	}
 
 
+	public void actualiserClasse(PanelClasse ancienne)
+	{
+		if (ancienne == null || ancienne.getParent() != this)
+			return;
+
+		// Récupérer les informations de l'ancien panneau
+		Classe classe = ancienne.getClasse();
+		Rectangle position = ancienne.getBounds();
+
+		boolean etaitSelectionnee = (ancienne == this.classeSelectionnee);
+
+		// Supprimer l'ancien panneau
+		this.remove(ancienne);
+
+		// Créer un nouveau panneau avec les informations actualisées
+		PanelClasse nouveau = this.creerPanelClasse(classe);
+
+		nouveau.setBounds(position);
+		nouveau.putClientProperty("bordureInitiale", nouveau.getBorder());
+
+		this.add(nouveau);
+
+		// Installer les écouteurs pour conserver le déplacement et la sélection
+		this.ajouterEcouteurClic(nouveau);
+
+		// Conserver la sélection si nécessaire
+		if (etaitSelectionnee)
+		{
+			this.classeSelectionnee = null;
+			this.selectionnerClasse(nouveau);
+		}
+
+		this.revalidate();
+		this.repaint();
+	}
+
+
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/
 	/*============================*/
@@ -394,27 +431,27 @@ public class PanelDiagramme extends JPanel
 		return true;
 	}
 
-private Point pointBordure(PanelClasse classe, PanelClasse autre)
-{
-	double centreX = classe.getX() + classe.getWidth()  / 2.0;
-	double centreY = classe.getY() + classe.getHeight() / 2.0;
+	private Point pointBordure(PanelClasse classe, PanelClasse autre)
+	{
+		double centreX = classe.getX() + classe.getWidth()  / 2.0;
+		double centreY = classe.getY() + classe.getHeight() / 2.0;
 
-	double dx = autre.getX() + autre.getWidth()  / 2.0 - centreX;
-	double dy = autre.getY() + autre.getHeight() / 2.0 - centreY;
+		double dx = autre.getX() + autre.getWidth()  / 2.0 - centreX;
+		double dy = autre.getY() + autre.getHeight() / 2.0 - centreY;
 
-	if ( dx == 0 && dy == 0 )
-		return new Point((int) centreX, (int) centreY);
+		if ( dx == 0 && dy == 0 )
+			return new Point((int) centreX, (int) centreY);
 
-	double facteur = 1.0 / Math.max(
-		Math.abs(dx) / (classe.getWidth()  / 2.0),
-		Math.abs(dy) / (classe.getHeight() / 2.0)
-	);
+		double facteur = 1.0 / Math.max(
+			Math.abs(dx) / (classe.getWidth()  / 2.0),
+			Math.abs(dy) / (classe.getHeight() / 2.0)
+		);
 
-	return new Point(
-		(int) Math.round(centreX + dx * facteur),
-		(int) Math.round(centreY + dy * facteur)
-	);
-}
+		return new Point(
+			(int) Math.round(centreX + dx * facteur),
+			(int) Math.round(centreY + dy * facteur)
+		);
+	}
 
 
 	/*================================*/
@@ -427,11 +464,6 @@ private Point pointBordure(PanelClasse classe, PanelClasse autre)
 		this.typeRelation = type;
 		this.classeDepartRelation = null;
 		this.ctrlRelation = ctrl;
-
-		JOptionPane.showMessageDialog(
-			this,
-			"Clique sur la première classe, puis sur la deuxième classe."
-		);
 	}
 
 	private void traiterClicRelation(PanelClasse classe)
@@ -444,11 +476,6 @@ private Point pointBordure(PanelClasse classe, PanelClasse autre)
 		{
 			this.classeDepartRelation = classe;
 			this.selectionnerClasse(classe);
-
-			JOptionPane.showMessageDialog(
-				this,
-				"Classe de départ sélectionnée. Clique maintenant sur la classe d'arrivée."
-			);
 
 			return;
 		}
@@ -479,8 +506,6 @@ private Point pointBordure(PanelClasse classe, PanelClasse autre)
 		this.annulerModeRelier();
 
 		this.repaint();
-
-		JOptionPane.showMessageDialog(this, "Relation créée avec succès !");
 	}
 
 	private void annulerModeRelier()
