@@ -1,17 +1,6 @@
-# Fichiers compiles (.class)
-class/
-*.class
+# Tout ignorer à la racine du dépôt...
+/*
 
-# Fichier executable (.jar)
-ProjetUML.jar
-
-# Liste de compilation generee automatiquement qui creer les fichiers compiles
-compile.list
-
-# Fichiers temporaires
-*.tmp
-*.log
-
-# Fichiers IDE
-.vscode/
-.idea/
+# ...sauf ces éléments (le ! veut dire "ne pas ignorer")
+!/v3_code_metier/
+!/.gitignore
