@@ -1,6 +1,7 @@
 package application.ihm;
 
 import application.metier.architecture_donnees.*;
+import application.metier.architecture_donnees.enums.*;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
