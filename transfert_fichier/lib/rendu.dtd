@@ -1,0 +1,36 @@
+<!ELEMENT diagramme (classe+, relation*) >
+
+<!ELEMENT classe ((stereotype | propriete)*, attribut*, methode*)>
+<!ATTLIST classe
+    nom          ID         #REQUIRED
+    visibilite   CDATA      "public"
+    position_x   CDATA      #IMPLIED
+    position_y   CDATA      #IMPLIED>
+
+<!ELEMENT attribut (stereotype | propriete)*>
+<!ATTLIST attribut
+    nom          CDATA      #REQUIRED
+    type         CDATA      #REQUIRED
+    visibilite   CDATA      "private"
+    multiplicite CDATA      "1">
+
+<!ELEMENT methode (stereotype | propriete)*>
+<!ATTLIST methode
+    nom          CDATA      #REQUIRED
+    type         CDATA      "void"
+    visibilite   CDATA      "public"
+    parametre    CDATA      #IMPLIED
+    multiplicite CDATA      "1">
+
+<!ELEMENT stereotype (#PCDATA)>
+<!ELEMENT propriete  (#PCDATA)>
+
+<!ELEMENT relation EMPTY>
+<!ATTLIST relation
+    nom                   CDATA                                 #IMPLIED
+    type_relation         ( association | heritage | implementation |
+                            agregation  | composition | dependance ) #REQUIRED
+    classe_depart         IDREF                                 #REQUIRED
+    classe_arrivee        IDREF                                 #REQUIRED
+    multiplicite_depart   CDATA                                 #IMPLIED
+    multiplicite_arrivee  CDATA                                 #IMPLIED>
