@@ -2,6 +2,7 @@ package application.ihm;
 
 import java.awt.BorderLayout;
 import java.awt.Font;
+import java.awt.FlowLayout;
 import java.awt.event.*;
 import javax.swing.*;
 
@@ -32,6 +33,9 @@ public class panelGestion extends JPanel implements ActionListener
 	private JMenuItem itemPositionner;
 
 	private JMenuItem itemAide;
+
+	private JButton   btnAnnuler;
+	private JButton   btnRetablir;
 
 	private frameApplication frmAppli;
 	private Controleur       ctrl;
@@ -78,21 +82,24 @@ public class panelGestion extends JPanel implements ActionListener
 		JMenu    menuEdition = new JMenu("Édition");
 		JMenu    menuAide    = new JMenu("Aide");
 
-		this.itemNouveau         = this.creerItem( "Nouveau",                    KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK) );
-		this.itemOuvrir          = this.creerItem( "Ouvrir...",                  KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK) );
-		this.itemEnregistrer     = this.creerItem( "Enregistrer",                KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK) );
-		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous...",        KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
-		this.itemExporterPdf     = this.creerItem( "Exporter en PDF...",         KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK) );
-		this.itemQuitter         = this.creerItem( "Quitter",                    KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK) );
+		this.btnAnnuler  = new JButton("Annuler");
+		this.btnRetablir = new JButton("Rétablir");
 
-		this.itemAnnuler         = this.creerItem( "Annuler",                    KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK) );
-		this.itemRetablir        = this.creerItem( "Rétablir",                   KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK) );
-		this.itemSupprimer       = this.creerItem( "Supprimer la sélection",     KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0) );
-		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",         null );
-		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",            null );
+		this.itemNouveau         = this.creerItem( "Nouveau",                    	null );
+		this.itemOuvrir          = this.creerItem( "Ouvrir...",                  	null );
+		this.itemEnregistrer     = this.creerItem( "Enregistrer",                	null );
+		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous...",        	null );
+		this.itemExporterPdf     = this.creerItem( "Exporter en PDF...",         	null );
+		this.itemQuitter         = this.creerItem( "Quitter",                    	null );
+
+		this.itemAnnuler         = this.creerItem( "Annuler",                    	null );
+		this.itemRetablir        = this.creerItem( "Rétablir",                   	null );
+		this.itemSupprimer       = this.creerItem( "Supprimer la sélection",     	null );
+		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",         	null );
+		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",            	null );
 		this.itemPositionner     = this.creerItem( "Positionner automatiquement", null );
 
-		this.itemAide            = this.creerItem( "Manuel d'utilisation",       KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0) );
+		this.itemAide            = this.creerItem( "Manuel d'utilisation",       	null );
 
 		Font fontMenu = new Font("Arial", Font.BOLD, 16);
 
@@ -130,7 +137,27 @@ public class panelGestion extends JPanel implements ActionListener
 		menuBarre.add( menuEdition );
 		menuBarre.add( menuAide    );
 
+		// Le "ressort" pousse les boutons tout a droite de la barre de menus
+		menuBarre.add( Box.createHorizontalGlue() );
+		menuBarre.add( this.btnAnnuler  );
+		menuBarre.add( this.btnRetablir );
+
 		this.add( menuBarre, BorderLayout.CENTER );
+
+		// Boutons Annuler / Retablir a droite de la barre de menus
+		JPanel panelBoutons = new JPanel( new FlowLayout(FlowLayout.RIGHT, 5, 0) );
+
+		panelBoutons.add( this.btnAnnuler  );
+		panelBoutons.add( this.btnRetablir );
+
+		this.add( panelBoutons, BorderLayout.EAST );
+
+		/*---------------------------*/
+		/* Activation des composants */
+		/*---------------------------*/
+
+		this.btnAnnuler .addActionListener( this );
+		this.btnRetablir.addActionListener( this );
 	}
 
 
@@ -167,6 +194,9 @@ public class panelGestion extends JPanel implements ActionListener
 		if ( e.getSource() == this.itemSupprimer       ) this.frmAppli.supprimerSelection();
 		if ( e.getSource() == this.itemNouvelleClasse  ) this.frmAppli.nouvelleClasse();
 		if ( e.getSource() == this.itemPositionner     ) this.ctrl.positionnerAutomatiquement();
+
+		if ( e.getSource() == this.btnAnnuler  ) this.frmAppli.annuler();
+		if ( e.getSource() == this.btnRetablir ) this.frmAppli.retablir();
 
 		if ( e.getSource() == this.itemNouveauLien )
 		{
