@@ -19,6 +19,8 @@ public class panelOutils extends JPanel
 	private frameApplication frmAppli;
 	private Controleur       ctrl;
 
+	private PanelPropriete   panelModifPropriete;
+
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
@@ -29,9 +31,10 @@ public class panelOutils extends JPanel
 		/* Création des composants */
 		/*-------------------------*/
 
-		PanelModifClasses panelModifClass     = new PanelModifClasses(frmAppli, ctrl);
-		PanelPropriete    panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
-		PanelAffichage    panelAffichage      = new PanelAffichage(frmAppli, ctrl);
+		PanelModifClasses panelModifClass = new PanelModifClasses(frmAppli, ctrl);
+		PanelAffichage    panelAffichage  = new PanelAffichage(frmAppli, ctrl);
+
+		this.panelModifPropriete = new PanelPropriete(frmAppli, ctrl);
 
 		/*-------------------------------*/
 		/* Positionnement des composants */
@@ -39,9 +42,9 @@ public class panelOutils extends JPanel
 
 		this.setLayout( new GridBagLayout() );
 
-		panelModifClass     .setOpaque( false );
-		panelModifPropriete .setOpaque( false );
-		panelAffichage      .setOpaque( false );
+		panelModifClass          .setOpaque( false );
+		this.panelModifPropriete .setOpaque( false );
+		panelAffichage           .setOpaque( false );
 
 		this.setLayout( new GridLayout(3, 1, 10, 10) );
 
@@ -49,8 +52,19 @@ public class panelOutils extends JPanel
 		/* Activation des composants */
 		/*---------------------------*/
 
-		this.add( panelModifClass     );
-		this.add( panelModifPropriete );
-		this.add( panelAffichage      );
+		this.add( panelModifClass          );
+		this.add( this.panelModifPropriete );
+		this.add( panelAffichage           );
+	}
+
+
+	/*====================*/
+	/*===== METHODES =====*/
+	/*====================*/
+
+	// Affiche ou cache les boutons de propriété selon la sélection
+	public void majSelection(boolean classeSelectionnee)
+	{
+		this.panelModifPropriete.majSelection( classeSelectionnee );
 	}
 }

@@ -25,6 +25,7 @@ public class PanelClasse extends JPanel
 
 	private int    largeur;
 	private Classe classe;
+	private double zoom = 1.0;
 
 
 	/*=========================*/
@@ -49,6 +50,7 @@ public class PanelClasse extends JPanel
 		JLabel lblNom = new JLabel(nom, SwingConstants.CENTER);
 		lblNom.setFont      ( new Font("Monospaced", Font.BOLD, 13) );
 		lblNom.setAlignmentX( Component.CENTER_ALIGNMENT         );
+		lblNom.putClientProperty( "tailleBase", 13 );
 
 		this.panelNom.add( lblNom );
 
@@ -88,10 +90,44 @@ public class PanelClasse extends JPanel
 	/*===== SETTERS =====*/
 	public void setClasse(Classe classe) { this.classe = classe; }
 
+	// Change l'échelle d'affichage de la classe (1.0 = 100 %)
+	public void setZoom(double zoom)
+	{
+		this.zoom = zoom;
+
+		this.majPolices( this.panelNom       );
+		this.majPolices( this.panelAttributs );
+		this.majPolices( this.panelMethodes  );
+
+		this.actualiser();
+	}
+
 
 	/*====================*/
 	/*===== METHODES =====*/
 	/*====================*/
+
+	// Applique l'échelle à la police de chaque libellé du panneau
+	private void majPolices(JPanel panneau)
+	{
+		for ( Component composant : panneau.getComponents() )
+		{
+			if ( composant instanceof JLabel )
+			{
+				JLabel lbl  = (JLabel) composant;
+				Object base = lbl.getClientProperty("tailleBase");
+
+				if ( base instanceof Integer )
+					lbl.setFont( lbl.getFont().deriveFont( (float) ((Integer) base * this.zoom) ) );
+			}
+		}
+	}
+
+	// Taille d'origine multipliée par le zoom
+	private int echelle(int valeur)
+	{
+		return (int) Math.round( valeur * this.zoom );
+	}
 
 	// Créer un séparateur fin
 	private JPanel creerSeparateur()
@@ -111,8 +147,9 @@ public class PanelClasse extends JPanel
 	public void ajouterAttribut(String attribut)
 	{
 		JLabel lbl = new JLabel(attribut);
-		lbl.setFont      ( new Font("Monospaced", Font.PLAIN, 11) );
+		lbl.setFont      ( new Font("Monospaced", Font.PLAIN, 11).deriveFont( (float) (11 * this.zoom) ) );
 		lbl.setAlignmentX( Component.LEFT_ALIGNMENT             );
+		lbl.putClientProperty( "tailleBase", 11 );
 
 		this.panelAttributs.add( lbl );
 		this.actualiser();
@@ -122,8 +159,9 @@ public class PanelClasse extends JPanel
 	public void ajouterMethode(String methode)
 	{
 		JLabel lbl = new JLabel(methode);
-		lbl.setFont      ( new Font("Monospaced", Font.PLAIN, 11) );
+		lbl.setFont      ( new Font("Monospaced", Font.PLAIN, 11).deriveFont( (float) (11 * this.zoom) ) );
 		lbl.setAlignmentX( Component.LEFT_ALIGNMENT             );
+		lbl.putClientProperty( "tailleBase", 11 );
 
 		this.panelMethodes.add( lbl );
 		this.actualiser();
@@ -132,32 +170,32 @@ public class PanelClasse extends JPanel
 	// Actualiser les dimensions de la classe
 	public void actualiser()
 	{
-		int largeurMax = 120;
+		int largeurMax = this.echelle(120);
 
 		// Largeur du nom
 		for ( Component composant : this.panelNom.getComponents() )
 		{
-			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + 20 );
+			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + this.echelle(20) );
 		}
 
 		// Largeur des attributs
 		for ( Component composant : this.panelAttributs.getComponents() )
 		{
-			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + 20 );
+			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + this.echelle(20) );
 		}
 
 		// Largeur des méthodes
 		for ( Component composant : this.panelMethodes.getComponents() )
 		{
-			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + 20 );
+			largeurMax = Math.max( largeurMax, composant.getPreferredSize().width + this.echelle(20) );
 		}
 
 		this.largeur = largeurMax;
 
 		// Hauteur des panneaux
-		int hauteurNom       = 30;
-		int hauteurAttributs = this.panelAttributs.getLayout().preferredLayoutSize(this.panelAttributs).height + 10;
-		int hauteurMethodes  = this.panelMethodes .getLayout().preferredLayoutSize(this.panelMethodes) .height + 10;
+		int hauteurNom       = this.echelle(30);
+		int hauteurAttributs = this.panelAttributs.getLayout().preferredLayoutSize(this.panelAttributs).height + this.echelle(10);
+		int hauteurMethodes  = this.panelMethodes .getLayout().preferredLayoutSize(this.panelMethodes) .height + this.echelle(10);
 
 		// Dimensions des panneaux
 		Dimension tailleNom       = new Dimension(largeurMax, hauteurNom);

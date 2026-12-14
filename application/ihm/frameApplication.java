@@ -2,9 +2,7 @@ package application.ihm;
 
 import application.Controleur;
 import application.metier.architecture_donnees.*;
-
 import java.awt.BorderLayout;
-
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 
@@ -13,7 +11,7 @@ public class frameApplication extends JFrame
 {
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
-	/*=====================*/
+	/*=====================*/	
 
 	private Controleur        ctrl;
 
