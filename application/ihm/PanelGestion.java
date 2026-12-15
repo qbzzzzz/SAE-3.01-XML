@@ -30,7 +30,6 @@ public class PanelGestion extends JPanel implements ActionListener
 	private JMenuItem itemSupprimer;
 	private JMenuItem itemNouvelleClasse;
 	private JMenuItem itemNouveauLien;
-	private JMenuItem itemPositionner;
 
 	private JMenuItem itemAide;
 
@@ -97,7 +96,6 @@ public class PanelGestion extends JPanel implements ActionListener
 		this.itemSupprimer       = this.creerItem( "Supprimer la sélection",     	null );
 		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",         	null );
 		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",            	null );
-		this.itemPositionner     = this.creerItem( "Positionner automatiquement", null );
 
 		this.itemAide            = this.creerItem( "Manuel d'utilisation",       	null );
 
@@ -128,8 +126,6 @@ public class PanelGestion extends JPanel implements ActionListener
 		menuEdition.add( this.itemNouvelleClasse );
 		menuEdition.add( this.itemNouveauLien    );
 		menuEdition.add( this.itemSupprimer      );
-		menuEdition.addSeparator();
-		menuEdition.add( this.itemPositionner    );
 
 		menuAide.add( this.itemAide    );
 
@@ -193,7 +189,6 @@ public class PanelGestion extends JPanel implements ActionListener
 		if ( e.getSource() == this.itemRetablir        ) this.frmAppli.retablir();
 		if ( e.getSource() == this.itemSupprimer       ) this.frmAppli.supprimerSelection();
 		if ( e.getSource() == this.itemNouvelleClasse  ) this.frmAppli.nouvelleClasse();
-		if ( e.getSource() == this.itemPositionner     ) this.ctrl.positionnerAutomatiquement();
 
 		if ( e.getSource() == this.btnAnnuler  ) this.frmAppli.annuler();
 		if ( e.getSource() == this.btnRetablir ) this.frmAppli.retablir();
