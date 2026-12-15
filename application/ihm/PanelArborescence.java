@@ -29,7 +29,7 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
 	private JTree            arbre;
@@ -42,7 +42,7 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelArborescence(frameApplication frmAppli, Controleur ctrl)
+	public PanelArborescence(FrameApplication frmAppli, Controleur ctrl)
 	{
 		super(new BorderLayout());
 
@@ -146,20 +146,20 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 		{
 			Classe classe = projet.getClasse(i);
 
-			DefaultMutableTreeNode nClasse = this.creerNoeud( classe.getNom(), frameApplication.CLASSE, i, -1 );
+			DefaultMutableTreeNode nClasse = this.creerNoeud( classe.getNom(), FrameApplication.CLASSE, i, -1 );
 			classes.add( nClasse );
 
 			for ( int j = 0; j < classe.getConstantesEnum().size(); j++ )
-				nClasse.add( this.creerNoeud( classe.getConstantesEnum().get(j).getNom(), frameApplication.CONSTANTE, i, j ) );
+				nClasse.add( this.creerNoeud( classe.getConstantesEnum().get(j).getNom(), FrameApplication.CONSTANTE, i, j ) );
 
 			for ( int j = 0; j < classe.getAttributs().size(); j++ )
-				nClasse.add( this.creerNoeud( PanelClasse.texteAttribut(classe.getAttributs().get(j)), frameApplication.ATTRIBUT, i, j ) );
+				nClasse.add( this.creerNoeud( PanelClasse.texteAttribut(classe.getAttributs().get(j)), FrameApplication.ATTRIBUT, i, j ) );
 
 			for ( int j = 0; j < classe.getConstructeurs().size(); j++ )
-				nClasse.add( this.creerNoeud( PanelClasse.texteConstructeur(classe.getConstructeurs().get(j)), frameApplication.CONSTRUCTEUR, i, j ) );
+				nClasse.add( this.creerNoeud( PanelClasse.texteConstructeur(classe.getConstructeurs().get(j)), FrameApplication.CONSTRUCTEUR, i, j ) );
 
 			for ( int j = 0; j < classe.getMethodes().size(); j++ )
-				nClasse.add( this.creerNoeud( PanelClasse.texteMethode(classe.getMethodes().get(j)), frameApplication.METHODE, i, j ) );
+				nClasse.add( this.creerNoeud( PanelClasse.texteMethode(classe.getMethodes().get(j)), FrameApplication.METHODE, i, j ) );
 		}
 
 		for ( int i = 0; i < projet.getNbRelations(); i++ )
@@ -172,7 +172,7 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 			if ( relation.getNom() != null && !relation.getNom().isEmpty() )
 				texte = relation.getNom() + " (" + texte + ")";
 
-			liens.add( this.creerNoeud( texte, frameApplication.RELATION, i, -1 ) );
+			liens.add( this.creerNoeud( texte, FrameApplication.RELATION, i, -1 ) );
 		}
 
 		return racine;

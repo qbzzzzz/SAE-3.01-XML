@@ -26,7 +26,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 /*
  * Fenetre principale.
- *   NORD   : menus (panelGestion)
+ *   NORD   : menus (PanelGestion)
  *   OUEST  : boutons du diagramme, proprietes du composant selectionne,
  *            options d'affichage (panelOutils, qui contient PanelFormulaire)
  *   CENTRE : Cadre Graphique (PanelDiagramme)
@@ -37,7 +37,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  * La fenetre garde le composant selectionne (M1) et previent tous les panneaux
  * quand il change : c'est ce qui synchronise les deux cadres (L5).
  */
-public class frameApplication extends JFrame
+public class FrameApplication extends JFrame
 {
 	/*=====================*/
 	/*===== CONSTANTES =====*/
@@ -56,7 +56,7 @@ public class frameApplication extends JFrame
 	/*=====================*/
 	private Controleur        ctrl;
 
-	private panelOutils       panelOutils;
+	private PanelOutils       panelOutils;
 	private PanelDiagramme    panelDiagramme;
 	private JScrollPane       scrollDiagramme;
 	private PanelArborescence panelArborescence;
@@ -78,7 +78,7 @@ public class frameApplication extends JFrame
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public frameApplication(Controleur ctrl)
+	public FrameApplication(Controleur ctrl)
 	{
 		this.ctrl = ctrl;
 
@@ -102,7 +102,7 @@ public class frameApplication extends JFrame
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
 		// Le formulaire des proprietes est cree avant le panneau de gauche qui le contient
 		this.panelFormulaire = new PanelFormulaire(this, ctrl);
-		this.panelOutils     = new panelOutils(this, ctrl, this.panelFormulaire);
+		this.panelOutils     = new PanelOutils(this, ctrl, this.panelFormulaire);
 		this.add( this.panelOutils, BorderLayout.WEST );
 
 		/*===== CENTRE : CADRE GRAPHIQUE =====*/
@@ -114,7 +114,7 @@ public class frameApplication extends JFrame
 
 		/*===== BARRE SUPERIEURE =====*/
 		// Creee apres le diagramme : la barre de zoom (a gauche du bouton Annuler) en a besoin
-		this.add( new panelGestion(this, ctrl, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
+		this.add( new PanelGestion(this, ctrl, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
 
 		/*===== DROITE : ARBORESCENCE =====*/
 		this.panelArborescence = new PanelArborescence(this, ctrl);
@@ -500,7 +500,7 @@ public class frameApplication extends JFrame
 	{
 		public void windowClosing(WindowEvent e)
 		{
-			frameApplication.this.quitter();
+			FrameApplication.this.quitter();
 		}
 	}
 }

@@ -19,7 +19,7 @@ public class PanelAffichage extends JPanel implements ActionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 
 	private JCheckBox cbAffichageMultiplicites;
 	private JCheckBox cbAffichageNom;
@@ -30,7 +30,7 @@ public class PanelAffichage extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelAffichage(frameApplication frmAppli, Controleur ctrl)
+	public PanelAffichage(FrameApplication frmAppli, Controleur ctrl)
 	{
 		this.frmAppli = frmAppli;
 
