@@ -13,6 +13,8 @@ then
 	exit 1
 fi
 
+echo "[OK] Librairie JDOM"
+
 # Liste des fichiers Java dans le compile.list
 echo "./application/Controleur.java"      > lib/compile.list
 echo ""                                  >> lib/compile.list
@@ -24,12 +26,14 @@ find ./application/metier -name "*.java" >> lib/compile.list
 rm -rf class
 mkdir class
 
+echo "[OK] Fichier classe reset"
+
 javac -encoding UTF-8 -cp "$JDOM" -d class @lib/compile.list
 
 # Manuel d'utilisation (affiche par le menu Aide)
 cp -r application/ihm/aide class/application/ihm/
 
-echo "Compilation terminee."
+echo "[OK] Compilation terminee"
 
 # Integration de JDOM2
 cd class
@@ -43,6 +47,6 @@ cd ..
 # Creation du JAR
 jar cfe ProjetUML.jar application.Controleur -C class .
 
-echo "Creation de ProjetUML.jar termine."
+echo "[OK] Creation du .jar"
 
 java -jar ProjetUML.jar

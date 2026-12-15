@@ -90,10 +90,10 @@ public class PanelGestion extends JPanel implements ActionListener
 
 		// Menu Fichier
 		this.itemNouveau         = this.creerItem( "Nouveau",                KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK) );
-		this.itemOuvrir          = this.creerItem( "Ouvrir...",              KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK) );
+		this.itemOuvrir          = this.creerItem( "Ouvrir",             	   KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK) );
 		this.itemEnregistrer     = this.creerItem( "Enregistrer",            KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK) );
-		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous...",    KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
-		this.itemExporterPdf     = this.creerItem( "Exporter en PDF...",     KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK) );
+		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous",       KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
+		this.itemExporterPdf     = this.creerItem( "Exporter en PDF",        KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK) );
 		this.itemQuitter         = this.creerItem( "Quitter",                KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK) );
 
 		// Menu Édition
