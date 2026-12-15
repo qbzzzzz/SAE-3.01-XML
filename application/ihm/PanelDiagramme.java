@@ -27,6 +27,8 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseWheelEvent;
+import java.awt.event.MouseWheelListener;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -53,6 +55,10 @@ public class PanelDiagramme extends JPanel
 	private static final Color COULEUR_SELECTION = Color.BLUE;
 	private static final Font  POLICE_LIEN       = new Font("SansSerif", Font.PLAIN, 12);
 
+	public static final double ZOOM_MIN = 0.30;
+	public static final double ZOOM_MAX = 3.00;
+	public static final double ZOOM_PAS = 0.10;
+
 
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
@@ -68,6 +74,9 @@ public class PanelDiagramme extends JPanel
 
 	// Glisser le fond pour se deplacer dans le diagramme (M3)
 	private Point       pointDepartFond;
+
+	// Zoom (Ctrl + molette) : les positions du modele restent a 100 %, seul l'affichage change
+	private double zoom = 1.0;
 
 	private GestionSouris souris;
 	private boolean       clicDansDiagramme;   // vrai pendant le traitement d'un clic dans le diagramme
@@ -91,6 +100,7 @@ public class PanelDiagramme extends JPanel
 		this.souris = new GestionSouris();
 		this.addMouseListener      ( this.souris );
 		this.addMouseMotionListener( this.souris );
+		this.addMouseWheelListener ( new GestionMolette() );
 	}
 
 
@@ -108,9 +118,9 @@ public class PanelDiagramme extends JPanel
 		for ( int i = 0; i < projet.getNbClasses(); i++ )
 		{
 			Classe      classe = projet.getClasse(i);
-			PanelClasse panel  = new PanelClasse(this.frmAppli, classe, i);
+			PanelClasse panel  = new PanelClasse(this.frmAppli, classe, i, this.zoom);
 
-			panel.setLocation( Math.max(0, classe.getPosX()), Math.max(0, classe.getPosY()) );
+			panel.setLocation( this.aEchelle(Math.max(0, classe.getPosX())), this.aEchelle(Math.max(0, classe.getPosY())) );
 
 			this.add( panel );
 			this.ajouterEcouteurs( panel );
@@ -171,6 +181,74 @@ public class PanelDiagramme extends JPanel
 	}
 
 
+	/*===========================================*/
+	/*===== ZOOM : CTRL + MOLETTE DE LA SOURIS =====*/
+	/*===========================================*/
+
+	/*===== GETTERS =====*/
+	public double getZoom() { return this.zoom; }
+
+	/*===== SETTERS =====*/
+	// Utilise par la barre de zoom : on zoome autour du centre de la partie visible
+	public void setZoom(double zoom)
+	{
+		this.zoomer( zoom, this.getCentreVisible() );
+	}
+
+	// Centre de la partie visible du diagramme (dans le repere du diagramme)
+	private Point getCentreVisible()
+	{
+		if ( !(this.getParent() instanceof JViewport) ) return new Point(0, 0);
+
+		JViewport vue = (JViewport) this.getParent();
+		Point     pos = vue.getViewPosition();
+
+		return new Point( pos.x + vue.getWidth() / 2, pos.y + vue.getHeight() / 2 );
+	}
+
+	// Taille d'origine multipliee par le zoom
+	private int aEchelle(int valeur)
+	{
+		return (int) Math.round( valeur * this.zoom );
+	}
+
+	// Change le zoom ; "ancre" (en pixels du diagramme) est le point qui reste sous le curseur
+	private void zoomer(double nouveauZoom, Point ancre)
+	{
+		nouveauZoom = Math.max( PanelDiagramme.ZOOM_MIN, Math.min(PanelDiagramme.ZOOM_MAX, nouveauZoom) );
+		nouveauZoom = Math.round( nouveauZoom * 100 ) / 100.0;
+
+		if ( nouveauZoom == this.zoom ) return;
+
+		double rapport    = nouveauZoom / this.zoom;
+		double ancienZoom = this.zoom;
+		this.zoom = nouveauZoom;
+
+		// Les classes sont reconstruites a la nouvelle echelle
+		// (clicDansDiagramme : la vue ne doit pas sauter vers la classe selectionnee)
+		this.clicDansDiagramme = true;
+		this.majProjet();
+		this.clicDansDiagramme = false;
+
+		this.setSize( this.getPreferredSize() );
+
+		// On garde le point vise au meme endroit a l'ecran
+		if ( this.getParent() instanceof JViewport )
+		{
+			JViewport vue = (JViewport) this.getParent();
+			Point     pos = vue.getViewPosition();
+
+			int x = (int) Math.round( ancre.x * rapport ) - (ancre.x - pos.x);
+			int y = (int) Math.round( ancre.y * rapport ) - (ancre.y - pos.y);
+
+			vue.setViewPosition( new Point(Math.max(0, x), Math.max(0, y)) );
+		}
+
+		// Previent la barre de zoom (molette, boutons ou curseur : elle reste a jour)
+		this.firePropertyChange( "zoom", ancienZoom, this.zoom );
+	}
+
+
 	/*=====================================*/
 	/*===== M2 : DEPLACER UNE CLASSE =====*/
 	/*=====================================*/
@@ -208,7 +286,7 @@ public class PanelDiagramme extends JPanel
 		classe.setLocation( zone.x, zone.y );
 
 		// Le modele suit le deplacement (sans tout redessiner)
-		this.ctrl.deplacerClasse( classe.getIndice(), zone.x, zone.y );
+		this.ctrl.deplacerClasse( classe.getIndice(), (int) Math.round(zone.x / this.zoom), (int) Math.round(zone.y / this.zoom) );
 
 		// Le panneau s'agrandit si on approche du bord
 		Dimension taille = this.getPreferredSize();
@@ -223,14 +301,15 @@ public class PanelDiagramme extends JPanel
 	}
 
 	// Premiere position libre en partant de (x, y) et en descendant (pour une nouvelle classe)
+	// (x, y) en pixels de l'ecran ; le point retourne est dans le repere du modele (a 100 %)
 	public Point trouverPlaceLibre(int x, int y)
 	{
-		Rectangle zone = new Rectangle(x, y, 140, 90);
+		Rectangle zone = new Rectangle(x, y, this.aEchelle(140), this.aEchelle(90));
 
 		while ( !this.zoneLibre(zone, null) )
-			zone.y += 20;
+			zone.y += this.aEchelle(20);
 
-		return new Point(zone.x, zone.y);
+		return new Point( (int) Math.round(zone.x / this.zoom), (int) Math.round(zone.y / this.zoom) );
 	}
 
 	// Detection des collisions
@@ -256,7 +335,7 @@ public class PanelDiagramme extends JPanel
 		Graphics2D g2 = (Graphics2D) g.create();
 		g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING,      RenderingHints.VALUE_ANTIALIAS_ON );
 		g2.setRenderingHint( RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON );
-		g2.setFont( PanelDiagramme.POLICE_LIEN );
+		g2.setFont( PanelDiagramme.POLICE_LIEN.deriveFont( (float) (PanelDiagramme.POLICE_LIEN.getSize2D() * this.zoom) ) );
 
 		Projet projet = this.ctrl.getProjet();
 
@@ -314,10 +393,12 @@ public class PanelDiagramme extends JPanel
 			int y1 = depart.getY() + depart.getHeight() / 3;
 			int y2 = depart.getY() + depart.getHeight() * 2 / 3;
 
-			return new Point[]{ new Point(x,      y1),
-			                    new Point(x + 40, y1),
-			                    new Point(x + 40, y2),
-			                    new Point(x,      y2) };
+			int boucle = this.aEchelle(40);
+
+			return new Point[]{ new Point(x,          y1),
+			                    new Point(x + boucle, y1),
+			                    new Point(x + boucle, y2),
+			                    new Point(x,          y2) };
 		}
 
 		// Si plusieurs liens relient les deux memes classes, on les decale un peu
@@ -337,7 +418,7 @@ public class PanelDiagramme extends JPanel
 			}
 		}
 
-		double decalage = (rang - (nbLiens - 1) / 2.0) * 18;
+		double decalage = (rang - (nbLiens - 1) / 2.0) * this.aEchelle(18);
 
 		Point p1 = this.pointBordure(depart,  arrivee, decalage);
 		Point p2 = this.pointBordure(arrivee, depart,  -decalage);
@@ -396,8 +477,13 @@ public class PanelDiagramme extends JPanel
 		boolean triangle = symbole && (type == TypeRelation.HERITAGE || type == TypeRelation.IMPLEMENTATION);
 		boolean fleche   = symbole && type == TypeRelation.ASSOCIATION && r.estVersArrivee();
 
+		int tailleTri    = this.aEchelle(14);
+		int demiTri      = this.aEchelle(8);
+		int tailleFleche = this.aEchelle(12);
+		int demiFleche   = this.aEchelle(6);
+
 		int finTrait = longueur;
-		if ( triangle ) finTrait = longueur - 14;
+		if ( triangle ) finTrait = longueur - tailleTri;
 
 		if ( type == TypeRelation.IMPLEMENTATION )
 			g2.setStroke( traitPointille );
@@ -410,8 +496,8 @@ public class PanelDiagramme extends JPanel
 		// Triangle vide
 		if ( triangle )
 		{
-			int[] tabX = { l, l - 14, l - 14 };
-			int[] tabY = { 0, -8,     8      };
+			int[] tabX = { l, l - tailleTri, l - tailleTri };
+			int[] tabY = { 0, -demiTri,      demiTri       };
 
 			Color couleur = g2.getColor();
 			g2.setColor( Color.WHITE );
@@ -423,8 +509,8 @@ public class PanelDiagramme extends JPanel
 		// Fleche ouverte (sens de navigation)
 		if ( fleche )
 		{
-			g2.drawLine( l, 0, l - 12, -6 );
-			g2.drawLine( l, 0, l - 12,  6 );
+			g2.drawLine( l, 0, l - tailleFleche, -demiFleche );
+			g2.drawLine( l, 0, l - tailleFleche,  demiFleche );
 		}
 
 		g2.dispose();
@@ -510,10 +596,12 @@ public class PanelDiagramme extends JPanel
 		int largeur = g2.getFontMetrics().stringWidth(texte);
 
 		// Assez loin du bout pour ne pas toucher la classe ni le symbole
-		int distance = 18 + largeur / 2;
+		int distance = this.aEchelle(18) + largeur / 2;
 
-		int x = (int) (bout.x + dx * distance - dy * cote);
-		int y = (int) (bout.y + dy * distance + dx * cote);
+		int ecart = this.aEchelle(cote);
+
+		int x = (int) (bout.x + dx * distance - dy * ecart);
+		int y = (int) (bout.y + dy * distance + dx * ecart);
 
 		g2.drawString( texte, x - largeur / 2, y + 5 );
 	}
@@ -544,8 +632,32 @@ public class PanelDiagramme extends JPanel
 	/*===== S3 : EXPORT PDF =====*/
 	/*=============================*/
 
-	// Dessine tout le diagramme dans une image puis demande au controleur d'ecrire le PDF
+	// Le PDF est toujours a 100 % : on repasse a 100 % le temps de l'export
 	public String exporterPdf(String fichier)
+	{
+		double zoomInitial = this.zoom;
+
+		if ( zoomInitial != 1.0 )
+		{
+			this.zoom = 1.0;
+			this.majProjet();
+			this.validate();
+		}
+
+		String resultat = this.ecrirePdf( fichier );
+
+		if ( zoomInitial != 1.0 )
+		{
+			this.zoom = zoomInitial;
+			this.majProjet();
+			this.validate();
+		}
+
+		return resultat;
+	}
+
+	// Dessine tout le diagramme dans une image puis demande au controleur d'ecrire le PDF
+	private String ecrirePdf(String fichier)
 	{
 		Rectangle zone = this.getZoneContenu();
 
@@ -748,6 +860,33 @@ public class PanelDiagramme extends JPanel
 			// Fin du deplacement : enregistrement dans l'historique et mise a jour du Cadre Parametrage
 			if ( classe != null && aBouge )
 				diagramme.ctrl.finDeplacement();
+		}
+	}
+
+
+	/*==========================================*/
+	/*===== CLASSE INTERNE : LA MOLETTE ========*/
+	/*==========================================*/
+	private class GestionMolette implements MouseWheelListener
+	{
+		public void mouseWheelMoved(MouseWheelEvent e)
+		{
+			PanelDiagramme diagramme = PanelDiagramme.this;
+
+			// Sans Ctrl, la molette doit continuer a faire defiler le diagramme
+			if ( !e.isControlDown() )
+			{
+				Container parent = diagramme.getParent();
+
+				if ( parent != null )
+					parent.dispatchEvent( SwingUtilities.convertMouseEvent(diagramme, e, parent) );
+
+				return;
+			}
+
+			// Molette vers le haut : on zoome, vers le bas : on dezoome
+			if ( e.getWheelRotation() < 0 ) diagramme.zoomer( diagramme.zoom + PanelDiagramme.ZOOM_PAS, e.getPoint() );
+			if ( e.getWheelRotation() > 0 ) diagramme.zoomer( diagramme.zoom - PanelDiagramme.ZOOM_PAS, e.getPoint() );
 		}
 	}
 }

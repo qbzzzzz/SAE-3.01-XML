@@ -99,9 +99,6 @@ public class frameApplication extends JFrame
 		this.setDefaultCloseOperation( JFrame.DO_NOTHING_ON_CLOSE );
 		this.addWindowListener( new GestionFermeture() );
 
-		/*===== BARRE SUPERIEURE =====*/
-		this.add( new panelGestion(this, ctrl), BorderLayout.NORTH );
-
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
 		// Le formulaire des proprietes est cree avant le panneau de gauche qui le contient
 		this.panelFormulaire = new PanelFormulaire(this, ctrl);
@@ -114,6 +111,10 @@ public class frameApplication extends JFrame
 		this.scrollDiagramme.getVerticalScrollBar  ().setUnitIncrement( 16 );
 		this.scrollDiagramme.getHorizontalScrollBar().setUnitIncrement( 16 );
 		this.add( this.scrollDiagramme, BorderLayout.CENTER );
+
+		/*===== BARRE SUPERIEURE =====*/
+		// Creee apres le diagramme : la barre de zoom (a gauche du bouton Annuler) en a besoin
+		this.add( new panelGestion(this, ctrl, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
 
 		/*===== DROITE : ARBORESCENCE =====*/
 		this.panelArborescence = new PanelArborescence(this, ctrl);

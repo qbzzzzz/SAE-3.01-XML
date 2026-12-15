@@ -44,7 +44,7 @@ public class panelGestion extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public panelGestion(frameApplication frmAppli, Controleur ctrl)
+	public panelGestion(frameApplication frmAppli, Controleur ctrl, PanelZoom panelZoom)
 	{
 		this.frmAppli = frmAppli;
 		this.ctrl     = ctrl;
@@ -144,9 +144,11 @@ public class panelGestion extends JPanel implements ActionListener
 
 		this.add( menuBarre, BorderLayout.CENTER );
 
-		// Boutons Annuler / Retablir a droite de la barre de menus
+		// Zoom, puis boutons Annuler / Retablir a droite de la barre de menus
 		JPanel panelBoutons = new JPanel( new FlowLayout(FlowLayout.RIGHT, 5, 0) );
 
+		panelBoutons.add( panelZoom );
+		panelBoutons.add( Box.createHorizontalStrut(10) );
 		panelBoutons.add( this.btnAnnuler  );
 		panelBoutons.add( this.btnRetablir );
 

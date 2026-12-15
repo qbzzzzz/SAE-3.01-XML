@@ -2,16 +2,10 @@ package application.ihm;
 
 import application.Controleur;
 import application.metier.architecture_donnees.*;
-import application.metier.architecture_donnees.enums.*;
-
-import java.awt.Color;
-import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
-
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.border.Border;
 
@@ -50,14 +44,23 @@ public class PanelClasse extends JPanel
 	private JPanel panelAttributs;
 	private JPanel panelMethodes;
 
+	// Zoom du diagramme : polices et marges sont multipliees par ce facteur
+	private double zoom;
+	private Font   policeNom;
+	private Font   policeMembre;
+
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelClasse(frameApplication frmAppli, Classe classe, int indice)
+	public PanelClasse(frameApplication frmAppli, Classe classe, int indice, double zoom)
 	{
 		this.classe = classe;
 		this.indice = indice;
+
+		this.zoom         = zoom;
+		this.policeNom    = PanelClasse.POLICE_NOM   .deriveFont( (float) (PanelClasse.POLICE_NOM   .getSize2D() * zoom) );
+		this.policeMembre = PanelClasse.POLICE_MEMBRE.deriveFont( (float) (PanelClasse.POLICE_MEMBRE.getSize2D() * zoom) );
 
 		this.setLayout    ( new BoxLayout(this, BoxLayout.Y_AXIS) );
 		this.setBackground( Color.WHITE );
@@ -139,7 +142,7 @@ public class PanelClasse extends JPanel
 		// ne passe pas a la ligne quand la classe est selectionnee.
 		// (+8 pixels de marge : le texte est un peu plus large dans l'export PDF)
 		this.setBorder( PanelClasse.BORDURE_SELECTION );
-		this.setSize( this.getPreferredSize().width + 8, this.getPreferredSize().height );
+		this.setSize( this.getPreferredSize().width + this.aEchelle(8), this.getPreferredSize().height );
 		this.setBorder( PanelClasse.BORDURE_NORMALE );
 	}
 
@@ -277,13 +280,19 @@ public class PanelClasse extends JPanel
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/
 	/*============================*/
+	// Taille d'origine multipliee par le zoom
+	private int aEchelle(int valeur)
+	{
+		return (int) Math.round( valeur * this.zoom );
+	}
+
 	private JPanel creerCompartiment(Color couleur)
 	{
 		JPanel compartiment = new JPanel();
 
 		compartiment.setLayout    ( new BoxLayout(compartiment, BoxLayout.Y_AXIS) );
 		compartiment.setBackground( couleur );
-		compartiment.setBorder    ( BorderFactory.createEmptyBorder(4, 6, 4, 6) );
+		compartiment.setBorder    ( BorderFactory.createEmptyBorder(this.aEchelle(4), this.aEchelle(6), this.aEchelle(4), this.aEchelle(6)) );
 		compartiment.setAlignmentX( Component.LEFT_ALIGNMENT );
 
 		return compartiment;
@@ -294,11 +303,10 @@ public class PanelClasse extends JPanel
 	{
 		JLabel lbl = new JLabel(PanelClasse.texteHtml(texte, false, italique));
 
-		if ( gras ) lbl.setFont( PanelClasse.POLICE_NOM    );
-		else        lbl.setFont( PanelClasse.POLICE_MEMBRE );
+		if ( gras ) lbl.setFont( this.policeNom    );
+		else        lbl.setFont( this.policeMembre );
 
 		lbl.setAlignmentX( Component.CENTER_ALIGNMENT );
-
 		return lbl;
 	}
 
@@ -307,7 +315,7 @@ public class PanelClasse extends JPanel
 	{
 		JLabel lbl = new JLabel(texte);
 
-		lbl.setFont      ( PanelClasse.POLICE_MEMBRE );
+		lbl.setFont      ( this.policeMembre );
 		lbl.setAlignmentX( Component.LEFT_ALIGNMENT );
 
 		lbl.putClientProperty( "type",   type );
