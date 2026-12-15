@@ -118,7 +118,6 @@ public class FrameApplication extends JFrame
 
 		/*===== DROITE : ARBORESCENCE =====*/
 		this.panelArborescence = new PanelArborescence(this, ctrl);
-		this.panelArborescence.setPreferredSize( new Dimension(300, 0) );
 		this.add( this.panelArborescence, BorderLayout.EAST );
 
 		/*===== BARRE D'ETAT =====*/
