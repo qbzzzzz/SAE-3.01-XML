@@ -5,6 +5,9 @@ class/
 # Fichier executable (.jar)
 ProjetUML.jar
 
+# Fichier executable (.jar)
+*.xml
+
 # Liste de compilation generee automatiquement qui creer les fichiers compiles
 compile.list
 
