@@ -17,12 +17,12 @@ import application.Controleur;
  *   2) Proprietes : caracteristiques du composant selectionne (PanelFormulaire, L4 / M4)
  *   3) Affichage  : options d'affichage (PanelAffichage, L3)
  */
-public class panelOutils extends JPanel implements ActionListener
+public class PanelOutils extends JPanel implements ActionListener
 {
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
 	private JButton btnNouvelleClasse;
@@ -33,7 +33,7 @@ public class panelOutils extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public panelOutils(frameApplication frmAppli, Controleur ctrl, PanelFormulaire panelFormulaire)
+	public PanelOutils(FrameApplication frmAppli, Controleur ctrl, PanelFormulaire panelFormulaire)
 	{
 		this.frmAppli = frmAppli;
 		this.ctrl     = ctrl;
@@ -96,7 +96,7 @@ public class panelOutils extends JPanel implements ActionListener
 		if ( e.getSource() == this.btnNouveauLien )
 		{
 			int iDepart = -1;
-			if ( frameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) )
+			if ( FrameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) )
 				iDepart = this.frmAppli.getISel();
 
 			this.frmAppli.nouveauLien( iDepart );

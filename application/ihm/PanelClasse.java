@@ -54,7 +54,7 @@ public class PanelClasse extends JPanel
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelClasse(frameApplication frmAppli, Classe classe, int indice)
+	public PanelClasse(FrameApplication frmAppli, Classe classe, int indice)
 	{
 		this.classe = classe;
 		this.indice = indice;
@@ -85,7 +85,7 @@ public class PanelClasse extends JPanel
 			boolean masque = false;
 
 			for ( int j = 0; j < classe.getConstantesEnum().size(); j++ )
-				this.ajouterLigne( this.panelAttributs, frameApplication.CONSTANTE, j,
+				this.ajouterLigne( this.panelAttributs, FrameApplication.CONSTANTE, j,
 				                   PanelClasse.texteHtml(classe.getConstantesEnum().get(j).getNom(), false, false) );
 
 			for ( int j = 0; j < classe.getAttributs().size(); j++ )
@@ -93,7 +93,7 @@ public class PanelClasse extends JPanel
 				Attribut attribut = classe.getAttributs().get(j);
 
 				if ( attribut.estAffiche() )
-					this.ajouterLigne( this.panelAttributs, frameApplication.ATTRIBUT, j,
+					this.ajouterLigne( this.panelAttributs, FrameApplication.ATTRIBUT, j,
 					                   PanelClasse.texteHtml(PanelClasse.texteAttribut(attribut), attribut.estStatic(), false) );
 				else
 					masque = true;
@@ -114,7 +114,7 @@ public class PanelClasse extends JPanel
 			boolean masque = false;
 
 			for ( int j = 0; j < classe.getConstructeurs().size(); j++ )
-				this.ajouterLigne( this.panelMethodes, frameApplication.CONSTRUCTEUR, j,
+				this.ajouterLigne( this.panelMethodes, FrameApplication.CONSTRUCTEUR, j,
 				                   PanelClasse.texteHtml(PanelClasse.texteConstructeur(classe.getConstructeurs().get(j)), false, false) );
 
 			for ( int j = 0; j < classe.getMethodes().size(); j++ )
@@ -122,7 +122,7 @@ public class PanelClasse extends JPanel
 				Methode methode = classe.getMethodes().get(j);
 
 				if ( methode.estAffiche() )
-					this.ajouterLigne( this.panelMethodes, frameApplication.METHODE, j,
+					this.ajouterLigne( this.panelMethodes, FrameApplication.METHODE, j,
 					                   PanelClasse.texteHtml(PanelClasse.texteMethode(methode), methode.estStatic(), methode.estAbstract()) );
 				else
 					masque = true;
@@ -158,7 +158,7 @@ public class PanelClasse extends JPanel
 	// Met en evidence la classe entiere (type CLASSE) ou une ligne de membre
 	public void majSelection(String type, int j)
 	{
-		if ( frameApplication.CLASSE.equals(type) ) this.setBorder( PanelClasse.BORDURE_SELECTION );
+		if ( FrameApplication.CLASSE.equals(type) ) this.setBorder( PanelClasse.BORDURE_SELECTION );
 		else                                        this.setBorder( PanelClasse.BORDURE_NORMALE   );
 
 		this.colorierLignes( this.panelAttributs, type, j );

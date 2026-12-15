@@ -57,7 +57,7 @@ public class PanelDiagramme extends JPanel
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
 	// Glisser-deposer d'une classe (M2)
@@ -76,7 +76,7 @@ public class PanelDiagramme extends JPanel
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelDiagramme(frameApplication frmAppli, Controleur ctrl)
+	public PanelDiagramme(FrameApplication frmAppli, Controleur ctrl)
 	{
 		this.frmAppli = frmAppli;
 		this.ctrl     = ctrl;
@@ -131,7 +131,7 @@ public class PanelDiagramme extends JPanel
 		{
 			PanelClasse panel = (PanelClasse) composant;
 
-			if ( type != null && !type.equals(frameApplication.RELATION) && panel.getIndice() == i )
+			if ( type != null && !type.equals(FrameApplication.RELATION) && panel.getIndice() == i )
 				panel.majSelection( type, j );
 			else
 				panel.majSelection( null, -1 );
@@ -139,7 +139,7 @@ public class PanelDiagramme extends JPanel
 
 		// La classe selectionnee doit etre visible (selection faite dans l'arborescence).
 		// Si le clic vient du diagramme, on ne bouge pas la vue (sinon le glisser-deposer saute).
-		if ( !this.clicDansDiagramme && type != null && !type.equals(frameApplication.RELATION) &&
+		if ( !this.clicDansDiagramme && type != null && !type.equals(FrameApplication.RELATION) &&
 		     i < this.getComponentCount() )
 			this.scrollRectToVisible( this.getComponent(i).getBounds() );
 
@@ -267,7 +267,7 @@ public class PanelDiagramme extends JPanel
 
 			if ( points == null ) continue;
 
-			boolean estSelectionnee = frameApplication.RELATION.equals(this.frmAppli.getTypeSel()) &&
+			boolean estSelectionnee = FrameApplication.RELATION.equals(this.frmAppli.getTypeSel()) &&
 			                          this.frmAppli.getISel() == i;
 
 			if ( estSelectionnee )
@@ -654,7 +654,7 @@ public class PanelDiagramme extends JPanel
 		private void traiterClic(MouseEvent e, Point p, PanelClasse classe)
 		{
 			PanelDiagramme   diagramme = PanelDiagramme.this;
-			frameApplication frm       = diagramme.frmAppli;
+			FrameApplication frm       = diagramme.frmAppli;
 
 			/*----- Clic sur une classe -----*/
 			if ( classe != null )
@@ -673,7 +673,7 @@ public class PanelDiagramme extends JPanel
 					if ( type != null ) j = (Integer) lbl.getClientProperty("indice");
 				}
 
-				if ( type == null ) frm.selectionner( frameApplication.CLASSE, i, -1 );
+				if ( type == null ) frm.selectionner( FrameApplication.CLASSE, i, -1 );
 				else                frm.selectionner( type, i, j );
 
 				// Preparation du glisser-deposer
@@ -687,7 +687,7 @@ public class PanelDiagramme extends JPanel
 			/*----- Clic sur le fond : un lien ou rien -----*/
 			int iRelation = diagramme.getRelationA(p.x, p.y);
 
-			if ( iRelation != -1 ) frm.selectionner( frameApplication.RELATION, iRelation, -1 );
+			if ( iRelation != -1 ) frm.selectionner( FrameApplication.RELATION, iRelation, -1 );
 			else                   frm.deselectionner();
 
 			// Preparation du deplacement de la vue (en coordonnees ecran)

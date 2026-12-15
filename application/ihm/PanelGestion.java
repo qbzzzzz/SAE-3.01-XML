@@ -13,7 +13,7 @@ import application.Controleur;
  * Barre de menus : Fichier, Edition, Affichage, Aide.
  * Les actions sont faites par la fenetre (frameApplication), qui passe par le controleur.
  */
-public class panelGestion extends JPanel implements ActionListener
+public class PanelGestion extends JPanel implements ActionListener
 {
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
@@ -37,14 +37,14 @@ public class panelGestion extends JPanel implements ActionListener
 	private JButton   btnAnnuler;
 	private JButton   btnRetablir;
 
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public panelGestion(frameApplication frmAppli, Controleur ctrl)
+	public PanelGestion(FrameApplication frmAppli, Controleur ctrl)
 	{
 		this.frmAppli = frmAppli;
 		this.ctrl     = ctrl;
@@ -201,7 +201,7 @@ public class panelGestion extends JPanel implements ActionListener
 		if ( e.getSource() == this.itemNouveauLien )
 		{
 			int iDepart = -1;
-			if ( frameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) )
+			if ( FrameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) )
 				iDepart = this.frmAppli.getISel();
 
 			this.frmAppli.nouveauLien( iDepart );

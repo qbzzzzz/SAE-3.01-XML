@@ -5,7 +5,7 @@ import application.metier.architecture_donnees.*;
 import application.metier.actions_realisees.*;
 import application.metier.xml.*;
 
-import application.ihm.frameApplication;
+import application.ihm.FrameApplication;
 
 import application.metier.Verification;
 import application.metier.pdf.EcriturePDF;
@@ -20,7 +20,7 @@ public class Controleur
 	/*=====================*/
 
 	private Projet           projet;
-	private frameApplication ihm;
+	private FrameApplication ihm;
 	private final Actions    actions;
 
 	private String           fichier;      // fichier XML ouvert (null si nouveau diagramme)
@@ -40,7 +40,7 @@ public class Controleur
 
 		this.enregistrerAction();
 
-		this.ihm     = new frameApplication(this);
+		this.ihm     = new FrameApplication(this);
 	}
 
 

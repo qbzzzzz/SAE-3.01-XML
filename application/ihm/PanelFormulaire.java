@@ -28,7 +28,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private frameApplication frmAppli;
+	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
 	private JPanel panelChamps;     // libelles + zones de saisie (2 colonnes)
@@ -76,7 +76,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelFormulaire(frameApplication frmAppli, Controleur ctrl)
+	public PanelFormulaire(FrameApplication frmAppli, Controleur ctrl)
 	{
 		this.frmAppli = frmAppli;
 		this.ctrl     = ctrl;
@@ -117,12 +117,12 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		String titre;
 
 		if      ( type == null                                  ) titre = this.formulaireVide();
-		else if ( type.equals(frameApplication.CLASSE)          ) titre = this.formulaireClasse      ( i );
-		else if ( type.equals(frameApplication.ATTRIBUT)        ) titre = this.formulaireAttribut    ( i, j );
-		else if ( type.equals(frameApplication.CONSTANTE)       ) titre = this.formulaireConstante   ( i, j );
-		else if ( type.equals(frameApplication.METHODE)         ) titre = this.formulaireMethode     ( i, j );
-		else if ( type.equals(frameApplication.CONSTRUCTEUR)    ) titre = this.formulaireConstructeur( i, j );
-		else if ( type.equals(frameApplication.NOUVEAU_LIEN)    ) titre = this.formulaireNouveauLien ( i );
+		else if ( type.equals(FrameApplication.CLASSE)          ) titre = this.formulaireClasse      ( i );
+		else if ( type.equals(FrameApplication.ATTRIBUT)        ) titre = this.formulaireAttribut    ( i, j );
+		else if ( type.equals(FrameApplication.CONSTANTE)       ) titre = this.formulaireConstante   ( i, j );
+		else if ( type.equals(FrameApplication.METHODE)         ) titre = this.formulaireMethode     ( i, j );
+		else if ( type.equals(FrameApplication.CONSTRUCTEUR)    ) titre = this.formulaireConstructeur( i, j );
+		else if ( type.equals(FrameApplication.NOUVEAU_LIEN)    ) titre = this.formulaireNouveauLien ( i );
 		else                                                      titre = this.formulaireRelation    ( i );
 
 		JLabel lblTitre = new JLabel(titre);
@@ -375,7 +375,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 
 		// On lit toutes les valeurs AVANT d'appeler le controleur
 		// (le formulaire est reconstruit apres chaque modification)
-		if ( type.equals(frameApplication.CLASSE) )
+		if ( type.equals(FrameApplication.CLASSE) )
 		{
 			erreur = this.ctrl.modifierClasse( i, this.txtNom.getText().trim(),
 			                                   (Visibilite) this.cbVisibilite.getSelectedItem(),
@@ -386,7 +386,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 			                                   (Integer) this.spnX.getValue(), (Integer) this.spnY.getValue() );
 		}
 
-		if ( type.equals(frameApplication.ATTRIBUT) )
+		if ( type.equals(FrameApplication.ATTRIBUT) )
 		{
 			erreur = this.ctrl.modifierAttribut( i, j, this.txtNom.getText().trim(), this.txtType.getText().trim(),
 			                                     (Visibilite) this.cbVisibilite.getSelectedItem(),
@@ -395,10 +395,10 @@ public class PanelFormulaire extends JPanel implements ActionListener
 			                                     this.chkAffiche.isSelected() );
 		}
 
-		if ( type.equals(frameApplication.CONSTANTE) )
+		if ( type.equals(FrameApplication.CONSTANTE) )
 			erreur = this.ctrl.modifierConstanteEnum( i, j, this.txtNom.getText().trim() );
 
-		if ( type.equals(frameApplication.METHODE) )
+		if ( type.equals(FrameApplication.METHODE) )
 		{
 			erreur = this.ctrl.modifierMethode( i, j, this.txtNom.getText().trim(), this.txtType.getText().trim(),
 			                                    (Visibilite) this.cbVisibilite.getSelectedItem(),
@@ -407,13 +407,13 @@ public class PanelFormulaire extends JPanel implements ActionListener
 			                                    this.chkFinal.isSelected(), this.chkAffiche.isSelected() );
 		}
 
-		if ( type.equals(frameApplication.CONSTRUCTEUR) )
+		if ( type.equals(FrameApplication.CONSTRUCTEUR) )
 		{
 			erreur = this.ctrl.modifierConstructeur( i, j, (Visibilite) this.cbVisibilite.getSelectedItem(),
 			                                         this.txtParametres.getText().trim() );
 		}
 
-		if ( type.equals(frameApplication.RELATION) )
+		if ( type.equals(FrameApplication.RELATION) )
 		{
 			erreur = this.ctrl.modifierRelation( i, this.txtNom.getText().trim(),
 			                                     (TypeRelation) this.cbTypeRelation.getSelectedItem(),
@@ -425,7 +425,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		}
 
 		// A3 : creation du lien, puis on le selectionne
-		if ( type.equals(frameApplication.NOUVEAU_LIEN) )
+		if ( type.equals(FrameApplication.NOUVEAU_LIEN) )
 		{
 			erreur = this.ctrl.creerRelation( this.txtNom.getText().trim(),
 			                                  (TypeRelation) this.cbTypeRelation.getSelectedItem(),
@@ -436,7 +436,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 			                                  this.cbAssociation.getSelectedIndex() - 1 );
 
 			if ( erreur == null )
-				this.frmAppli.selectionner( frameApplication.RELATION, this.ctrl.getNbRelations() - 1, -1 );
+				this.frmAppli.selectionner( FrameApplication.RELATION, this.ctrl.getNbRelations() - 1, -1 );
 		}
 
 		if ( erreur != null ) this.frmAppli.afficherErreur( erreur );
@@ -466,7 +466,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 
 		if ( e.getSource() == this.btnNouveauLien )
 		{
-			if ( frameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) ) this.frmAppli.nouveauLien( i );
+			if ( FrameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) ) this.frmAppli.nouveauLien( i );
 			else                                                              this.frmAppli.nouveauLien( -1 );
 		}
 	}
