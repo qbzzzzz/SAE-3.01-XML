@@ -5,11 +5,19 @@ import application.metier.architecture_donnees.*;
 
 import java.awt.BorderLayout;
 import java.awt.Rectangle;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+
 import java.util.Enumeration;
 
 import javax.swing.BorderFactory;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JButton;
 import javax.swing.JTree;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
@@ -24,7 +32,7 @@ import javax.swing.tree.TreeSelectionModel;
  *   - selectionner un noeud selectionne le composant dans le Cadre Graphique (M1)
  *   - selectionner dans le Cadre Graphique deroule et selectionne le noeud (L4, L5)
  */
-public class PanelArborescence extends JPanel implements TreeSelectionListener
+public class PanelArborescence extends JPanel implements TreeSelectionListener, ActionListener
 {
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
@@ -32,6 +40,10 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
+	private JButton          boutonCacher; 
+	private Dimension        dimBouton;
+
+	private JScrollPane      scrollArbre;
 	private JTree            arbre;
 	private DefaultTreeModel modele;
 
@@ -50,20 +62,32 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 		this.ctrl       = ctrl;
 		this.majEnCours = false;
 
-		this.setBorder( BorderFactory.createTitledBorder("Arborescence") );
+		this.boutonCacher = new JButton("<");
+		this.dimBouton    = new Dimension(20, 0);
+
+		this.boutonCacher.setPreferredSize(dimBouton);
+		this.boutonCacher.setMargin(new Insets(0, 0, 0, 0));
+		this.boutonCacher.setFocusPainted(false);
 
 		this.modele = new DefaultTreeModel(new DefaultMutableTreeNode("Diagramme"));
 		this.arbre  = new JTree(this.modele);
 		this.arbre.getSelectionModel().setSelectionMode( TreeSelectionModel.SINGLE_TREE_SELECTION );
 		this.arbre.addTreeSelectionListener( this );
 
-		this.add( new JScrollPane(this.arbre), BorderLayout.CENTER );
+		this.scrollArbre = new JScrollPane(this.arbre);
+		this.scrollArbre.setPreferredSize(new Dimension(300, 0));
+		this.scrollArbre.setBorder( BorderFactory.createTitledBorder( BorderFactory.createMatteBorder( 1, 0, 1, 1, new Color(184, 207, 229) ), "Arborescence" ) );
+
+		this.add( this.boutonCacher, BorderLayout.WEST );
+		this.add( this.scrollArbre, BorderLayout.CENTER );
+
+		this.boutonCacher.addActionListener( this );
 	}
 
 
-	/*=========================*/
+	/*=======================*/
 	/*===== MISE A JOUR =====*/
-	/*=========================*/
+	/*=======================*/
 
 	// Reconstruit l'arbre a partir du modele
 	public void majProjet()
@@ -208,9 +232,9 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 	}
 
 
-	/*======================================*/
+	/*=====================================*/
 	/*===== CLASSE INTERNE : UN NOEUD =====*/
-	/*======================================*/
+	/*=====================================*/
 	// Ce que contient un noeud de l'arbre : son texte et le composant qu'il represente
 	private class Noeud
 	{
@@ -229,5 +253,16 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener
 
 		// Texte affiche par le JTree
 		public String toString() { return this.libelle; }
+	}
+
+	public void actionPerformed(ActionEvent e)
+	{
+		boolean estVisible = !this.scrollArbre.isVisible();
+		this.scrollArbre.setVisible(estVisible);
+
+		if (estVisible)
+			this.boutonCacher.setText("<");
+		else
+			this.boutonCacher.setText(">");
 	}
 }
