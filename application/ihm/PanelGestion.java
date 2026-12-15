@@ -85,21 +85,28 @@ public class PanelGestion extends JPanel implements ActionListener
 		this.btnAnnuler  = new JButton("Annuler");
 		this.btnRetablir = new JButton("Rétablir");
 
-		this.itemNouveau         = this.creerItem( "Nouveau",                    	null );
-		this.itemOuvrir          = this.creerItem( "Ouvrir...",                  	null );
-		this.itemEnregistrer     = this.creerItem( "Enregistrer",                	null );
-		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous...",        	null );
-		this.itemExporterPdf     = this.creerItem( "Exporter en PDF...",         	null );
-		this.itemQuitter         = this.creerItem( "Quitter",                    	null );
+		this.btnAnnuler .setToolTipText("Annuler (Ctrl+Z)");
+		this.btnRetablir.setToolTipText("Rétablir (Ctrl+Y)");
 
-		this.itemAnnuler         = this.creerItem( "Annuler",                    	null );
-		this.itemRetablir        = this.creerItem( "Rétablir",                   	null );
-		this.itemSupprimer       = this.creerItem( "Supprimer la sélection",     	null );
-		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",         	null );
-		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",            	null );
-		this.itemPositionner     = this.creerItem( "Positionner automatiquement", null );
+		// Menu Fichier
+		this.itemNouveau         = this.creerItem( "Nouveau",                KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK) );
+		this.itemOuvrir          = this.creerItem( "Ouvrir...",              KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK) );
+		this.itemEnregistrer     = this.creerItem( "Enregistrer",            KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK) );
+		this.itemEnregistrerSous = this.creerItem( "Enregistrer sous...",    KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
+		this.itemExporterPdf     = this.creerItem( "Exporter en PDF...",     KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK) );
+		this.itemQuitter         = this.creerItem( "Quitter",                KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK) );
 
-		this.itemAide            = this.creerItem( "Manuel d'utilisation",       	null );
+		// Menu Édition
+		this.itemAnnuler         = this.creerItem( "Annuler",                KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK) );
+		this.itemRetablir        = this.creerItem( "Rétablir",               KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK) );
+		this.itemSupprimer       = this.creerItem( "Supprimer la sélection", KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0) );
+		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",     KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
+		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",        KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK) );
+		this.itemPositionner     = this.creerItem( "Positionner",            KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK) );
+
+		// Menu Aide
+		this.itemAide            = this.creerItem( "Manuel d'utilisation",   KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0) );
+
 
 		Font fontMenu = new Font("Arial", Font.BOLD, 16);
 
@@ -195,7 +202,6 @@ public class PanelGestion extends JPanel implements ActionListener
 		if ( e.getSource() == this.itemRetablir        ) this.frmAppli.retablir();
 		if ( e.getSource() == this.itemSupprimer       ) this.frmAppli.supprimerSelection();
 		if ( e.getSource() == this.itemNouvelleClasse  ) this.frmAppli.nouvelleClasse();
-		if ( e.getSource() == this.itemPositionner     ) this.ctrl.positionnerAutomatiquement();
 
 		if ( e.getSource() == this.btnAnnuler  ) this.frmAppli.annuler();
 		if ( e.getSource() == this.btnRetablir ) this.frmAppli.retablir();
