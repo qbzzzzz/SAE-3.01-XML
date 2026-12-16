@@ -9,7 +9,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Point;
-import java.awt.Dimension;
 import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -102,7 +101,7 @@ public class FrameApplication extends JFrame
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
 		// Le formulaire des proprietes est cree avant le panneau de gauche qui le contient
 		this.panelFormulaire = new PanelFormulaire(this, ctrl);
-		this.panelOutils     = new PanelOutils(this, ctrl, this.panelFormulaire);
+		this.panelOutils     = new PanelOutils(this, this.panelFormulaire);
 		this.add( this.panelOutils, BorderLayout.WEST );
 
 		/*===== CENTRE : CADRE GRAPHIQUE =====*/
@@ -114,7 +113,7 @@ public class FrameApplication extends JFrame
 
 		/*===== BARRE SUPERIEURE =====*/
 		// Creee apres le diagramme : la barre de zoom (a gauche du bouton Annuler) en a besoin
-		this.add( new PanelGestion(this, ctrl, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
+		this.add( new PanelGestion(this, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
 
 		/*===== DROITE : ARBORESCENCE =====*/
 		this.panelArborescence = new PanelArborescence(this, ctrl);
@@ -145,13 +144,6 @@ public class FrameApplication extends JFrame
 	public boolean getAfficherNomsLiens()     { return this.afficherNomsLiens;     }
 	public boolean getAfficherMultiplicites() { return this.afficherMultiplicites; }
 
-	public PanelDiagramme getPanelDiagramme() { return this.panelDiagramme;  }
-	public JScrollPane    getScrollDiagramme(){ return this.scrollDiagramme; }
-
-
-	/*============================*/
-	/*===== L3 : AFFICHAGE =====*/
-	/*============================*/
 	public void setOptionsAffichage(boolean attributs, boolean methodes, boolean nomsLiens, boolean multiplicites)
 	{
 		this.afficherAttributs     = attributs;
@@ -161,11 +153,6 @@ public class FrameApplication extends JFrame
 
 		this.panelDiagramme.majProjet();
 	}
-
-
-	/*=================================*/
-	/*===== M1 / L5 : SELECTION =====*/
-	/*=================================*/
 
 	// Appelee par le Cadre Graphique ou par le Cadre Parametrage
 	public void selectionner(String type, int i, int j)
@@ -185,11 +172,6 @@ public class FrameApplication extends JFrame
 	{
 		this.selectionner( null, -1, -1 );
 	}
-
-
-	/*=========================*/
-	/*===== MISE A JOUR =====*/
-	/*=========================*/
 
 	// Appelee par le controleur apres chaque modification du modele
 	public void majProjet()
@@ -242,7 +224,6 @@ public class FrameApplication extends JFrame
 		return true;
 	}
 
-
 	/*==================*/
 	/*===== OUTILS =====*/
 	/*==================*/
@@ -275,10 +256,6 @@ public class FrameApplication extends JFrame
 		// OUI : on enregistre
 		return this.enregistrer();
 	}
-
-	/*=======================================*/
-	/*===== FICHIERS (L1, S1, S2, S3) =====*/
-	/*=======================================*/
 
 	public void nouveau()
 	{
@@ -388,13 +365,6 @@ public class FrameApplication extends JFrame
 		return fichier;
 	}
 
-	/*============================================*/
-	/*===== ACTIONS COMMUNES (menus, boutons) =====*/
-	/*============================================*/
-	// Aucune fenetre de saisie : le composant est cree avec des valeurs par defaut,
-	// il est selectionne, et on le modifie dans le Cadre Parametrage.
-
-	// A1 : nouvelle classe au milieu de la partie visible du diagramme
 	public void nouvelleClasse()
 	{
 		Rectangle visible = this.scrollDiagramme.getViewport().getViewRect();
@@ -410,7 +380,6 @@ public class FrameApplication extends JFrame
 		this.afficherMessage( "Classe ajoutee : tapez son nom puis Entree" );
 	}
 
-	// A2 : nouvel attribut dans la classe i
 	public void nouvelAttribut(int i)
 	{
 		Classe classe = this.ctrl.getProjet().getClasse(i);
@@ -425,7 +394,6 @@ public class FrameApplication extends JFrame
 		this.panelFormulaire.preparerSaisieNom();
 	}
 
-	// A2 : nouvelle methode dans la classe i
 	public void nouvelleMethode(int i)
 	{
 		Classe classe = this.ctrl.getProjet().getClasse(i);
@@ -435,8 +403,6 @@ public class FrameApplication extends JFrame
 		this.panelFormulaire.preparerSaisieNom();
 	}
 
-	// A3 : affiche le formulaire de creation d'un lien dans le Cadre Parametrage.
-	// iDepart : classe de depart proposee (-1 si aucune)
 	public void nouveauLien(int iDepart)
 	{
 		if ( this.ctrl.getNbClasses() == 0 )
@@ -491,10 +457,6 @@ public class FrameApplication extends JFrame
 			System.exit( 0 );
 	}
 
-
-	/*=======================================*/
-	/*===== CLASSE INTERNE : FERMETURE =====*/
-	/*=======================================*/
 	private class GestionFermeture extends WindowAdapter
 	{
 		public void windowClosing(WindowEvent e)

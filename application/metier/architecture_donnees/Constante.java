@@ -7,10 +7,6 @@ public class Constante extends Variable
 
 
 	/*===== CONSTRUCTEURS =====*/
-	public Constante()
-	{
-		this("CONSTANTE", "int", "0");
-	}
 
 	public Constante(String nom, String type, String valeur)
 	{
@@ -21,10 +17,6 @@ public class Constante extends Variable
 
 	/*===== GETTERS =====*/
 	public String getValeur() { return this.valeur; }
-
-
-	/*===== SETTERS =====*/
-	public void setValeur(String valeur) { this.valeur = valeur; }
 
 
 	/*===== COPIE =====*/

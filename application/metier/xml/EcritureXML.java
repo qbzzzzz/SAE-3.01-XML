@@ -9,7 +9,6 @@ import org.jdom2.output.Format;
 import org.jdom2.output.XMLOutputter;
 
 import application.metier.architecture_donnees.*;
-import application.metier.architecture_donnees.enums.*;
 
 
 /*

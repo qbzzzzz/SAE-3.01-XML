@@ -1,6 +1,5 @@
 package application.metier.architecture_donnees;
 
-import application.metier.architecture_donnees.enums.Stereotype;
 import application.metier.architecture_donnees.enums.Visibilite;
 
 import java.util.ArrayList;
@@ -53,16 +52,10 @@ public class Attribut
 
 	public String getMultiplicite() { return this.multiplicite; }
 	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
-	public int getNbStereotypes()              { return this.lstStereotype.size(); }
-	public String getStereotype(int indice)    { return this.lstStereotype.get(indice); }
-
-	public boolean possedeStereotype(String stereotype)     { return this.lstStereotype.contains(stereotype); }
-	public boolean possedeStereotype(Stereotype stereotype) { return this.possedeStereotype(stereotype.getValeur()); }
 
 
 	public boolean estStatic()     { return this.estStatic; }
 	public boolean estFinal()      { return this.estFinal; }
-	public boolean estConstante()     { return this.variable instanceof Constante; }
 	public boolean estAffiche()       { return this.estAffiche; }
 
 	public ArrayList<String> getProprietes() { return this.lstPropriete; }
@@ -82,17 +75,8 @@ public class Attribut
 	public void setEstAffiche(boolean estAffiche)     { this.estAffiche = estAffiche; }
 
 
-	public void setStereotype(int indice, String stereotype) { this.lstStereotype.set( indice, stereotype ); }
-
 	/*===== AJOUTS =====*/
 	public void ajouterStereotype(String stereotype)     { this.lstStereotype.add( stereotype ); }
-	public void ajouterStereotype(Stereotype stereotype) { this.ajouterStereotype( stereotype.getValeur() ); }
-
-
-	/*===== SUPPRESSIONS =====*/
-	public void supprimerStereotype(int indice)            { this.lstStereotype.remove( indice ); }
-	public void supprimerStereotype(String stereotype)     { this.lstStereotype.remove( stereotype ); }
-	public void supprimerStereotype(Stereotype stereotype) { this.supprimerStereotype( stereotype.getValeur() ); }
 
 
 	/*===== COPIE =====*/

@@ -6,14 +6,7 @@ import java.awt.event.*;
 
 import javax.swing.*;
 
-import application.Controleur;
 
-
-/*
- * L3 : options d'affichage generales du Cadre Graphique.
- * (Les options propres a une classe ou a un membre sont dans le Cadre Parametrage
- *  et sont enregistrees dans le fichier XML.)
- */
 public class PanelAffichage extends JPanel implements ActionListener
 {
 	/*=====================*/
@@ -30,7 +23,7 @@ public class PanelAffichage extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelAffichage(FrameApplication frmAppli, Controleur ctrl)
+	public PanelAffichage(FrameApplication frmAppli)
 	{
 		this.frmAppli = frmAppli;
 

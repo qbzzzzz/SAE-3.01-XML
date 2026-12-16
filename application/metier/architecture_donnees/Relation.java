@@ -19,10 +19,6 @@ public class Relation
 
 
 	/*===== CONSTRUCTEURS =====*/
-	public Relation()
-	{
-		this("Relation", TypeRelation.ASSOCIATION, null, null);
-	}
 
 	public Relation(String nom, TypeRelation type, Classe classeDepart, Classe classeArrivee)
 	{

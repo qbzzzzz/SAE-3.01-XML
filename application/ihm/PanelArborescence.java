@@ -3,35 +3,15 @@ package application.ihm;
 import application.Controleur;
 import application.metier.architecture_donnees.*;
 
-import java.awt.BorderLayout;
-import java.awt.Rectangle;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Insets;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.*;
+import java.awt.event.*;
 
+import java.util.*;
 
-import java.util.Enumeration;
+import javax.swing.*;
+import javax.swing.event.*;
+import javax.swing.tree.*;
 
-import javax.swing.BorderFactory;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JButton;
-import javax.swing.JTree;
-import javax.swing.event.TreeSelectionEvent;
-import javax.swing.event.TreeSelectionListener;
-import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.DefaultTreeModel;
-import javax.swing.tree.TreePath;
-import javax.swing.tree.TreeSelectionModel;
-
-
-/*
- * Cadre Parametrage, panneau de droite : vue en arbre du diagramme (L4).
- *   - selectionner un noeud selectionne le composant dans le Cadre Graphique (M1)
- *   - selectionner dans le Cadre Graphique deroule et selectionne le noeud (L4, L5)
- */
 public class PanelArborescence extends JPanel implements TreeSelectionListener, ActionListener
 {
 	/*=====================*/
@@ -107,7 +87,6 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener, 
 		this.majSelection();
 	}
 
-	// L5 : selectionne (et deroule) le noeud du composant selectionne
 	public void majSelection()
 	{
 		this.majEnCours = true;
@@ -134,7 +113,6 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener, 
 		this.majEnCours = false;
 	}
 
-	// M1 : l'utilisateur a clique sur un noeud de l'arbre
 	public void valueChanged(TreeSelectionEvent e)
 	{
 		if ( this.majEnCours ) return;

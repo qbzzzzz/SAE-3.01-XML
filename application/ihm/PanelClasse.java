@@ -2,7 +2,6 @@ package application.ihm;
 
 import application.Controleur;
 import application.metier.architecture_donnees.*;
-import application.metier.architecture_donnees.enums.*;
 
 import java.awt.Color;
 import java.awt.Component;
@@ -156,7 +155,6 @@ public class PanelClasse extends JPanel
 	/*===================*/
 	/*===== GETTERS =====*/
 	/*===================*/
-	public Classe getClasse()  { return this.classe; }
 	public int    getIndice()  { return this.indice; }
 
 
@@ -309,8 +307,8 @@ public class PanelClasse extends JPanel
 	{
 		JLabel lbl = new JLabel(PanelClasse.texteHtml(texte, false, italique));
 
-		if ( gras ) lbl.setFont( PanelClasse.POLICE_NOM    );
-		else        lbl.setFont( PanelClasse.POLICE_MEMBRE );
+		if ( gras ) lbl.setFont( this.policeNom    );
+		else        lbl.setFont( this.policeMembre );
 
 		// Le label prend toute la largeur du compartiment
 		// et son texte est centre a l'interieur

@@ -35,10 +35,6 @@ public class Classe
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public Classe()
-	{
-		this("Classe");
-	}
 
 	public Classe(String nom)
 	{
@@ -94,10 +90,6 @@ public class Classe
 
 	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
 	public int getNbStereotypes()              { return this.lstStereotype.size(); }
-	public String getStereotype(int indice)    { return this.lstStereotype.get(indice); }
-
-	public boolean possedeStereotype(String stereotype)     { return this.lstStereotype.contains(stereotype); }
-	public boolean possedeStereotype(Stereotype stereotype) { return this.possedeStereotype(stereotype.getValeur()); }
 
 
 	// Compatibilite avec le controleur et l'IHM existants.
@@ -113,7 +105,6 @@ public class Classe
 	}
 
 	public boolean estAbstract()   { return this.estAbstract; }
-	public boolean estAbstraite()  { return this.estAbstract(); }
 	public boolean estStatic()     { return this.estStatic; }
 	public boolean estFinal()      { return this.estFinal; }
 
@@ -171,7 +162,6 @@ public class Classe
 	}
 
 	public void setEstAbstract(boolean estAbstract)   { this.estAbstract = estAbstract; }
-	public void setEstAbstraite(boolean estAbstraite) { this.setEstAbstract( estAbstraite ); }
 	public void setEstStatic(boolean estStatic)       { this.estStatic = estStatic; }
 	public void setEstFinal(boolean estFinal)         { this.estFinal = estFinal; }
 
@@ -179,52 +169,17 @@ public class Classe
 	public void setAfficherMethodes(boolean afficher)  { this.afficherMethodes  = afficher; }
 
 
-	public void setStereotype(int indice, String stereotype) { this.lstStereotype.set( indice, stereotype ); }
-
 	/*==================*/
 	/*===== AJOUTS =====*/
 	/*==================*/
 	public void ajouterStereotype(String stereotype)     { this.lstStereotype.add( stereotype ); }
 	public void ajouterStereotype(Stereotype stereotype) { this.ajouterStereotype( stereotype.getValeur() ); }
 
-	public void ajouterConstructeur()
-	{
-		Constructeur constructeur = new Constructeur();
-		constructeur.setNom( this.nom );
-		this.lstConstructeur.add( constructeur );
-	}
-
-	public void ajouterAttribut()      { this.lstAttribut.add( new Attribut() );           }
-	public void ajouterMethode()       { this.lstMethode.add( new Methode() );             }
-	public void ajouterConstanteEnum() { this.lstConstanteEnum.add( new ConstanteEnum() ); }
-
 
 	/*========================*/
 	/*===== SUPPRESSIONS =====*/
 	/*========================*/
 	public void supprimerStereotype(int indice)            { this.lstStereotype.remove( indice ); }
-	public void supprimerStereotype(String stereotype)     { this.lstStereotype.remove( stereotype ); }
-	public void supprimerStereotype(Stereotype stereotype) { this.supprimerStereotype( stereotype.getValeur() ); }
-
-	public void supprimerConstructeur(ArrayList<Variable> parametres)
-	{
-		this.lstConstructeur.removeIf( c -> memesParametres(c.getParametres(), parametres) );
-	}
-
-	public void supprimerAttribut(String nom)
-	{
-		this.lstAttribut.removeIf( a -> a.getNom().equals(nom) );
-	}
-
-	public void supprimerMethode(String nom, ArrayList<Variable> parametres)
-	{
-		this.lstMethode.removeIf( m -> m.getNom().equals(nom) && memesParametres(m.getParametres(), parametres) );
-	}
-
-	public void supprimerConstanteEnum(String nom)
-	{
-		this.lstConstanteEnum.removeIf( c -> c.getNom().equals(nom) );
-	}
 
 	/*=================*/
 	/*===== COPIE =====*/
@@ -258,21 +213,5 @@ public class Classe
 			copie.lstConstanteEnum.add( constante.copier() );
 
 		return copie;
-	}
-
-
-	/*============================*/
-	/*===== METHODES PRIVEES =====*/
-	/*============================*/
-	private boolean memesParametres(ArrayList<Variable> p1, ArrayList<Variable> p2)
-	{
-		if (p1.size() != p2.size())
-			return false;
-		
-		for (int i = 0; i < p1.size(); i++)
-			if (!p1.get(i).getType().equals(p2.get(i).getType()))
-				return false;
-		
-		return true;
 	}
 }

@@ -1,7 +1,6 @@
 package application.metier.architecture_donnees;
 
 import java.util.ArrayList;
-import java.util.List;
 
 public class ConstanteEnum
 {
@@ -20,12 +19,6 @@ public class ConstanteEnum
 	{
 		this.nom       = nom;
 		this.lstString = new ArrayList<String>();
-	}
-
-	public ConstanteEnum(String nom, ArrayList<String> lstString)
-	{
-		this(nom);
-		this.lstString.addAll( lstString );
 	}
 
 
@@ -59,8 +52,4 @@ public class ConstanteEnum
 
 		return copie;
 	}
-
-
-	/*===== SUPPRESSIONS =====*/
-	public void supprimerEnum(int indice) { this.lstString.remove( indice ); }
 }

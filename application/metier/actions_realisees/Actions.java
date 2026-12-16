@@ -21,7 +21,6 @@ public class Actions
 	public boolean peutAnnuler()  { return this.actionActuelle > 0;                         }
 	public boolean peutRetablir() { return this.actionActuelle < this.lstAction.size() - 1; }
 
-	public int     getActionActuelle() { return this.actionActuelle;   }
 	public int     getNbActions()      { return this.lstAction.size(); }
 
 

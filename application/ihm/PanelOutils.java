@@ -1,6 +1,5 @@
 package application.ihm;
 
-import application.Controleur;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Insets;
@@ -23,7 +22,6 @@ public class PanelOutils extends JPanel implements ActionListener
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
 	private FrameApplication frmAppli;
-	private Controleur       ctrl;
 
 	private JButton          btnNouvelleClasse;
 	private JButton          btnNouveauLien;
@@ -42,10 +40,9 @@ public class PanelOutils extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelOutils(FrameApplication frmAppli, Controleur ctrl, PanelFormulaire panelFormulaire)
+	public PanelOutils(FrameApplication frmAppli, PanelFormulaire panelFormulaire)
 	{
 		this.frmAppli = frmAppli;
-		this.ctrl     = ctrl;
 
 		this.boutonCacher = new JButton(">");
 		this.dimBouton    = new Dimension(20, 0);
@@ -70,7 +67,7 @@ public class PanelOutils extends JPanel implements ActionListener
 		this.btnNouveauLien    = this.creerBouton( "Ajouter un lien"    );
 		this.btnSupprimer      = this.creerBouton( "Supprimer"          );
 
-		this.panelAffichage = new PanelAffichage(frmAppli, ctrl);
+		this.panelAffichage = new PanelAffichage(frmAppli);
 
 		/*-------------------------------*/
 		/* Positionnement des composants */

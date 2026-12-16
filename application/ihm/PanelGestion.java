@@ -9,8 +9,6 @@ import java.io.File;
 import java.io.IOException;
 import javax.swing.*;
 
-import application.Controleur;
-
 
 /*
  * Barre de menus : Fichier, Edition, Affichage, Aide.
@@ -41,16 +39,14 @@ public class PanelGestion extends JPanel implements ActionListener
 	private JButton   btnRetablir;
 
 	private FrameApplication frmAppli;
-	private Controleur       ctrl;
 
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-	public PanelGestion(FrameApplication frmAppli, Controleur ctrl, PanelZoom panelZoom)
+	public PanelGestion(FrameApplication frmAppli, PanelZoom panelZoom)
 	{
 		this.frmAppli = frmAppli;
-		this.ctrl     = ctrl;
 
 		/*-------------------------------*/
 		/* Configuration du JFileChooser */

@@ -27,8 +27,6 @@ import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseWheelEvent;
-import java.awt.event.MouseWheelListener;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
@@ -42,6 +40,7 @@ import java.io.ByteArrayOutputStream;
  *   M2 : glisser-deposer d'une classe, les liens suivent
  *   M3 : le panneau s'agrandit avec le diagramme (barres de defilement),
  *        et on peut faire glisser le fond pour se deplacer
+ *        le zoom se regle uniquement avec la barre de zoom
  *
  * Seul le bouton gauche de la souris est utilise : le clic droit ne fait rien.
  */
@@ -75,7 +74,7 @@ public class PanelDiagramme extends JPanel
 	// Glisser le fond pour se deplacer dans le diagramme (M3)
 	private Point       pointDepartFond;
 
-	// Zoom (Ctrl + molette) : les positions du modele restent a 100 %, seul l'affichage change
+	// Zoom (barre de zoom) : les positions du modele restent a 100 %, seul l'affichage change
 	private double zoom = 1.0;
 
 	private GestionSouris souris;
@@ -100,7 +99,6 @@ public class PanelDiagramme extends JPanel
 		this.souris = new GestionSouris();
 		this.addMouseListener      ( this.souris );
 		this.addMouseMotionListener( this.souris );
-		this.addMouseWheelListener ( new GestionMolette() );
 	}
 
 
@@ -182,7 +180,7 @@ public class PanelDiagramme extends JPanel
 
 
 	/*===========================================*/
-	/*===== ZOOM : CTRL + MOLETTE DE LA SOURIS =====*/
+	/*===== ZOOM : BARRE DE ZOOM =====*/
 	/*===========================================*/
 
 	/*===== GETTERS =====*/
@@ -212,7 +210,7 @@ public class PanelDiagramme extends JPanel
 		return (int) Math.round( valeur * this.zoom );
 	}
 
-	// Change le zoom ; "ancre" (en pixels du diagramme) est le point qui reste sous le curseur
+	// Change le zoom ; "ancre" (en pixels du diagramme) est le point qui reste au meme endroit a l'ecran
 	private void zoomer(double nouveauZoom, Point ancre)
 	{
 		nouveauZoom = Math.max( PanelDiagramme.ZOOM_MIN, Math.min(PanelDiagramme.ZOOM_MAX, nouveauZoom) );
@@ -244,14 +242,10 @@ public class PanelDiagramme extends JPanel
 			vue.setViewPosition( new Point(Math.max(0, x), Math.max(0, y)) );
 		}
 
-		// Previent la barre de zoom (molette, boutons ou curseur : elle reste a jour)
+		// Previent la barre de zoom (elle reste a jour)
 		this.firePropertyChange( "zoom", ancienZoom, this.zoom );
 	}
 
-
-	/*=====================================*/
-	/*===== M2 : DEPLACER UNE CLASSE =====*/
-	/*=====================================*/
 	private void deplacerClasse(PanelClasse classe, int x, int y)
 	{
 		Rectangle zone = classe.getBounds();
@@ -768,7 +762,6 @@ public class PanelDiagramme extends JPanel
 			PanelDiagramme   diagramme = PanelDiagramme.this;
 			FrameApplication frm       = diagramme.frmAppli;
 
-			/*----- Clic sur une classe -----*/
 			if ( classe != null )
 			{
 				int i = classe.getIndice();
@@ -796,7 +789,6 @@ public class PanelDiagramme extends JPanel
 				return;
 			}
 
-			/*----- Clic sur le fond : un lien ou rien -----*/
 			int iRelation = diagramme.getRelationA(p.x, p.y);
 
 			if ( iRelation != -1 ) frm.selectionner( FrameApplication.RELATION, iRelation, -1 );
@@ -812,7 +804,6 @@ public class PanelDiagramme extends JPanel
 
 			if ( !SwingUtilities.isLeftMouseButton(e) ) return;
 
-			/*----- M2 : deplacement d'une classe -----*/
 			if ( diagramme.classeDeplacee != null )
 			{
 				Point p = SwingUtilities.convertPoint(e.getComponent(), e.getPoint(), diagramme);
@@ -825,7 +816,6 @@ public class PanelDiagramme extends JPanel
 				return;
 			}
 
-			/*----- M3 : on fait glisser la vue -----*/
 			if ( diagramme.pointDepartFond != null && diagramme.getParent() instanceof JViewport )
 			{
 				JViewport vue    = (JViewport) diagramme.getParent();
@@ -860,33 +850,6 @@ public class PanelDiagramme extends JPanel
 			// Fin du deplacement : enregistrement dans l'historique et mise a jour du Cadre Parametrage
 			if ( classe != null && aBouge )
 				diagramme.ctrl.finDeplacement();
-		}
-	}
-
-
-	/*==========================================*/
-	/*===== CLASSE INTERNE : LA MOLETTE ========*/
-	/*==========================================*/
-	private class GestionMolette implements MouseWheelListener
-	{
-		public void mouseWheelMoved(MouseWheelEvent e)
-		{
-			PanelDiagramme diagramme = PanelDiagramme.this;
-
-			// Sans Ctrl, la molette doit continuer a faire defiler le diagramme
-			if ( !e.isControlDown() )
-			{
-				Container parent = diagramme.getParent();
-
-				if ( parent != null )
-					parent.dispatchEvent( SwingUtilities.convertMouseEvent(diagramme, e, parent) );
-
-				return;
-			}
-
-			// Molette vers le haut : on zoome, vers le bas : on dezoome
-			if ( e.getWheelRotation() < 0 ) diagramme.zoomer( diagramme.zoom + PanelDiagramme.ZOOM_PAS, e.getPoint() );
-			if ( e.getWheelRotation() > 0 ) diagramme.zoomer( diagramme.zoom - PanelDiagramme.ZOOM_PAS, e.getPoint() );
 		}
 	}
 }

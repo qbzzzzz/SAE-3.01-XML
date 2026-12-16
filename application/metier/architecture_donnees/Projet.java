@@ -1,12 +1,10 @@
 package application.metier.architecture_donnees;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class Projet
 {
-	/*===== ATTRIBUTS =====*/	
-	private       String              nom;
+	/*===== ATTRIBUTS =====*/
 	private final ArrayList<Classe>   lstClasse;
 	private final ArrayList<Relation> lstRelation;
 
@@ -14,26 +12,19 @@ public class Projet
 	/*===== CONSTRUCTEURS =====*/
 	public Projet()
 	{
-		this("Projet");
-	}
-
-	public Projet(String nom)
-	{
-		this.nom         = nom;
 		this.lstClasse   = new ArrayList<Classe>();
 		this.lstRelation = new ArrayList<Relation>();
 	}
 
-	public Projet(String nom, ArrayList<Classe> lstClasse, ArrayList<Relation> lstRelation)
+	public Projet(ArrayList<Classe> lstClasse, ArrayList<Relation> lstRelation)
 	{
-		this(nom);
+		this();
 		this.lstClasse.addAll( lstClasse );
 		this.lstRelation.addAll( lstRelation );
 	}
 
 
 	/*===== GETTERS =====*/
-	public String              getNom()           { return this.nom;                }
 	public int                 getNbClasses()     { return this.lstClasse.size();   }
 	public int                 getNbRelations()   { return this.lstRelation.size(); }
 	public Classe              getClasse(int i)   { return this.lstClasse.get(i);   }
@@ -48,18 +39,6 @@ public class Projet
 				return classe;
 		return null;
 	}
-
-	public Relation getRelation(String nom)
-	{
-		for (Relation relation : this.lstRelation)
-			if (Objects.equals(relation.getNom(), nom))
-				return relation;
-		return null;
-	}
-
-
-	/*===== SETTERS =====*/
-	public void setNom(String nom) { this.nom = nom; }
 
 
 	/*===== AJOUTS =====*/
@@ -207,6 +186,6 @@ public class Projet
 			lstRelationCopie.add( copie );
 		}
 
-		return new Projet(this.nom, lstClasseCopie, lstRelationCopie);
+		return new Projet(lstClasseCopie, lstRelationCopie);
 	}
 }

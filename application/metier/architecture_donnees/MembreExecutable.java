@@ -57,7 +57,6 @@ public abstract class MembreExecutable
 
 
 	/*===== AJOUTS =====*/
-	public void ajouterParametre()                  { this.parametres.add( new Variable() ); }
 	public void ajouterParametre(Variable variable) { this.parametres.add( variable );       }
 
 
@@ -71,5 +70,4 @@ public abstract class MembreExecutable
 
 	/*===== SUPPRESSIONS =====*/
 	public void supprimerParametre(int indice)        { this.parametres.remove( indice );   }
-	public void supprimerParametre(Variable variable) { this.parametres.remove( variable ); }
 }
