@@ -4,6 +4,9 @@ import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.FlowLayout;
 import java.awt.event.*;
+import java.awt.Desktop;
+import java.io.File;
+import java.io.IOException;
 import javax.swing.*;
 
 import application.Controleur;
@@ -30,9 +33,9 @@ public class PanelGestion extends JPanel implements ActionListener
 	private JMenuItem itemSupprimer;
 	private JMenuItem itemNouvelleClasse;
 	private JMenuItem itemNouveauLien;
-	private JMenuItem itemPositionner;
 
-	private JMenuItem itemAide;
+	private JMenuItem itemManuelUtil;
+	private JMenuItem itemManuelProg;
 
 	private JButton   btnAnnuler;
 	private JButton   btnRetablir;
@@ -102,10 +105,9 @@ public class PanelGestion extends JPanel implements ActionListener
 		this.itemSupprimer       = this.creerItem( "Supprimer la sélection", KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0) );
 		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",     KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
 		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",        KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK) );
-		this.itemPositionner     = this.creerItem( "Positionner",            KeyStroke.getKeyStroke(KeyEvent.VK_P, InputEvent.CTRL_DOWN_MASK) );
-
 		// Menu Aide
-		this.itemAide            = this.creerItem( "Manuel d'utilisation",   KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0) );
+		this.itemManuelUtil      = this.creerItem( "Manuel utilisateur",   	null );
+		this.itemManuelProg		 = this.creerItem( "Manuel programmeur", 	null );
 
 
 		Font fontMenu = new Font("Arial", Font.BOLD, 16);
@@ -135,10 +137,9 @@ public class PanelGestion extends JPanel implements ActionListener
 		menuEdition.add( this.itemNouvelleClasse );
 		menuEdition.add( this.itemNouveauLien    );
 		menuEdition.add( this.itemSupprimer      );
-		menuEdition.addSeparator();
-		menuEdition.add( this.itemPositionner    );
 
-		menuAide.add( this.itemAide    );
+		menuAide.add( this.itemManuelUtil    );
+		menuAide.add( this.itemManuelProg    );
 
 		menuBarre.add( menuFichier );
 		menuBarre.add( menuEdition );
@@ -215,7 +216,30 @@ public class PanelGestion extends JPanel implements ActionListener
 			this.frmAppli.nouveauLien( iDepart );
 		}
 
-		if ( e.getSource() == this.itemAide )
-			new FrameAide();
+		if ( e.getSource() == this.itemManuelUtil )
+		{
+			try
+			{
+				File fichier = new File("lib/manuel_utilisateur.pdf");
+				Desktop.getDesktop().open(fichier);
+			}
+			catch (IOException ex)
+			{
+				System.out.println("Impossible d'ouvrir le PDF : " + ex.getMessage());
+			}
+		}
+
+		if ( e.getSource() == this.itemManuelProg )
+		{
+			try
+			{
+				File fichier = new File("lib/manuel_programmeur.pdf");
+				Desktop.getDesktop().open(fichier);
+			}
+			catch (IOException ex)
+			{
+				System.out.println("Impossible d'ouvrir le PDF : " + ex.getMessage());
+			}
+		}
 	}
 }
