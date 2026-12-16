@@ -30,9 +30,6 @@ echo "[OK] Fichier classe reset"
 
 javac -encoding UTF-8 -cp "$JDOM" -d class @lib/compile.list
 
-# Manuel d'utilisation (affiche par le menu Aide)
-cp -r application/ihm/aide class/application/ihm/
-
 echo "[OK] Compilation terminee"
 
 # Integration de JDOM2
