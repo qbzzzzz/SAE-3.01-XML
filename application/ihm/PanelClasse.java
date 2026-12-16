@@ -309,10 +309,14 @@ public class PanelClasse extends JPanel
 	{
 		JLabel lbl = new JLabel(PanelClasse.texteHtml(texte, false, italique));
 
-		if ( gras ) lbl.setFont( this.policeNom    );
-		else        lbl.setFont( this.policeMembre );
+		if ( gras ) lbl.setFont( PanelClasse.POLICE_NOM    );
+		else        lbl.setFont( PanelClasse.POLICE_MEMBRE );
 
-		lbl.setAlignmentX( Component.CENTER_ALIGNMENT );
+		// Le label prend toute la largeur du compartiment
+		// et son texte est centre a l'interieur
+		lbl.setAlignmentX         ( Component.LEFT_ALIGNMENT );
+		lbl.setHorizontalAlignment( JLabel.CENTER );
+		lbl.setMaximumSize        ( new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height) );
 
 		return lbl;
 	}
