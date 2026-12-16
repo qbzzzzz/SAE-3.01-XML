@@ -310,11 +310,8 @@ public class PanelClasse extends JPanel
 		if ( gras ) lbl.setFont( this.policeNom    );
 		else        lbl.setFont( this.policeMembre );
 
-		// Le label prend toute la largeur du compartiment
-		// et son texte est centre a l'interieur
-		lbl.setAlignmentX         ( Component.LEFT_ALIGNMENT );
-		lbl.setHorizontalAlignment( JLabel.CENTER );
 		lbl.setMaximumSize        ( new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height) );
+		lbl.setHorizontalAlignment( JLabel.CENTER );
 
 		return lbl;
 	}
