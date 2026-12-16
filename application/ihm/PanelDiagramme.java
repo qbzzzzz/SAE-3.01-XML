@@ -205,10 +205,6 @@ public class PanelDiagramme extends JPanel
 		return (int) Math.round( valeur * this.zoom );
 	}
 
-<<<<<<< HEAD
-	// Change le zoom ; "ancre" (en pixels du diagramme) est le point qui reste au meme endroit a l'ecran
-=======
->>>>>>> 096b4e7 (Modification des relations diagonal en relations ortogonal avec calcul du meilleur chemin automatique)
 	private void zoomer(double nouveauZoom, Point ancre)
 	{
 		nouveauZoom = Math.max( PanelDiagramme.ZOOM_MIN, Math.min(PanelDiagramme.ZOOM_MAX, nouveauZoom) );
@@ -237,10 +233,6 @@ public class PanelDiagramme extends JPanel
 			vue.setViewPosition( new Point(Math.max(0, x), Math.max(0, y)) );
 		}
 
-<<<<<<< HEAD
-		// Previent la barre de zoom (elle reste a jour)
-=======
->>>>>>> 096b4e7 (Modification des relations diagonal en relations ortogonal avec calcul du meilleur chemin automatique)
 		this.firePropertyChange( "zoom", ancienZoom, this.zoom );
 	}
 
@@ -1009,33 +1001,4 @@ public class PanelDiagramme extends JPanel
 				diagramme.ctrl.finDeplacement();
 		}
 	}
-<<<<<<< HEAD
 }
-=======
-
-
-	/*==========================================*/
-	/*===== CLASSE INTERNE : LA MOLETTE ========*/
-	/*==========================================*/
-	private class GestionMolette implements MouseWheelListener
-	{
-		public void mouseWheelMoved(MouseWheelEvent e)
-		{
-			PanelDiagramme diagramme = PanelDiagramme.this;
-
-			if ( !e.isControlDown() )
-			{
-				Container parent = diagramme.getParent();
-
-				if ( parent != null )
-					parent.dispatchEvent(SwingUtilities.convertMouseEvent(diagramme, e, parent));
-
-				return;
-			}
-
-			if ( e.getWheelRotation() < 0 ) diagramme.zoomer(diagramme.zoom + PanelDiagramme.ZOOM_PAS, e.getPoint());
-			if ( e.getWheelRotation() > 0 ) diagramme.zoomer(diagramme.zoom - PanelDiagramme.ZOOM_PAS, e.getPoint());
-		}
-	}
-}
->>>>>>> 096b4e7 (Modification des relations diagonal en relations ortogonal avec calcul du meilleur chemin automatique)
