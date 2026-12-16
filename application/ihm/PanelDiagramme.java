@@ -32,23 +32,11 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 
 
-/*
- * Cadre Graphique (L2) : affiche les classes (PanelClasse) a leur position (x, y)
- * et dessine les liens entre elles.
- *
- *   M1 : clic sur une classe, un membre ou un lien pour le selectionner
- *   M2 : glisser-deposer d'une classe, les liens suivent
- *   M3 : le panneau s'agrandit avec le diagramme (barres de defilement),
- *        et on peut faire glisser le fond pour se deplacer
- *        le zoom se regle uniquement avec la barre de zoom
- *
- * Seul le bouton gauche de la souris est utilise : le clic droit ne fait rien.
- */
 public class PanelDiagramme extends JPanel
 {
-	/*=====================*/
+	/*======================*/
 	/*===== CONSTANTES =====*/
-	/*=====================*/
+	/*======================*/
 	private static final Color COULEUR_FOND      = new Color(240, 242, 245);
 	private static final Color COULEUR_LIEN      = Color.DARK_GRAY;
 	private static final Color COULEUR_SELECTION = Color.BLUE;
@@ -65,16 +53,13 @@ public class PanelDiagramme extends JPanel
 	private FrameApplication frmAppli;
 	private Controleur       ctrl;
 
-	// Glisser-deposer d'une classe (M2)
 	private PanelClasse classeDeplacee;
 	private int         decalageX;
 	private int         decalageY;
 	private boolean     aBouge;
 
-	// Glisser le fond pour se deplacer dans le diagramme (M3)
 	private Point       pointDepartFond;
 
-	// Zoom (barre de zoom) : les positions du modele restent a 100 %, seul l'affichage change
 	private double zoom = 1.0;
 
 	private GestionSouris souris;
@@ -102,11 +87,9 @@ public class PanelDiagramme extends JPanel
 	}
 
 
-	/*=========================*/
+	/*=======================*/
 	/*===== MISE A JOUR =====*/
-	/*=========================*/
-
-	// L2 : reconstruit toutes les classes a partir du modele
+	/*=======================*/
 	public void majProjet()
 	{
 		this.removeAll();
@@ -128,7 +111,6 @@ public class PanelDiagramme extends JPanel
 		this.majTaille();
 	}
 
-	// M1 : met en evidence le composant selectionne
 	public void majSelection()
 	{
 		String type = this.frmAppli.getTypeSel();
@@ -145,14 +127,12 @@ public class PanelDiagramme extends JPanel
 				panel.majSelection( null, -1 );
 		}
 
-		if ( !this.clicDansDiagramme && type != null && !type.equals(FrameApplication.RELATION) &&
-		     i < this.getComponentCount() )
+		if ( !this.clicDansDiagramme && type != null && !type.equals(FrameApplication.RELATION) && i < this.getComponentCount() )
 			this.scrollRectToVisible( this.getComponent(i).getBounds() );
 
 		this.repaint();
 	}
 
-	// M3 : la taille du panneau suit le diagramme (pour les barres de defilement)
 	private void majTaille()
 	{
 		Rectangle contenu = this.getZoneContenu();
@@ -177,9 +157,9 @@ public class PanelDiagramme extends JPanel
 	}
 
 
-	/*===========================================*/
+	/*================================*/
 	/*===== ZOOM : BARRE DE ZOOM =====*/
-	/*===========================================*/
+	/*================================*/
 
 	/*===== GETTERS =====*/
 	public double getZoom() { return this.zoom; }
@@ -216,7 +196,6 @@ public class PanelDiagramme extends JPanel
 		double ancienZoom = this.zoom;
 		this.zoom = nouveauZoom;
 
-		this.clicDansDiagramme = true;
 		this.majProjet();
 		this.clicDansDiagramme = false;
 
@@ -351,23 +330,23 @@ public class PanelDiagramme extends JPanel
 	// Points du trait d'une relation : chemin orthogonal, en evitant les classes et les autres liens.
 	private Point[] getPointsRelation(int indiceRelation)
 	{
-		Projet projet = this.ctrl.getProjet();
-		Relation r = projet.getRelation(indiceRelation);
+		Projet   projet = this.ctrl.getProjet();
+		Relation r      = projet.getRelation(indiceRelation);
 
-		int iDepart = projet.getClasses().indexOf(r.getClasseDepart());
+		int iDepart  = projet.getClasses().indexOf(r.getClasseDepart());
 		int iArrivee = projet.getClasses().indexOf(r.getClasseArrivee());
 
 		if ( iDepart < 0 || iArrivee < 0 || iDepart >= this.getComponentCount() || iArrivee >= this.getComponentCount() )
 			return null;
 
-		Component depart = this.getComponent(iDepart);
+		Component depart  = this.getComponent(iDepart);
 		Component arrivee = this.getComponent(iArrivee);
 
 		if ( depart == arrivee )
 		{
-			int x = depart.getX() + depart.getWidth();
-			int y1 = depart.getY() + depart.getHeight() / 3;
-			int y2 = depart.getY() + depart.getHeight() * 2 / 3;
+			int x      = depart.getX() + depart.getWidth();
+			int y1     = depart.getY() + depart.getHeight() / 3;
+			int y2     = depart.getY() + depart.getHeight() * 2 / 3;
 			int boucle = this.aEchelle(40);
 
 			return new Point[]{ new Point(x, y1), new Point(x + boucle, y1),
@@ -375,7 +354,7 @@ public class PanelDiagramme extends JPanel
 		}
 
 		int nbLiens = 0;
-		int rang = 0;
+		int rang    = 0;
 
 		for ( int k = 0; k < projet.getNbRelations(); k++ )
 		{
@@ -969,14 +948,14 @@ public class PanelDiagramme extends JPanel
 
 			if ( diagramme.pointDepartFond != null && diagramme.getParent() instanceof JViewport )
 			{
-				JViewport vue = (JViewport) diagramme.getParent();
-				Point ecran = e.getLocationOnScreen();
-				Point coin = vue.getViewPosition();
+				JViewport vue   = (JViewport) diagramme.getParent();
+				Point     ecran = e.getLocationOnScreen();
+				Point     coin  = vue.getViewPosition();
 
 				coin.x = coin.x - (ecran.x - diagramme.pointDepartFond.x);
 				coin.y = coin.y - (ecran.y - diagramme.pointDepartFond.y);
 
-				coin.x = Math.max(0, Math.min(coin.x, diagramme.getWidth() - vue.getWidth()));
+				coin.x = Math.max(0, Math.min(coin.x, diagramme.getWidth()  - vue.getWidth()));
 				coin.y = Math.max(0, Math.min(coin.y, diagramme.getHeight() - vue.getHeight()));
 
 				vue.setViewPosition(coin);
