@@ -50,8 +50,8 @@ public class PanelDiagramme extends JPanel
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private final FrameApplication frmAppli;
-	private final Controleur       ctrl;
+	private FrameApplication frmAppli;
+	private Controleur       ctrl;
 
 	private PanelClasse classeDeplacee;
 	private int         decalageX;
@@ -62,8 +62,8 @@ public class PanelDiagramme extends JPanel
 
 	private double zoom = 1.0;
 
-	private final GestionSouris souris;
-	private       boolean       clicDansDiagramme;
+	private GestionSouris souris;
+	private boolean       clicDansDiagramme;
 
 
 	/*=========================*/
@@ -337,7 +337,7 @@ public class PanelDiagramme extends JPanel
 		int iArrivee = projet.getClasses().indexOf(r.getClasseArrivee());
 
 		if ( iDepart < 0 || iArrivee < 0 || iDepart >= this.getComponentCount() || iArrivee >= this.getComponentCount() )
-			return new Point[0];
+			return null;
 
 		Component depart  = this.getComponent(iDepart);
 		Component arrivee = this.getComponent(iArrivee);
@@ -405,8 +405,19 @@ public class PanelDiagramme extends JPanel
 					Point[] candidat = this.simplifierChemin(chemin);
 					if ( candidat.length < 2 ) continue;
 
-					double cout = this.coutCheminAvecContraintes(
-						candidat, depart, arrivee, coteDepart, coteArrivee );
+					double cout = this.coutChemin(candidat, depart, arrivee);
+
+					// Penalise un chemin dont le dernier segment ne va pas vers l'interieur
+					// de la classe d'arrivee. Cette verification protege aussi les cas limites
+					// ou la simplification a supprime un point intermediaire.
+					// Vérifie que la relation sort bien de la classe de départ
+					if (!sortDeClasse( candidat[0], candidat[1],
+						               depart, coteDepart ) )
+						cout += 1000000;
+					
+					if ( !this.entreDansClasse( candidat[candidat.length - 2], candidat[candidat.length - 1],
+					                            arrivee, coteArrivee ) )
+						cout += 1000000;
 
 					if ( cout < meilleurCout )
 					{
@@ -418,22 +429,6 @@ public class PanelDiagramme extends JPanel
 		}
 
 		return meilleur;
-	}
-
-	private double coutCheminAvecContraintes(Point[] candidat, Component depart, Component arrivee,
-	                                         int coteDepart, int coteArrivee)
-	{
-		double cout = this.coutChemin(candidat, depart, arrivee);
-
-		// Penalise un chemin qui sort mal de la classe de depart ou entre mal dans celle d'arrivee.
-		if ( !this.sortDeClasse(candidat[0], candidat[1], depart, coteDepart) )
-			cout += 1000000;
-
-		if ( !this.entreDansClasse(candidat[candidat.length - 2], candidat[candidat.length - 1],
-		                           arrivee, coteArrivee) )
-			cout += 1000000;
-
-		return cout;
 	}
 
 	// Verifie que le dernier segment est bien dirige de l'exterieur vers le cote cible.
@@ -518,7 +513,7 @@ public class PanelDiagramme extends JPanel
 				resultat.add(point);
 		}
 
-		for ( int i = resultat.size() - 2; i > 0; i-- )
+		for ( int i = 1; i < resultat.size() - 1; )
 		{
 			Point a = resultat.get(i - 1);
 			Point b = resultat.get(i);
@@ -526,6 +521,8 @@ public class PanelDiagramme extends JPanel
 
 			if ( (a.x == b.x && b.x == c.x) || (a.y == b.y && b.y == c.y) )
 				resultat.remove(i);
+			else
+				i++;
 		}
 
 		return resultat.toArray(new Point[resultat.size()]);
@@ -560,13 +557,35 @@ public class PanelDiagramme extends JPanel
 		return cout;
 	}
 
+	private Point pointBordure(Component classe, Component autre, double decalage)
+	{
+		double centreX = classe.getX() + classe.getWidth() / 2.0;
+		double centreY = classe.getY() + classe.getHeight() / 2.0;
+
+		double dx = autre.getX() + autre.getWidth() / 2.0 - centreX;
+		double dy = autre.getY() + autre.getHeight() / 2.0 - centreY;
+
+		double longueur = Math.hypot(dx, dy);
+		if ( longueur == 0 )
+			return new Point((int) centreX, (int) centreY);
+
+		centreX = centreX - dy / longueur * decalage;
+		centreY = centreY + dx / longueur * decalage;
+
+		double facteur = 1.0 / Math.max(Math.abs(dx) / (classe.getWidth() / 2.0),
+		                                 Math.abs(dy) / (classe.getHeight() / 2.0));
+
+		return new Point((int) Math.round(centreX + dx * facteur),
+		                 (int) Math.round(centreY + dy * facteur));
+	}
+
 	// Dessine un segment et, si demande, son symbole UML a son extremite.
 	private void dessinerSegment(Graphics2D g, Relation r, Point depart, Point arrivee, boolean symbole)
 	{
 		TypeRelation type = r.getType();
 
-		double dx = arrivee.x - (double) depart.x;
-		double dy = arrivee.y - (double) depart.y;
+		double dx = arrivee.x - depart.x;
+		double dy = arrivee.y - depart.y;
 
 		int longueur = (int) Math.round(Math.hypot(dx, dy));
 		if ( longueur == 0 ) return;
@@ -710,8 +729,8 @@ public class PanelDiagramme extends JPanel
 	{
 		if ( texte == null || texte.isEmpty() ) return;
 
-		double dx = autre.x - (double) bout.x;
-		double dy = autre.y - (double) bout.y;
+		double dx = autre.x - bout.x;
+		double dy = autre.y - bout.y;
 		double longueur = Math.hypot(dx, dy);
 		if ( longueur == 0 ) return;
 
@@ -894,10 +913,13 @@ public class PanelDiagramme extends JPanel
 				if ( type == null ) frm.selectionner(FrameApplication.CLASSE, i, -1);
 				else frm.selectionner(type, i, j);
 
-				diagramme.classeDeplacee = classe;
-				diagramme.decalageX = p.x - classe.getX();
-				diagramme.decalageY = p.y - classe.getY();
-				diagramme.aBouge = false;
+				if ( !frm.isLectureSeule() )   // en lecture seule : selection possible, deplacement non
+				{
+					diagramme.classeDeplacee = classe;
+					diagramme.decalageX = p.x - classe.getX();
+					diagramme.decalageY = p.y - classe.getY();
+					diagramme.aBouge = false;
+				}
 				return;
 			}
 
@@ -951,13 +973,13 @@ public class PanelDiagramme extends JPanel
 			if ( !SwingUtilities.isLeftMouseButton(e) ) return;
 
 			PanelClasse classe = diagramme.classeDeplacee;
-			boolean classeADeplacee = diagramme.aBouge;
+			boolean aBouge = diagramme.aBouge;
 
 			diagramme.classeDeplacee = null;
 			diagramme.pointDepartFond = null;
 			diagramme.aBouge = false;
 
-			if ( classe != null && classeADeplacee )
+			if ( classe != null && aBouge )
 				diagramme.ctrl.finDeplacement();
 		}
 	}

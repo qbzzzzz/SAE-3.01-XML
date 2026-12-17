@@ -7,7 +7,8 @@ import application.metier.architecture_donnees.enums.*;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Frame;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -21,15 +22,28 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
-import javax.swing.WindowConstants;
+import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 
+/*
+ * Fenetre principale.
+ *   NORD   : menus (PanelGestion)
+ *   OUEST  : boutons du diagramme, proprietes du composant selectionne,
+ *            options d'affichage (panelOutils, qui contient PanelFormulaire)
+ *   CENTRE : Cadre Graphique (PanelDiagramme)
+ *   EST    : arborescence (PanelArborescence)
+ *
+ * Le Cadre Parametrage, c'est l'arborescence + les proprietes.
+ *
+ * La fenetre garde le composant selectionne (M1) et previent tous les panneaux
+ * quand il change : c'est ce qui synchronise les deux cadres (L5).
+ */
 public class FrameApplication extends JFrame
 {
-	/*======================*/
+	/*=====================*/
 	/*===== CONSTANTES =====*/
-	/*======================*/
+	/*=====================*/
 	public static final String CLASSE       = "classe";
 	public static final String ATTRIBUT     = "attribut";
 	public static final String CONSTANTE    = "constante";
@@ -42,23 +56,27 @@ public class FrameApplication extends JFrame
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private final Controleur        ctrl;
+	private Controleur        ctrl;
 
-	private final PanelOutils       panelOutils;
-	private final PanelDiagramme    panelDiagramme;
-	private final JScrollPane       scrollDiagramme;
-	private final PanelArborescence panelArborescence;
-	private final PanelFormulaire   panelFormulaire;
-	private final JLabel            lblEtat;          // barre d'etat : messages et erreurs
+	private PanelOutils       panelOutils;
+	private PanelDiagramme    panelDiagramme;
+	private JScrollPane       scrollDiagramme;
+	private PanelArborescence panelArborescence;
+	private PanelFormulaire   panelFormulaire;
+	private JLabel            lblEtat;          // barre d'etat : messages et erreurs
 
+	// Selection (M1) : type de composant + indice de la classe (i) + indice du membre (j)
 	private String typeSel;
 	private int    iSel;
 	private int    jSel;
 
+	// L3 : options d'affichage generales (cases a cocher du panneau de gauche)
 	private boolean afficherAttributs;
 	private boolean afficherMethodes;
 	private boolean afficherNomsLiens;
 	private boolean afficherMultiplicites;
+
+	private boolean lectureSeule;
 
 
 	/*=========================*/
@@ -82,7 +100,7 @@ public class FrameApplication extends JFrame
 		this.setLocationRelativeTo( null );
 
 		// On demande confirmation avant de quitter s'il y a des modifications
-		this.setDefaultCloseOperation( WindowConstants.DO_NOTHING_ON_CLOSE );
+		this.setDefaultCloseOperation( JFrame.DO_NOTHING_ON_CLOSE );
 		this.addWindowListener( new GestionFermeture() );
 
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
@@ -114,7 +132,7 @@ public class FrameApplication extends JFrame
 
 		/*===== AFFICHAGE =====*/
 		this.majProjet();
-		this.setExtendedState( Frame.MAXIMIZED_BOTH );
+		this.setExtendedState( JFrame.MAXIMIZED_BOTH );
 		this.setVisible( true );
 	}
 
@@ -130,6 +148,35 @@ public class FrameApplication extends JFrame
 	public boolean getAfficherMethodes()      { return this.afficherMethodes;      }
 	public boolean getAfficherNomsLiens()     { return this.afficherNomsLiens;     }
 	public boolean getAfficherMultiplicites() { return this.afficherMultiplicites; }
+
+	public boolean isLectureSeule() { return this.lectureSeule; }
+
+	// active / désactive le mode lecture seule
+	public void setLectureSeule(boolean lectureSeule)
+	{
+		this.lectureSeule = lectureSeule;
+		this.bloquer( this.panelOutils.getPanelCommun(), lectureSeule );
+	}
+
+	// Bloque (ou debloque) tout un panneau (s'occupe du fond aussi)
+	private void bloquer(Container conteneur, boolean bloque)
+	{
+		Color fond = bloque ? new Color(205, 205, 205) : null;
+
+		for ( Component comp : conteneur.getComponents() )
+		{
+			comp.setEnabled   ( !bloque );
+			comp.setBackground( fond    );
+
+			if ( comp instanceof JTextField )
+				((JTextField) comp).setEditable( !bloque );
+
+			if ( comp instanceof Container )
+				this.bloquer( (Container) comp, bloque );
+		}
+
+		conteneur.setBackground( fond );
+	}
 
 	public void setOptionsAffichage(boolean attributs, boolean methodes, boolean nomsLiens, boolean multiplicites)
 	{
@@ -153,6 +200,7 @@ public class FrameApplication extends JFrame
 		this.panelDiagramme   .majSelection();
 		this.panelArborescence.majSelection();
 		this.panelFormulaire  .majFormulaire();
+		this.bloquer( this.panelOutils.getPanelCommun(), this.lectureSeule );
 	}
 
 	public void deselectionner()
@@ -160,10 +208,9 @@ public class FrameApplication extends JFrame
 		this.selectionner( null, -1, -1 );
 	}
 
-	// Appelee par le controleur apres chaque modification du modele
+	// appelee par le controleur apres chaque modification du modele
 	public void majProjet()
 	{
-		// La selection n'existe peut-etre plus (suppression, annulation...)
 		if ( !this.selectionValide() )
 		{
 			this.typeSel = null;
@@ -174,6 +221,7 @@ public class FrameApplication extends JFrame
 		this.panelDiagramme   .majProjet();
 		this.panelArborescence.majProjet();
 		this.panelFormulaire  .majFormulaire();
+		this.bloquer( this.panelOutils.getPanelCommun(), this.lectureSeule );
 
 		// Titre : nom du fichier, et * si le diagramme n'est pas enregistre
 		String titre = "Editeur UML - ";
@@ -354,6 +402,7 @@ public class FrameApplication extends JFrame
 
 	public void nouvelleClasse()
 	{
+		if ( this.lectureSeule ) return;
 		Rectangle visible = this.scrollDiagramme.getViewport().getViewRect();
 
 		int x = Math.max( 0, visible.x + visible.width  / 2 - 60 );
@@ -392,6 +441,7 @@ public class FrameApplication extends JFrame
 
 	public void nouveauLien(int iDepart)
 	{
+		if ( this.lectureSeule ) return;
 		if ( this.ctrl.getNbClasses() == 0 )
 		{
 			this.afficherErreur( "Il faut au moins une classe pour creer un lien" );
@@ -404,6 +454,7 @@ public class FrameApplication extends JFrame
 	// Supprime le composant selectionne (Annuler permet de revenir en arriere)
 	public void supprimerSelection()
 	{
+		if ( this.lectureSeule ) return;
 		if ( this.typeSel == null || this.typeSel.equals(NOUVEAU_LIEN) )
 		{
 			this.afficherErreur( "Selectionnez d'abord un composant" );
@@ -430,11 +481,13 @@ public class FrameApplication extends JFrame
 
 	public void annuler()
 	{
+		if ( this.lectureSeule ) return;
 		if ( this.ctrl.peutAnnuler() ) this.ctrl.annuler();
 	}
 
 	public void retablir()
 	{
+		if ( this.lectureSeule ) return;
 		if ( this.ctrl.peutRetablir() ) this.ctrl.retablir();
 	}
 

@@ -1,6 +1,8 @@
 package application.ihm;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.Font;
 import java.awt.FlowLayout;
 import java.awt.event.*;
@@ -34,6 +36,8 @@ public class PanelGestion extends JPanel implements ActionListener
 
 	private JMenuItem itemManuelUtil;
 	private JMenuItem itemManuelProg;
+
+	private JToggleButton btnLecture;   // active / desactive le mode lecture seule
 
 	private JButton   btnAnnuler;
 	private JButton   btnRetablir;
@@ -80,6 +84,9 @@ public class PanelGestion extends JPanel implements ActionListener
 		JMenu    menuFichier = new JMenu("Fichier");
 		JMenu    menuEdition = new JMenu("Édition");
 		JMenu    menuAide    = new JMenu("Aide");
+
+		this.btnLecture  = new JToggleButton("Lecture seule");
+		this.btnLecture.setFocusable( false );
 
 		this.btnAnnuler  = new JButton("Annuler");
 		this.btnRetablir = new JButton("Rétablir");
@@ -146,22 +153,34 @@ public class PanelGestion extends JPanel implements ActionListener
 		menuBarre.add( this.btnAnnuler  );
 		menuBarre.add( this.btnRetablir );
 
-		this.add( menuBarre, BorderLayout.CENTER );
+		this.add( menuBarre, BorderLayout.WEST );
 
-		// Zoom, puis boutons Annuler / Retablir a droite de la barre de menus
+		// Annuler / Retablir tout a droite de la barre de menus
 		JPanel panelBoutons = new JPanel( new FlowLayout(FlowLayout.RIGHT, 5, 0) );
 
-		panelBoutons.add( panelZoom );
-		panelBoutons.add( Box.createHorizontalStrut(10) );
 		panelBoutons.add( this.btnAnnuler  );
 		panelBoutons.add( this.btnRetablir );
 
 		this.add( panelBoutons, BorderLayout.EAST );
 
+		// Au centre : bouton lecture seule, puis les reglages de zoom juste a sa droite.
+		// Un espace de la largeur du zoom est mis a gauche du bouton : le bouton reste ainsi exactement au centre.
+		JPanel panelCentre = new JPanel( new FlowLayout(FlowLayout.CENTER, 0, 0) );
+		panelCentre.add( Box.createHorizontalStrut( panelZoom.getPreferredSize().width + 10 ) );
+		panelCentre.add( this.btnLecture );
+		panelCentre.add( Box.createHorizontalStrut(10) );
+		panelCentre.add( panelZoom );
+		this.add( panelCentre, BorderLayout.CENTER );
+
+		int largeur = Math.max( menuBarre.getPreferredSize().width, panelBoutons.getPreferredSize().width );
+		menuBarre   .setPreferredSize( new Dimension(largeur, menuBarre   .getPreferredSize().height) );
+		panelBoutons.setPreferredSize( new Dimension(largeur, panelBoutons.getPreferredSize().height) );
+
 		/*---------------------------*/
 		/* Activation des composants */
 		/*---------------------------*/
 
+		this.btnLecture .addActionListener( this );
 		this.btnAnnuler .addActionListener( this );
 		this.btnRetablir.addActionListener( this );
 	}
@@ -199,6 +218,8 @@ public class PanelGestion extends JPanel implements ActionListener
 		if ( e.getSource() == this.itemRetablir        ) this.frmAppli.retablir();
 		if ( e.getSource() == this.itemSupprimer       ) this.frmAppli.supprimerSelection();
 		if ( e.getSource() == this.itemNouvelleClasse  ) this.frmAppli.nouvelleClasse();
+
+		if ( e.getSource() == this.btnLecture  ) this.frmAppli.setLectureSeule( this.btnLecture.isSelected() );
 
 		if ( e.getSource() == this.btnAnnuler  ) this.frmAppli.annuler();
 		if ( e.getSource() == this.btnRetablir ) this.frmAppli.retablir();

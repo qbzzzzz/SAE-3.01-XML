@@ -102,6 +102,8 @@ public class PanelOutils extends JPanel implements ActionListener
 	/*====================*/
 	/*===== METHODES =====*/
 	/*====================*/
+	public JPanel getPanelCommun() { return this.panelCommun; }   // panneau bloque en lecture seule (sans le bouton > / <)
+
 	private JButton creerBouton(String texte)
 	{
 		JButton bouton = new JButton(texte);
