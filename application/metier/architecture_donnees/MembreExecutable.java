@@ -3,6 +3,7 @@ package application.metier.architecture_donnees;
 import application.metier.architecture_donnees.enums.Visibilite;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public abstract class MembreExecutable
 {
@@ -18,7 +19,7 @@ public abstract class MembreExecutable
 		this("", Visibilite.PUBLIC, new ArrayList<Variable>());
 	}
 
-	protected MembreExecutable(String nom, Visibilite visibilite, ArrayList<Variable> parametres)
+	protected MembreExecutable(String nom, Visibilite visibilite, List<Variable> parametres)
 	{
 		this.nom        = nom;
 		this.visibilite = visibilite;
@@ -29,7 +30,7 @@ public abstract class MembreExecutable
 	/*===== GETTERS =====*/
 	public String              getNom()        { return this.nom;        }
 	public Visibilite          getVisibilite() { return this.visibilite; }
-	public ArrayList<Variable> getParametres() { return this.parametres; }
+	public List<Variable> getParametres() { return this.parametres; }
 
 	public String getParametre()
 	{

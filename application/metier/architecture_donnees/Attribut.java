@@ -3,6 +3,7 @@ package application.metier.architecture_donnees;
 import application.metier.architecture_donnees.enums.Visibilite;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Attribut
 {
@@ -51,14 +52,14 @@ public class Attribut
 	public String     getType()       { return this.variable.getType(); }
 
 	public String getMultiplicite() { return this.multiplicite; }
-	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
+	public List<String> getStereotypes() { return this.lstStereotype; }
 
 
 	public boolean estStatic()     { return this.estStatic; }
 	public boolean estFinal()      { return this.estFinal; }
 	public boolean estAffiche()       { return this.estAffiche; }
 
-	public ArrayList<String> getProprietes() { return this.lstPropriete; }
+	public List<String> getProprietes() { return this.lstPropriete; }
 
 
 	/*===== SETTERS =====*/

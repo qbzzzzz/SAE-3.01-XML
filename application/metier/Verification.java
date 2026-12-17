@@ -95,10 +95,86 @@ public class Verification
 		return null;
 	}
 
+	public static String verifierStereotypesClasse(String stereotypes)
+	{
+		if ( stereotypes == null || stereotypes.trim().isEmpty() ) return null;
+
+		int declarations = 0;
+		for ( String stereotype : stereotypes.split(",") )
+		{
+			String valeur = stereotype.trim();
+			if ( Stereotype.CLASS.getValeur().equals(valeur) ||
+			     Stereotype.INTERFACE.getValeur().equals(valeur) ||
+			     Stereotype.ENUM.getValeur().equals(valeur) )
+				declarations++;
+		}
+
+		if ( declarations > 1 )
+			return "Les stéréotypes class, interface et enumeration sont mutuellement exclusifs";
+
+		return null;
+	}
+
+	public static Declaration declarationDepuisStereotypes(String stereotypes)
+	{
+		if ( stereotypes != null )
+		{
+			for ( String stereotype : stereotypes.split(",") )
+			{
+				String valeur = stereotype.trim();
+				if ( Stereotype.INTERFACE.getValeur().equals(valeur) ) return Declaration.INTERFACE;
+				if ( Stereotype.ENUM.getValeur().equals(valeur) )      return Declaration.ENUM;
+			}
+		}
+
+		return Declaration.CLASS;
+	}
+
+	public static String verifierReglesClasse(Classe classe, Declaration declaration, String nomClasse,
+	                                          boolean estAbstract, boolean estFinal)
+	{
+		if ( estAbstract && estFinal )
+			return "Une classe ne peut pas être à la fois abstraite et finale";
+
+		for ( Attribut attribut : classe.getAttributs() )
+		{
+			String erreur = Verification.verifierReglesAttribut(
+				declaration, attribut.getVisibilite(), attribut.estStatic(), attribut.estFinal() );
+			if ( erreur != null ) return erreur;
+		}
+
+		for ( Methode methode : classe.getMethodes() )
+		{
+			String erreur = Verification.verifierReglesMethode(
+				declaration, nomClasse, methode.getNom(), methode.getVisibilite(),
+				methode.estStatic(), methode.estAbstract(), methode.estFinal() );
+			if ( erreur != null ) return erreur;
+		}
+
+		for ( Constructeur constructeur : classe.getConstructeurs() )
+		{
+			String erreur = Verification.verifierReglesConstructeur(
+				declaration, constructeur.getVisibilite() );
+			if ( erreur != null ) return erreur;
+		}
+
+		return null;
+	}
+
 
 	/*====================*/
 	/*===== ATTRIBUT =====*/
 	/*====================*/
+
+	public static String verifierReglesAttribut(Declaration declaration, Visibilite visibilite,
+	                                            boolean estStatic, boolean estFinal)
+	{
+		if ( declaration == Declaration.INTERFACE &&
+		     (visibilite != Visibilite.PUBLIC || !estStatic || !estFinal) )
+			return "Un attribut d'interface doit être public, static et final";
+
+		return null;
+	}
 
 	public static String verifierAttribut(Classe classe, String nom, String type, String multiplicite,
 	                                      Attribut attributModifie)
@@ -122,6 +198,28 @@ public class Verification
 	/*===== METHODE =====*/
 	/*===================*/
 
+	public static String verifierReglesMethode(Declaration declaration, String nomClasse, String nom,
+	                                            Visibilite visibilite, boolean estStatic,
+	                                            boolean estAbstract, boolean estFinal)
+	{
+		if ( estAbstract && (estStatic || estFinal) )
+			return "Une méthode abstraite ne peut pas être static ou finale";
+
+		if ( declaration == Declaration.INTERFACE )
+		{
+			if ( nom.equals(nomClasse) )
+				return "Une interface ne peut pas avoir de constructeur";
+			if ( visibilite != Visibilite.PUBLIC )
+				return "Une méthode d'interface doit être publique";
+			if ( estFinal )
+				return "Une méthode d'interface ne peut pas être finale";
+			if ( !estAbstract && !estStatic )
+				return "Une méthode d'interface doit être abstraite ou static";
+		}
+
+		return null;
+	}
+
 	// parametres : le texte saisi, ex "a : int, b : String"
 	public static String verifierMethode(String nom, String typeRetour, String parametres)
 	{
@@ -131,6 +229,18 @@ public class Verification
 		if ( !Verification.estType(typeRetour) )       return "Le type \"" + typeRetour + "\" n'est pas valide";
 
 		return Verification.verifierParametres(parametres);
+	}
+
+	public static String verifierReglesConstructeur(Declaration declaration, Visibilite visibilite)
+	{
+		if ( declaration == Declaration.INTERFACE )
+			return "Une interface ne peut pas avoir de constructeur";
+
+		if ( declaration == Declaration.ENUM &&
+		     (visibilite == Visibilite.PUBLIC || visibilite == Visibilite.PROTECTED) )
+			return "Un constructeur d'énumération doit être privé ou de visibilité package";
+
+		return null;
 	}
 
 	public static String verifierParametres(String parametres)

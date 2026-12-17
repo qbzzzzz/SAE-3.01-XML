@@ -12,6 +12,7 @@ import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 
 
@@ -42,17 +43,17 @@ public class PanelClasse extends JPanel
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private Classe classe;
-	private int    indice;      // indice de la classe dans le projet
+	private final Classe classe;
+	private final int    indice;      // indice de la classe dans le projet
 
-	private JPanel panelNom;
-	private JPanel panelAttributs;
-	private JPanel panelMethodes;
+	private final JPanel panelNom;
+	private final JPanel panelAttributs;
+	private final JPanel panelMethodes;
 
 	// Zoom du diagramme : polices et marges sont multipliees par ce facteur
-	private double zoom;
-	private Font   policeNom;
-	private Font   policeMembre;
+	private final double zoom;
+	private final Font   policeNom;
+	private final Font   policeMembre;
 
 
 	/*=========================*/
@@ -73,74 +74,16 @@ public class PanelClasse extends JPanel
 
 		/*----- Compartiment 1 : le nom -----*/
 		this.panelNom = this.creerCompartiment( PanelClasse.COULEUR_NOM );
-
-		for ( String stereotype : classe.getStereotypes() )
-			this.panelNom.add( this.creerLigneCentree("«" + stereotype + "»", false, false) );
-
-		this.panelNom.add( this.creerLigneCentree(classe.getNom(), true, classe.estAbstract()) );
-
-		String proprietes = this.texteProprietesClasse();
-		if ( !proprietes.isEmpty() )
-			this.panelNom.add( this.creerLigneCentree(proprietes, false, false) );
-
+		this.ajouterContenuNom();
 		this.add( this.panelNom );
 
 		/*----- Compartiment 2 : les attributs (L3.1, L3.3) -----*/
 		this.panelAttributs = this.creerCompartiment( Color.WHITE );
-
-		if ( classe.getAfficherAttributs() && frmAppli.getAfficherAttributs() )
-		{
-			boolean masque = false;
-
-			for ( int j = 0; j < classe.getConstantesEnum().size(); j++ )
-				this.ajouterLigne( this.panelAttributs, FrameApplication.CONSTANTE, j,
-				                   PanelClasse.texteHtml(classe.getConstantesEnum().get(j).getNom(), false, false) );
-
-			for ( int j = 0; j < classe.getAttributs().size(); j++ )
-			{
-				Attribut attribut = classe.getAttributs().get(j);
-
-				if ( attribut.estAffiche() )
-					this.ajouterLigne( this.panelAttributs, FrameApplication.ATTRIBUT, j,
-					                   PanelClasse.texteHtml(PanelClasse.texteAttribut(attribut), attribut.estStatic(), false) );
-				else
-					masque = true;
-			}
-
-			// Symbole qui indique que la vue est incomplete
-			if ( masque ) this.ajouterLigne( this.panelAttributs, null, -1, "..." );
-
-			this.ajouterSeparateur();
-			this.add( this.panelAttributs );
-		}
+		this.ajouterContenuAttributs(frmAppli);
 
 		/*----- Compartiment 3 : les methodes (L3.2, L3.3) -----*/
 		this.panelMethodes = this.creerCompartiment( Color.WHITE );
-
-		if ( classe.getAfficherMethodes() && frmAppli.getAfficherMethodes() )
-		{
-			boolean masque = false;
-
-			for ( int j = 0; j < classe.getConstructeurs().size(); j++ )
-				this.ajouterLigne( this.panelMethodes, FrameApplication.CONSTRUCTEUR, j,
-				                   PanelClasse.texteHtml(PanelClasse.texteConstructeur(classe.getConstructeurs().get(j)), false, false) );
-
-			for ( int j = 0; j < classe.getMethodes().size(); j++ )
-			{
-				Methode methode = classe.getMethodes().get(j);
-
-				if ( methode.estAffiche() )
-					this.ajouterLigne( this.panelMethodes, FrameApplication.METHODE, j,
-					                   PanelClasse.texteHtml(PanelClasse.texteMethode(methode), methode.estStatic(), methode.estAbstract()) );
-				else
-					masque = true;
-			}
-
-			if ( masque ) this.ajouterLigne( this.panelMethodes, null, -1, "..." );
-
-			this.ajouterSeparateur();
-			this.add( this.panelMethodes );
-		}
+		this.ajouterContenuMethodes(frmAppli);
 
 		// La taille de la classe depend de son contenu.
 		// On la calcule avec la bordure epaisse de selection : ainsi le texte
@@ -149,6 +92,72 @@ public class PanelClasse extends JPanel
 		this.setBorder( PanelClasse.BORDURE_SELECTION );
 		this.setSize( this.getPreferredSize().width + this.aEchelle(8), this.getPreferredSize().height );
 		this.setBorder( PanelClasse.BORDURE_NORMALE );
+	}
+
+	private void ajouterContenuNom()
+	{
+		for ( String stereotype : this.classe.getStereotypes() )
+			this.panelNom.add( this.creerLigneCentree("«" + stereotype + "»", false, false) );
+
+		this.panelNom.add( this.creerLigneCentree(this.classe.getNom(), true, this.classe.estAbstract()) );
+
+		String proprietes = this.texteProprietesClasse();
+		if ( !proprietes.isEmpty() )
+			this.panelNom.add( this.creerLigneCentree(proprietes, false, false) );
+	}
+
+	private void ajouterContenuAttributs(FrameApplication frmAppli)
+	{
+		if ( !this.classe.getAfficherAttributs() || !frmAppli.getAfficherAttributs() ) return;
+
+		boolean masque = false;
+
+		for ( int j = 0; j < this.classe.getConstantesEnum().size(); j++ )
+			this.ajouterLigne( this.panelAttributs, FrameApplication.CONSTANTE, j,
+			                   PanelClasse.texteHtml(this.classe.getConstantesEnum().get(j).getNom(), false, false) );
+
+		for ( int j = 0; j < this.classe.getAttributs().size(); j++ )
+		{
+			Attribut attribut = this.classe.getAttributs().get(j);
+
+			if ( attribut.estAffiche() )
+				this.ajouterLigne( this.panelAttributs, FrameApplication.ATTRIBUT, j,
+				                   PanelClasse.texteHtml(PanelClasse.texteAttribut(attribut), attribut.estStatic(), false) );
+			else
+				masque = true;
+		}
+
+		if ( masque ) this.ajouterLigne( this.panelAttributs, null, -1, "..." );
+
+		this.ajouterSeparateur();
+		this.add( this.panelAttributs );
+	}
+
+	private void ajouterContenuMethodes(FrameApplication frmAppli)
+	{
+		if ( !this.classe.getAfficherMethodes() || !frmAppli.getAfficherMethodes() ) return;
+
+		boolean masque = false;
+
+		for ( int j = 0; j < this.classe.getConstructeurs().size(); j++ )
+			this.ajouterLigne( this.panelMethodes, FrameApplication.CONSTRUCTEUR, j,
+			                   PanelClasse.texteHtml(PanelClasse.texteConstructeur(this.classe.getConstructeurs().get(j)), false, false) );
+
+		for ( int j = 0; j < this.classe.getMethodes().size(); j++ )
+		{
+			Methode methode = this.classe.getMethodes().get(j);
+
+			if ( methode.estAffiche() )
+				this.ajouterLigne( this.panelMethodes, FrameApplication.METHODE, j,
+				                   PanelClasse.texteHtml(PanelClasse.texteMethode(methode), methode.estStatic(), methode.estAbstract()) );
+			else
+				masque = true;
+		}
+
+		if ( masque ) this.ajouterLigne( this.panelMethodes, null, -1, "..." );
+
+		this.ajouterSeparateur();
+		this.add( this.panelMethodes );
 	}
 
 
@@ -197,69 +206,70 @@ public class PanelClasse extends JPanel
 	// {abstract}, {leaf}, ... sous le nom de la classe
 	private String texteProprietesClasse()
 	{
-		String texte = "";
+		StringBuilder texte = new StringBuilder();
 
-		if ( this.classe.estAbstract() ) texte += "abstract, ";
-		if ( this.classe.estFinal()    ) texte += "leaf, ";
-		if ( this.classe.estStatic()   ) texte += "static, ";
+		if ( this.classe.estAbstract() ) texte.append("abstract, ");
+		if ( this.classe.estFinal()    ) texte.append("leaf, ");
+		if ( this.classe.estStatic()   ) texte.append("static, ");
 
 		for ( String propriete : this.classe.getProprietes() )
-			texte += propriete + ", ";
+			texte.append(propriete).append(", ");
 
-		if ( texte.isEmpty() ) return "";
+		if ( texte.length() == 0 ) return "";
 
-		return "{" + texte.substring(0, texte.length() - 2) + "}";
+		texte.setLength(texte.length() - 2);
+		return "{" + texte + "}";
 	}
 
 	// - nom : Type [0..*] {frozen}
 	public static String texteAttribut(Attribut attribut)
 	{
-		String texte = attribut.getVisibilite().getSymbole() + " ";
+		StringBuilder texte = new StringBuilder(attribut.getVisibilite().getSymbole() + " ");
 
 		for ( String stereotype : attribut.getStereotypes() )
-			texte += "«" + stereotype + "» ";
+			texte.append("«").append(stereotype).append("» ");
 
-		texte += attribut.getNom() + " : " + attribut.getType();
+		texte.append(attribut.getNom()).append(" : ").append(attribut.getType());
 
 		if ( !attribut.getMultiplicite().equals("1") )
-			texte += " [" + attribut.getMultiplicite() + "]";
+			texte.append(" [").append(attribut.getMultiplicite()).append("]");
 
-		String proprietes = "";
-		if ( attribut.estFinal() ) proprietes += "frozen, ";
+		StringBuilder proprietes = new StringBuilder();
+		if ( attribut.estFinal() ) proprietes.append("frozen, ");
 		for ( String propriete : attribut.getProprietes() )
-			proprietes += propriete + ", ";
+			proprietes.append(propriete).append(", ");
 
-		if ( !proprietes.isEmpty() )
-			texte += " {" + proprietes.substring(0, proprietes.length() - 2) + "}";
+		if ( proprietes.length() > 0 )
+			texte.append(" {").append(proprietes.substring(0, proprietes.length() - 2)).append("}");
 
-		return texte;
+		return texte.toString();
 	}
 
 	// + nom(a : int) : Type [0..*]
 	public static String texteMethode(Methode methode)
 	{
-		String texte = methode.getVisibilite().getSymbole() + " ";
+		StringBuilder texte = new StringBuilder(methode.getVisibilite().getSymbole() + " ");
 
 		for ( String stereotype : methode.getStereotypes() )
-			texte += "«" + stereotype + "» ";
+			texte.append("«").append(stereotype).append("» ");
 
-		texte += methode.getNom() + "(" + Controleur.texteParametres(methode.getParametres()) + ")";
+		texte.append(methode.getNom()).append("(").append(Controleur.texteParametres(methode.getParametres())).append(")");
 
 		if ( !methode.getTypeRetour().equals("void") )
-			texte += " : " + methode.getTypeRetour();
+			texte.append(" : ").append(methode.getTypeRetour());
 
 		if ( !methode.getMultiplicite().equals("1") )
-			texte += " [" + methode.getMultiplicite() + "]";
+			texte.append(" [").append(methode.getMultiplicite()).append("]");
 
-		String proprietes = "";
-		if ( methode.estFinal() ) proprietes += "leaf, ";
+		StringBuilder proprietes = new StringBuilder();
+		if ( methode.estFinal() ) proprietes.append("leaf, ");
 		for ( String propriete : methode.getProprietes() )
-			proprietes += propriete + ", ";
+			proprietes.append(propriete).append(", ");
 
-		if ( !proprietes.isEmpty() )
-			texte += " {" + proprietes.substring(0, proprietes.length() - 2) + "}";
+		if ( proprietes.length() > 0 )
+			texte.append(" {").append(proprietes.substring(0, proprietes.length() - 2)).append("}");
 
-		return texte;
+		return texte.toString();
 	}
 
 	public static String texteConstructeur(Constructeur constructeur)
@@ -311,7 +321,7 @@ public class PanelClasse extends JPanel
 		else        lbl.setFont( this.policeMembre );
 
 		lbl.setMaximumSize        ( new Dimension(Integer.MAX_VALUE, lbl.getPreferredSize().height) );
-		lbl.setHorizontalAlignment( JLabel.CENTER );
+		lbl.setHorizontalAlignment( SwingConstants.CENTER );
 
 		return lbl;
 	}

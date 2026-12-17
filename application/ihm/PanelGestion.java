@@ -21,28 +21,33 @@ public class PanelGestion extends JPanel implements ActionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private JMenuItem itemNouveau;
-	private JMenuItem itemOuvrir;
-	private JMenuItem itemEnregistrer;
-	private JMenuItem itemEnregistrerSous;
-	private JMenuItem itemExporterPdf;
-	private JMenuItem itemQuitter;
+	private final JMenuItem itemNouveau;
+	private final JMenuItem itemOuvrir;
+	private final JMenuItem itemEnregistrer;
+	private final JMenuItem itemEnregistrerSous;
+	private final JMenuItem itemExporterPdf;
+	private final JMenuItem itemQuitter;
 
-	private JMenuItem itemAnnuler;
-	private JMenuItem itemRetablir;
-	private JMenuItem itemSupprimer;
-	private JMenuItem itemNouvelleClasse;
-	private JMenuItem itemNouveauLien;
+	private final JMenuItem itemAnnuler;
+	private final JMenuItem itemRetablir;
+	private final JMenuItem itemSupprimer;
+	private final JMenuItem itemNouvelleClasse;
+	private final JMenuItem itemNouveauLien;
 
-	private JMenuItem itemManuelUtil;
-	private JMenuItem itemManuelProg;
+	private final JMenuItem itemManuelUtil;
+	private final JMenuItem itemManuelProg;
 
+<<<<<<< HEAD
 	private JToggleButton btnLecture;   // active / desactive le mode lecture seule
 
 	private JButton   btnAnnuler;
 	private JButton   btnRetablir;
+=======
+	private final JButton   btnAnnuler;
+	private final JButton   btnRetablir;
+>>>>>>> 7250bf75d2f5625cb7b715d1c851a2455ecf03c9
 
-	private FrameApplication frmAppli;
+	private final FrameApplication frmAppli;
 
 
 	/*=========================*/

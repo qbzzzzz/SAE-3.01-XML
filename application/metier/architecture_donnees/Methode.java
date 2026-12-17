@@ -3,6 +3,7 @@ package application.metier.architecture_donnees;
 import application.metier.architecture_donnees.enums.Visibilite;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Methode extends MembreExecutable
 {
@@ -27,7 +28,7 @@ public class Methode extends MembreExecutable
 		this("methode", Visibilite.PUBLIC, new ArrayList<Variable>(), "void", false, false, false);
 	}
 
-	public Methode(String nom, Visibilite visibilite, ArrayList<Variable> parametres,
+	public Methode(String nom, Visibilite visibilite, List<Variable> parametres,
 	               String typeRetour, boolean estAbstract, boolean estStatic, boolean estFinal)
 	{
 		super(nom, visibilite, parametres);
@@ -49,7 +50,7 @@ public class Methode extends MembreExecutable
 	/*===== GETTERS =====*/
 	public String getTypeRetour() { return this.typeRetour;   }
 	public String getMultiplicite() { return this.multiplicite; }
-	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
+	public List<String> getStereotypes() { return this.lstStereotype; }
 
 
 	public boolean estAbstract()   { return this.estAbstract; }
@@ -58,7 +59,7 @@ public class Methode extends MembreExecutable
 
 	public boolean estAffiche()    { return this.estAffiche; }
 
-	public ArrayList<String> getProprietes() { return this.lstPropriete; }
+	public List<String> getProprietes() { return this.lstPropriete; }
 
 
 	/*===== SETTERS =====*/

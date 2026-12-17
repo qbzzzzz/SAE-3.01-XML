@@ -5,6 +5,7 @@ import application.metier.architecture_donnees.enums.Stereotype;
 import application.metier.architecture_donnees.enums.Visibilite;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Classe
 {
@@ -66,20 +67,6 @@ public class Classe
 		this.lstConstanteEnum = new ArrayList<ConstanteEnum>();
 	}
 
-	public Classe(String nom, Visibilite visibilite, Declaration declaration,
-	              boolean estAbstract, boolean estStatic, boolean estFinal,
-	              ArrayList<Constructeur> lstConstructeur, ArrayList<Attribut> lstAttribut,
-	              ArrayList<Methode> lstMethode, ArrayList<ConstanteEnum> lstConstanteEnum)
-	{
-		this(nom, visibilite, declaration, estAbstract, estStatic, estFinal);
-		
-		this.lstConstructeur.addAll( lstConstructeur );
-		this.lstAttribut.addAll( lstAttribut );
-		this.lstMethode.addAll( lstMethode );
-		this.lstConstanteEnum.addAll( lstConstanteEnum );
-	}
-
-
 	/*===================*/
 	/*===== GETTERS =====*/
 	/*===================*/
@@ -88,7 +75,7 @@ public class Classe
 	public int getPosX()               { return this.posX;       }
 	public int getPosY()               { return this.posY;       }
 
-	public ArrayList<String> getStereotypes() { return this.lstStereotype; }
+	public List<String> getStereotypes() { return this.lstStereotype; }
 	public int getNbStereotypes()              { return this.lstStereotype.size(); }
 
 
@@ -111,24 +98,24 @@ public class Classe
 	public boolean getAfficherAttributs() { return this.afficherAttributs; }
 	public boolean getAfficherMethodes()  { return this.afficherMethodes;  }
 
-	public ArrayList<String> getProprietes() { return this.lstPropriete; }
+	public List<String> getProprietes() { return this.lstPropriete; }
 
-	public ArrayList<Constructeur> getConstructeurs()
+	public List<Constructeur> getConstructeurs()
 	{
 		return this.lstConstructeur;
 	}
 
-	public ArrayList<Attribut> getAttributs()
+	public List<Attribut> getAttributs()
 	{
 		return this.lstAttribut;
 	}
 
-	public ArrayList<Methode> getMethodes()
+	public List<Methode> getMethodes()
 	{
 		return this.lstMethode;
 	}
 
-	public ArrayList<ConstanteEnum> getConstantesEnum()
+	public List<ConstanteEnum> getConstantesEnum()
 	{
 		return this.lstConstanteEnum;
 	}
