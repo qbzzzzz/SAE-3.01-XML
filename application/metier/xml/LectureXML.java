@@ -2,11 +2,13 @@ package application.metier.xml;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.input.SAXBuilder;
 
+import application.metier.Verification;
 import application.metier.architecture_donnees.*;
 import application.metier.architecture_donnees.enums.*;
 
@@ -61,6 +63,8 @@ public class LectureXML
 			}
 
 			this.lireClasses(racine);
+			if ( this.erreur != null ) return;
+
 			this.lireRelations(racine);
 		}
 		catch (Exception e)
@@ -73,8 +77,8 @@ public class LectureXML
 	/*===================*/
 	/*===== GETTERS =====*/
 	/*===================*/
-	public ArrayList<Classe>   getClasses()   { return this.lstClasses;   }
-	public ArrayList<Relation> getRelations() { return this.lstRelations; }
+	public List<Classe>   getClasses()   { return this.lstClasses;   }
+	public List<Relation> getRelations() { return this.lstRelations; }
 	public String              getErreur()    { return this.erreur;       }
 
 
@@ -92,6 +96,17 @@ public class LectureXML
 			                      Declaration.CLASS,
 			                      false, false, false);
 
+			ArrayList<String> stereotypes = new ArrayList<String>();
+			for (Element eStereotype : eClasse.getChildren("stereotype"))
+				stereotypes.add( eStereotype.getText().trim() );
+
+			String erreur = Verification.verifierStereotypesClasse(String.join(", ", stereotypes));
+			if ( erreur != null )
+			{
+				this.erreur = "Classe \"" + nom + "\" : " + erreur;
+				return;
+			}
+
 			// Position (x, y) : -1 si elle n'est pas donnee
 			c.setPosX( this.lireEntier(eClasse, "position_x") );
 			c.setPosY( this.lireEntier(eClasse, "position_y") );
@@ -101,8 +116,8 @@ public class LectureXML
 			c.setAfficherMethodes ( this.lireOuiNon(eClasse, "affiche_methodes")  );
 
 			// Tous les stereotypes : interface, enumeration, ...
-			for (Element eStereotype : eClasse.getChildren("stereotype"))
-				c.ajouterStereotype( eStereotype.getText().trim() );
+			for (String stereotype : stereotypes)
+				c.ajouterStereotype( stereotype );
 
 			// Les proprietes
 			for (Element ePropriete : eClasse.getChildren("propriete"))
@@ -117,6 +132,14 @@ public class LectureXML
 
 			this.lireAttributs(eClasse, c);
 			this.lireMethodes (eClasse, c);
+
+			erreur = Verification.verifierReglesClasse(
+				c, c.getDeclaration(), c.getNom(), c.estAbstract(), c.estFinal() );
+			if ( erreur != null )
+			{
+				this.erreur = "Classe \"" + nom + "\" : " + erreur;
+				return;
+			}
 
 			this.lstClasses.add(c);
 		}
@@ -212,7 +235,7 @@ public class LectureXML
 	}
 
 	// parametre="emprunt : Emprunt"  ou  parametre="a : int, b : String"
-	private ArrayList<Variable> lireParametres(Element eMethode)
+	private List<Variable> lireParametres(Element eMethode)
 	{
 		ArrayList<Variable> parametres = new ArrayList<Variable>();
 

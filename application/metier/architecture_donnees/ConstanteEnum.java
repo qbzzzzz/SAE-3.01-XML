@@ -1,6 +1,7 @@
 package application.metier.architecture_donnees;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class ConstanteEnum
 {
@@ -24,7 +25,7 @@ public class ConstanteEnum
 
 	/*===== GETTERS =====*/
 	public String            getNom()       { return this.nom;       }
-	public ArrayList<String> getLstString() { return this.lstString; }
+	public List<String> getLstString() { return this.lstString; }
 
 
 	/*===== SETTERS =====*/

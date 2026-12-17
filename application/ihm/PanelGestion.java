@@ -19,26 +19,26 @@ public class PanelGestion extends JPanel implements ActionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private JMenuItem itemNouveau;
-	private JMenuItem itemOuvrir;
-	private JMenuItem itemEnregistrer;
-	private JMenuItem itemEnregistrerSous;
-	private JMenuItem itemExporterPdf;
-	private JMenuItem itemQuitter;
+	private final JMenuItem itemNouveau;
+	private final JMenuItem itemOuvrir;
+	private final JMenuItem itemEnregistrer;
+	private final JMenuItem itemEnregistrerSous;
+	private final JMenuItem itemExporterPdf;
+	private final JMenuItem itemQuitter;
 
-	private JMenuItem itemAnnuler;
-	private JMenuItem itemRetablir;
-	private JMenuItem itemSupprimer;
-	private JMenuItem itemNouvelleClasse;
-	private JMenuItem itemNouveauLien;
+	private final JMenuItem itemAnnuler;
+	private final JMenuItem itemRetablir;
+	private final JMenuItem itemSupprimer;
+	private final JMenuItem itemNouvelleClasse;
+	private final JMenuItem itemNouveauLien;
 
-	private JMenuItem itemManuelUtil;
-	private JMenuItem itemManuelProg;
+	private final JMenuItem itemManuelUtil;
+	private final JMenuItem itemManuelProg;
 
-	private JButton   btnAnnuler;
-	private JButton   btnRetablir;
+	private final JButton   btnAnnuler;
+	private final JButton   btnRetablir;
 
-	private FrameApplication frmAppli;
+	private final FrameApplication frmAppli;
 
 
 	/*=========================*/

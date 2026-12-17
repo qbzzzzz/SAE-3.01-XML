@@ -178,7 +178,9 @@ public class PanelFormulaire extends JPanel implements ActionListener
 
 		this.txtNom         = this.ajouterChamp( "Nom :", classe.getNom() );
 		this.cbVisibilite   = this.ajouterVisibilite( classe.getVisibilite() );
-		this.txtStereotypes = this.ajouterChamp( "Stéréotypes (ex : interface) :", String.join(", ", classe.getStereotypes()) );
+		this.txtStereotypes = this.ajouterChamp(
+			"Stéréotypes (class/interface/enumeration : au plus un) :",
+			String.join(", ", classe.getStereotypes()) );
 
 		this.spnX = new JSpinner(new SpinnerNumberModel(Math.max(0, classe.getPosX()), 0, 100000, 10));
 		this.spnY = new JSpinner(new SpinnerNumberModel(Math.max(0, classe.getPosY()), 0, 100000, 10));
@@ -205,7 +207,8 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	// M2.2 : caracteristiques d'un attribut
 	private String formulaireAttribut(int i, int j)
 	{
-		Attribut attribut = this.ctrl.getProjet().getClasse(i).getAttributs().get(j);
+		Classe classe = this.ctrl.getProjet().getClasse(i);
+		Attribut attribut = classe.getAttributs().get(j);
 
 		this.txtNom          = this.ajouterChamp( "Nom :",          attribut.getNom()          );
 		this.txtType         = this.ajouterChamp( "Type :",         attribut.getType()         );
@@ -215,6 +218,16 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		this.chkStatic  = this.ajouterCase( "Attribut de classe {static}", attribut.estStatic()  );
 		this.chkFinal   = this.ajouterCase( "Constant {frozen}",           attribut.estFinal()   );
 		this.chkAffiche = this.ajouterCase( "Affiché dans le diagramme",   attribut.estAffiche() );
+
+		if ( classe.getDeclaration() == Declaration.INTERFACE )
+		{
+			this.cbVisibilite.setSelectedItem( Visibilite.PUBLIC );
+			this.cbVisibilite.setEnabled( false );
+			this.chkStatic.setSelected( true );
+			this.chkStatic.setEnabled( false );
+			this.chkFinal.setSelected( true );
+			this.chkFinal.setEnabled( false );
+		}
 
 		this.panelBoutons.add( this.btnValider   );
 		this.panelBoutons.add( this.btnSupprimer );
@@ -238,7 +251,8 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	// M2.2 : caracteristiques d'une methode (avec ses parametres)
 	private String formulaireMethode(int i, int j)
 	{
-		Methode methode = this.ctrl.getProjet().getClasse(i).getMethodes().get(j);
+		Classe classe = this.ctrl.getProjet().getClasse(i);
+		Methode methode = classe.getMethodes().get(j);
 
 		this.txtNom        = this.ajouterChamp( "Nom :",            methode.getNom()        );
 		this.txtType       = this.ajouterChamp( "Type de retour :", methode.getTypeRetour() );
@@ -250,6 +264,12 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		this.chkAbstract = this.ajouterCase( "Abstraite {abstract}",       methode.estAbstract() );
 		this.chkFinal    = this.ajouterCase( "Non redéfinissable {leaf}",  methode.estFinal()    );
 		this.chkAffiche  = this.ajouterCase( "Affichée dans le diagramme", methode.estAffiche()  );
+
+		if ( classe.getDeclaration() == Declaration.INTERFACE )
+		{
+			this.cbVisibilite.setSelectedItem( Visibilite.PUBLIC );
+			this.cbVisibilite.setEnabled( false );
+		}
 
 		this.panelBoutons.add( this.btnValider   );
 		this.panelBoutons.add( this.btnSupprimer );

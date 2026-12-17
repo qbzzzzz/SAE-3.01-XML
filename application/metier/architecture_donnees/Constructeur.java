@@ -2,7 +2,7 @@ package application.metier.architecture_donnees;
 
 import application.metier.architecture_donnees.enums.Visibilite;
 
-import java.util.ArrayList;
+import java.util.List;
 
 public class Constructeur extends MembreExecutable
 {
@@ -12,7 +12,7 @@ public class Constructeur extends MembreExecutable
 		super();
 	}
 
-	public Constructeur(String nom, Visibilite visibilite, ArrayList<Variable> parametres)
+	public Constructeur(String nom, Visibilite visibilite, List<Variable> parametres)
 	{
 		super(nom, visibilite, parametres);
 	}

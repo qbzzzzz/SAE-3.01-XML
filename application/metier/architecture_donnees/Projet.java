@@ -1,6 +1,7 @@
 package application.metier.architecture_donnees;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class Projet
 {
@@ -16,7 +17,7 @@ public class Projet
 		this.lstRelation = new ArrayList<Relation>();
 	}
 
-	public Projet(ArrayList<Classe> lstClasse, ArrayList<Relation> lstRelation)
+	public Projet(List<Classe> lstClasse, List<Relation> lstRelation)
 	{
 		this();
 		this.lstClasse.addAll( lstClasse );
@@ -29,8 +30,8 @@ public class Projet
 	public int                 getNbRelations()   { return this.lstRelation.size(); }
 	public Classe              getClasse(int i)   { return this.lstClasse.get(i);   }
 	public Relation            getRelation(int i) { return this.lstRelation.get(i); }
-	public ArrayList<Classe>   getClasses()       { return this.lstClasse;          }
-	public ArrayList<Relation> getRelations()     { return this.lstRelation;        }
+	public List<Classe>        getClasses()       { return this.lstClasse;          }
+	public List<Relation>      getRelations()     { return this.lstRelation;        }
 
 	public Classe getClasse(String nom)
 	{

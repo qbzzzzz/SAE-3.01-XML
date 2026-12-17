@@ -17,15 +17,15 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener, 
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private FrameApplication frmAppli;
-	private Controleur       ctrl;
+	private final FrameApplication frmAppli;
+	private final Controleur       ctrl;
 
-	private JButton          boutonCacher; 
-	private Dimension        dimBouton;
+	private final JButton          boutonCacher; 
+	private final Dimension        dimBouton;
 
-	private JScrollPane      scrollArbre;
-	private JTree            arbre;
-	private DefaultTreeModel modele;
+	private final JScrollPane      scrollArbre;
+	private final JTree            arbre;
+	private final DefaultTreeModel modele;
 
 	// Vrai pendant que l'on change l'arbre par programme (on ignore alors ses evenements)
 	private boolean majEnCours;

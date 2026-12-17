@@ -12,12 +12,12 @@ public class PanelAffichage extends JPanel implements ActionListener
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private FrameApplication frmAppli;
+	private final FrameApplication frmAppli;
 
-	private JCheckBox cbAffichageMultiplicites;
-	private JCheckBox cbAffichageNom;
-	private JCheckBox cbAffichageAttributs;
-	private JCheckBox cbAffichageMethode;
+	private final JCheckBox cbAffichageMultiplicites;
+	private final JCheckBox cbAffichageNom;
+	private final JCheckBox cbAffichageAttributs;
+	private final JCheckBox cbAffichageMethode;
 
 
 	/*=========================*/

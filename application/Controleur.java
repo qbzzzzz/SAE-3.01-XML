@@ -11,6 +11,7 @@ import application.metier.Verification;
 import application.metier.pdf.EcriturePDF;
 
 import java.util.ArrayList;
+import java.util.List;
 
 
 public class Controleur
@@ -308,6 +309,13 @@ public class Controleur
 
 		if ( posX < 0 || posY < 0 ) return "La position doit etre positive";
 
+		erreur = Verification.verifierStereotypesClasse(stereotypes);
+		if ( erreur != null ) return erreur;
+
+		Declaration declaration = Verification.declarationDepuisStereotypes(stereotypes);
+		erreur = Verification.verifierReglesClasse(classe, declaration, nom, estAbstract, estFinal);
+		if ( erreur != null ) return erreur;
+
 		classe.setNom( nom );
 		classe.setVisibilite( visibilite );
 		classe.setEstAbstract( estAbstract );
@@ -322,9 +330,10 @@ public class Controleur
 		while ( classe.getNbStereotypes() > 0 )
 			classe.supprimerStereotype( 0 );
 
-		for ( String stereotype : stereotypes.split(",") )
-			if ( !stereotype.trim().isEmpty() )
-				classe.ajouterStereotype( stereotype.trim() );
+		if ( stereotypes != null )
+			for ( String stereotype : stereotypes.split(",") )
+				if ( !stereotype.trim().isEmpty() )
+					classe.ajouterStereotype( stereotype.trim() );
 
 		this.enregistrerAction();
 		this.notifier();
@@ -352,7 +361,14 @@ public class Controleur
 			String erreur = Verification.verifierAttribut(classe, nom, type, "1", null);
 			if ( erreur != null ) return erreur;
 
-			classe.getAttributs().add( new Attribut(new Variable(nom, type), visibilite, false, false) );
+			Declaration declaration = classe.getDeclaration();
+			erreur = Verification.verifierReglesAttribut(
+				declaration, visibilite, declaration == Declaration.INTERFACE, declaration == Declaration.INTERFACE );
+			if ( erreur != null ) return erreur;
+
+			boolean estInterface = declaration == Declaration.INTERFACE;
+			classe.getAttributs().add(
+				new Attribut(new Variable(nom, type), visibilite, estInterface, estInterface) );
 		}
 
 		this.enregistrerAction();
@@ -370,6 +386,11 @@ public class Controleur
 		{
 			while ( this.nomConstanteUtilise(classe, "CONSTANTE" + numero) ) numero++;
 			this.creerAttribut( i, "CONSTANTE" + numero, "", Visibilite.PUBLIC );
+		}
+		else if ( classe.getDeclaration() == Declaration.INTERFACE )
+		{
+			while ( this.nomAttributUtilise(classe, "attribut" + numero) ) numero++;
+			this.creerAttribut( i, "attribut" + numero, "int", Visibilite.PUBLIC );
 		}
 		else
 		{
@@ -399,6 +420,10 @@ public class Controleur
 		Attribut attribut = this.getAttribut(i, j);
 
 		String erreur = Verification.verifierAttribut(classe, nom, type, multiplicite, attribut);
+		if ( erreur != null ) return erreur;
+
+		erreur = Verification.verifierReglesAttribut(
+			classe.getDeclaration(), visibilite, estStatic, estFinal );
 		if ( erreur != null ) return erreur;
 
 		if ( multiplicite.isEmpty() ) multiplicite = "1";
@@ -442,10 +467,22 @@ public class Controleur
 
 		// Une methode qui porte le nom de la classe est un constructeur
 		if ( nom.equals(classe.getNom()) )
+		{
+			erreur = Verification.verifierReglesConstructeur(classe.getDeclaration(), visibilite);
+			if ( erreur != null ) return erreur;
+
 			classe.getConstructeurs().add( new Constructeur(nom, visibilite, Controleur.lireParametres(parametres)) );
+		}
 		else
+		{
+			boolean estAbstract = classe.getDeclaration() == Declaration.INTERFACE;
+			erreur = Verification.verifierReglesMethode(
+				classe.getDeclaration(), classe.getNom(), nom, visibilite, false, estAbstract, false );
+			if ( erreur != null ) return erreur;
+
 			classe.getMethodes().add( new Methode(nom, visibilite, Controleur.lireParametres(parametres),
-			                                      typeRetour, false, false, false) );
+			                                      typeRetour, estAbstract, false, false) );
+		}
 
 		this.enregistrerAction();
 		this.notifier();
@@ -479,6 +516,11 @@ public class Controleur
 		if ( erreur != null ) return erreur;
 
 		Methode methode = this.getMethode(i, j);
+		Classe classe = this.getClasse(i);
+
+		erreur = Verification.verifierReglesMethode(
+			classe.getDeclaration(), classe.getNom(), nom, visibilite, estStatic, estAbstract, estFinal );
+		if ( erreur != null ) return erreur;
 
 		methode.setNom( nom );
 		methode.setTypeRetour( typeRetour );
@@ -505,7 +547,11 @@ public class Controleur
 		String erreur = Verification.verifierParametres(parametres);
 		if ( erreur != null ) return erreur;
 
+		Classe classe = this.getClasse(i);
 		Constructeur constructeur = this.getConstructeur(i, j);
+
+		erreur = Verification.verifierReglesConstructeur(classe.getDeclaration(), visibilite);
+		if ( erreur != null ) return erreur;
 
 		constructeur.setVisibilite( visibilite );
 
@@ -521,7 +567,7 @@ public class Controleur
 	}
 
 	// "a : int, b : String"  ->  liste de Variable
-	public static ArrayList<Variable> lireParametres(String texte)
+	public static List<Variable> lireParametres(String texte)
 	{
 		ArrayList<Variable> parametres = new ArrayList<Variable>();
 
@@ -541,7 +587,7 @@ public class Controleur
 	}
 
 	// liste de Variable  ->  "a : int, b : String"
-	public static String texteParametres(ArrayList<Variable> parametres)
+	public static String texteParametres(List<Variable> parametres)
 	{
 		String texte = "";
 
