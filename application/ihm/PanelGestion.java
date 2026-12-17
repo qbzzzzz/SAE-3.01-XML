@@ -37,15 +37,10 @@ public class PanelGestion extends JPanel implements ActionListener
 	private final JMenuItem itemManuelUtil;
 	private final JMenuItem itemManuelProg;
 
-<<<<<<< HEAD
 	private JToggleButton btnLecture;   // active / desactive le mode lecture seule
 
 	private JButton   btnAnnuler;
 	private JButton   btnRetablir;
-=======
-	private final JButton   btnAnnuler;
-	private final JButton   btnRetablir;
->>>>>>> 7250bf75d2f5625cb7b715d1c851a2455ecf03c9
 
 	private final FrameApplication frmAppli;
 
