@@ -913,13 +913,21 @@ public class PanelDiagramme extends JPanel
 				if ( type == null ) frm.selectionner(FrameApplication.CLASSE, i, -1);
 				else frm.selectionner(type, i, j);
 
+<<<<<<< HEAD
 				if ( !frm.isLectureSeule() )   // en lecture seule : selection possible, deplacement non
+=======
+				if ( !frm.isLectureSeule() )
+>>>>>>> f1b5947 (Recuperation de mes modifs)
 				{
 					diagramme.classeDeplacee = classe;
 					diagramme.decalageX = p.x - classe.getX();
 					diagramme.decalageY = p.y - classe.getY();
 					diagramme.aBouge = false;
 				}
+<<<<<<< HEAD
+=======
+				
+>>>>>>> f1b5947 (Recuperation de mes modifs)
 				return;
 			}
 
