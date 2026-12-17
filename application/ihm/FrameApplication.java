@@ -7,6 +7,7 @@ import application.metier.architecture_donnees.enums.*;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Frame;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -20,27 +21,15 @@ import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
+import javax.swing.WindowConstants;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 
-/*
- * Fenetre principale.
- *   NORD   : menus (PanelGestion)
- *   OUEST  : boutons du diagramme, proprietes du composant selectionne,
- *            options d'affichage (panelOutils, qui contient PanelFormulaire)
- *   CENTRE : Cadre Graphique (PanelDiagramme)
- *   EST    : arborescence (PanelArborescence)
- *
- * Le Cadre Parametrage, c'est l'arborescence + les proprietes.
- *
- * La fenetre garde le composant selectionne (M1) et previent tous les panneaux
- * quand il change : c'est ce qui synchronise les deux cadres (L5).
- */
 public class FrameApplication extends JFrame
 {
-	/*=====================*/
+	/*======================*/
 	/*===== CONSTANTES =====*/
-	/*=====================*/
+	/*======================*/
 	public static final String CLASSE       = "classe";
 	public static final String ATTRIBUT     = "attribut";
 	public static final String CONSTANTE    = "constante";
@@ -53,21 +42,19 @@ public class FrameApplication extends JFrame
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private Controleur        ctrl;
+	private final Controleur        ctrl;
 
-	private PanelOutils       panelOutils;
-	private PanelDiagramme    panelDiagramme;
-	private JScrollPane       scrollDiagramme;
-	private PanelArborescence panelArborescence;
-	private PanelFormulaire   panelFormulaire;
-	private JLabel            lblEtat;          // barre d'etat : messages et erreurs
+	private final PanelOutils       panelOutils;
+	private final PanelDiagramme    panelDiagramme;
+	private final JScrollPane       scrollDiagramme;
+	private final PanelArborescence panelArborescence;
+	private final PanelFormulaire   panelFormulaire;
+	private final JLabel            lblEtat;          // barre d'etat : messages et erreurs
 
-	// Selection (M1) : type de composant + indice de la classe (i) + indice du membre (j)
 	private String typeSel;
 	private int    iSel;
 	private int    jSel;
 
-	// L3 : options d'affichage generales (cases a cocher du panneau de gauche)
 	private boolean afficherAttributs;
 	private boolean afficherMethodes;
 	private boolean afficherNomsLiens;
@@ -95,7 +82,7 @@ public class FrameApplication extends JFrame
 		this.setLocationRelativeTo( null );
 
 		// On demande confirmation avant de quitter s'il y a des modifications
-		this.setDefaultCloseOperation( JFrame.DO_NOTHING_ON_CLOSE );
+		this.setDefaultCloseOperation( WindowConstants.DO_NOTHING_ON_CLOSE );
 		this.addWindowListener( new GestionFermeture() );
 
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
@@ -127,7 +114,7 @@ public class FrameApplication extends JFrame
 
 		/*===== AFFICHAGE =====*/
 		this.majProjet();
-		this.setExtendedState( JFrame.MAXIMIZED_BOTH );
+		this.setExtendedState( Frame.MAXIMIZED_BOTH );
 		this.setVisible( true );
 	}
 
