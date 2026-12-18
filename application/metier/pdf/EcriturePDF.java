@@ -2,12 +2,15 @@ package application.metier.pdf;
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Locale;
 
 
 /*
- * S3 : ecrit un fichier PDF d'une seule page qui contient une image JPEG
- * (la capture du diagramme). Aucune librairie n'est necessaire.
+ * Écrit un PDF d'une page contenant la capture du diagramme au format JPEG,
+ * sans utiliser de bibliothèque externe.
  *
  * Un PDF est une suite d'"objets" numerotes :
  *   1 : le catalogue      2 : la liste des pages      3 : la page
@@ -16,11 +19,13 @@ import java.util.ArrayList;
  */
 public class EcriturePDF
 {
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private ByteArrayOutputStream contenu;
-	private ArrayList<Integer>    lstPositions;   // position de chaque objet dans le fichier
+	private final ByteArrayOutputStream contenu;
+	private final ArrayList<Integer>    lstPositions;   // position de chaque objet dans le fichier
 
 
 	/*========================*/
@@ -36,7 +41,6 @@ public class EcriturePDF
 	/*===================*/
 	/*===== ECRIRE =====*/
 	/*===================*/
-
 	// jpeg            : les octets de l'image
 	// largeurImage... : la taille de l'image en pixels
 	// largeurPage...  : la taille de la page en points (1 point = 1/72 de pouce)
@@ -44,6 +48,14 @@ public class EcriturePDF
 	public String ecrire(byte[] jpeg, int largeurImage, int hauteurImage,
 	                     int largeurPage, int hauteurPage, String fichier)
 	{
+		if (jpeg == null || jpeg.length == 0) return "L'image JPEG est vide";
+		if (largeurImage <= 0 || hauteurImage <= 0 || largeurPage <= 0 || hauteurPage <= 0)
+			return "Les dimensions du PDF doivent etre positives";
+		if (fichier == null || fichier.trim().isEmpty()) return "Le chemin du fichier est obligatoire";
+
+		this.contenu.reset();
+		this.lstPositions.clear();
+
 		this.ecrireTexte("%PDF-1.4\n");
 
 		// 1 : catalogue
@@ -80,21 +92,18 @@ public class EcriturePDF
 		this.ecrireTexte("0000000000 65535 f \n");
 
 		for ( int position : this.lstPositions )
-			this.ecrireTexte( String.format("%010d 00000 n \n", position) );
+			this.ecrireTexte( String.format(Locale.ROOT, "%010d 00000 n %n", position) );
 
 		this.ecrireTexte("trailer\n<< /Size " + (this.lstPositions.size() + 1) + " /Root 1 0 R >>\n");
 		this.ecrireTexte("startxref\n" + positionXref + "\n%%EOF\n");
 
 		// Ecriture du fichier
-		try
+		try (FileOutputStream sortie = new FileOutputStream(fichier))
 		{
-			FileOutputStream sortie = new FileOutputStream(fichier);
 			sortie.write( this.contenu.toByteArray() );
-			sortie.close();
-
 			return null;
 		}
-		catch (Exception e)
+		catch (IOException e)
 		{
 			return "Ecriture impossible : " + e.getMessage();
 		}
@@ -104,7 +113,6 @@ public class EcriturePDF
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/
 	/*============================*/
-
 	// Note la position du nouvel objet et ecrit son en-tete "n 0 obj"
 	private void debutObjet()
 	{
@@ -114,7 +122,7 @@ public class EcriturePDF
 
 	private void ecrireTexte(String texte)
 	{
-		byte[] octets = texte.getBytes();
+		byte[] octets = texte.getBytes(StandardCharsets.US_ASCII);
 		this.contenu.write(octets, 0, octets.length);
 	}
 }

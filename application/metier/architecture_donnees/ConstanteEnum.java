@@ -5,6 +5,8 @@ import java.util.List;
 
 public class ConstanteEnum
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private       String            nom;
 	private final ArrayList<String> lstString;

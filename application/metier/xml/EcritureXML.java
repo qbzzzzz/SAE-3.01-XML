@@ -1,6 +1,7 @@
 package application.metier.xml;
 
 import java.io.FileOutputStream;
+import java.io.IOException;
 
 import org.jdom2.DocType;
 import org.jdom2.Document;
@@ -12,15 +13,22 @@ import application.metier.architecture_donnees.*;
 
 
 /*
- * S1 / S2 : ecriture d'un Projet dans un fichier XML qui respecte la DTD.
+ * Écrit un projet dans un fichier XML conforme à la DTD.
  * C'est l'inverse de LectureXML : ce qui est lu est reecrit de la meme facon.
  */
 public class EcritureXML
 {
+	private static final String ATTR_VISIBILITE = "visibilite";
+	private static final String BALISE_STEREOTYPE = "stereotype";
+	private static final String BALISE_PROPRIETE = "propriete";
+	private static final String PROPRIETE_STATIC = "static";
+
+	private EcritureXML() {}
+
+
 	/*=====================*/
 	/*===== ECRITURE =====*/
 	/*=====================*/
-
 	// Retourne null si tout va bien, sinon le message d'erreur
 	public static String ecrire(Projet projet, String fichier)
 	{
@@ -38,28 +46,26 @@ public class EcritureXML
 		{
 			XMLOutputter sortie = new XMLOutputter(Format.getPrettyFormat());
 
-			FileOutputStream fichierSortie = new FileOutputStream(fichier);
-			sortie.output(document, fichierSortie);
-			fichierSortie.close();
+			try (FileOutputStream fichierSortie = new FileOutputStream(fichier))
+			{
+				sortie.output(document, fichierSortie);
+			}
 
 			return null;
 		}
-		catch (Exception e)
+		catch (IOException e)
 		{
 			return "Ecriture impossible : " + e.getMessage();
 		}
 	}
 
-
-	/*-----------*/
-	/*  Classe   */
-	/*-----------*/
+	/*===== CLASSE =====*/
 	private static Element creerClasse(Classe classe)
 	{
 		Element eClasse = new Element("classe");
 
 		eClasse.setAttribute("nom",        classe.getNom());
-		eClasse.setAttribute("visibilite", classe.getVisibilite().getValeur());
+		eClasse.setAttribute(EcritureXML.ATTR_VISIBILITE, classe.getVisibilite().getValeur());
 
 		if (classe.getPosX() >= 0 && classe.getPosY() >= 0)
 		{
@@ -67,31 +73,31 @@ public class EcritureXML
 			eClasse.setAttribute("position_y", "" + classe.getPosY());
 		}
 
-		// L3 : on n'ecrit que ce qui differe de la valeur par defaut ("oui")
+		// N'ecrit que les options qui different de la valeur par defaut.
 		if (!classe.getAfficherAttributs()) eClasse.setAttribute("affiche_attributs", "non");
 		if (!classe.getAfficherMethodes())  eClasse.setAttribute("affiche_methodes",  "non");
 
-		// 1) stereotypes et proprietes
+		/*===== STEREOTYPES ET PROPRIETES =====*/
 		for (String stereotype : classe.getStereotypes())
-			eClasse.addContent( EcritureXML.creerTexte("stereotype", stereotype) );
+			eClasse.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_STEREOTYPE, stereotype) );
 
-		if (classe.estAbstract())             eClasse.addContent( EcritureXML.creerTexte("propriete", "abstract") );
-		if (classe.estStatic())               eClasse.addContent( EcritureXML.creerTexte("propriete", "static") );
-		if (classe.estFinal())                eClasse.addContent( EcritureXML.creerTexte("propriete", "leaf") );
+		if (classe.estAbstract())             eClasse.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "abstract") );
+		if (classe.estStatic())               eClasse.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, EcritureXML.PROPRIETE_STATIC) );
+		if (classe.estFinal())                eClasse.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "leaf") );
 
 		for (String propriete : classe.getProprietes())
-			eClasse.addContent( EcritureXML.creerTexte("propriete", propriete) );
+			eClasse.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, propriete) );
 
-		// 2) attributs (les constantes d'une enum d'abord)
+		/*===== ATTRIBUTS ET CONSTANTES =====*/
 		for (ConstanteEnum constante : classe.getConstantesEnum())
 		{
 			Element eAttribut = new Element("attribut");
 
 			eAttribut.setAttribute("nom",        constante.getNom());
 			eAttribut.setAttribute("type",       classe.getNom());
-			eAttribut.setAttribute("visibilite", "public");
-			eAttribut.addContent( EcritureXML.creerTexte("propriete", "static") );
-			eAttribut.addContent( EcritureXML.creerTexte("propriete", "frozen") );
+			eAttribut.setAttribute(EcritureXML.ATTR_VISIBILITE, "public");
+			eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, EcritureXML.PROPRIETE_STATIC) );
+			eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "frozen") );
 
 			eClasse.addContent( eAttribut );
 		}
@@ -99,13 +105,13 @@ public class EcritureXML
 		for (Attribut attribut : classe.getAttributs())
 			eClasse.addContent( EcritureXML.creerAttribut(attribut) );
 
-		// 3) methodes (les constructeurs sont des methodes qui portent le nom de la classe)
+		/*===== CONSTRUCTEURS ET METHODES =====*/
 		for (Constructeur constructeur : classe.getConstructeurs())
 		{
 			Element eMethode = new Element("methode");
 
 			eMethode.setAttribute("nom",        classe.getNom());
-			eMethode.setAttribute("visibilite", constructeur.getVisibilite().getValeur());
+			eMethode.setAttribute(EcritureXML.ATTR_VISIBILITE, constructeur.getVisibilite().getValeur());
 
 			if (constructeur.getParametres().size() > 0)
 				eMethode.setAttribute("parametre", EcritureXML.texteParametres(constructeur));
@@ -119,17 +125,14 @@ public class EcritureXML
 		return eClasse;
 	}
 
-
-	/*------------*/
-	/*  Attribut  */
-	/*------------*/
+	/*===== ATTRIBUT =====*/
 	private static Element creerAttribut(Attribut attribut)
 	{
 		Element eAttribut = new Element("attribut");
 
 		eAttribut.setAttribute("nom",        attribut.getNom());
 		eAttribut.setAttribute("type",       attribut.getType());
-		eAttribut.setAttribute("visibilite", attribut.getVisibilite().getValeur());
+		eAttribut.setAttribute(EcritureXML.ATTR_VISIBILITE, attribut.getVisibilite().getValeur());
 
 		if (!attribut.getMultiplicite().equals("1"))
 			eAttribut.setAttribute("multiplicite", attribut.getMultiplicite());
@@ -138,28 +141,25 @@ public class EcritureXML
 			eAttribut.setAttribute("affiche", "non");
 
 		for (String stereotype : attribut.getStereotypes())
-			eAttribut.addContent( EcritureXML.creerTexte("stereotype", stereotype) );
+			eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_STEREOTYPE, stereotype) );
 
-		if (attribut.estStatic())   eAttribut.addContent( EcritureXML.creerTexte("propriete", "static") );
-		if (attribut.estFinal())    eAttribut.addContent( EcritureXML.creerTexte("propriete", "frozen") );
+		if (attribut.estStatic())   eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, EcritureXML.PROPRIETE_STATIC) );
+		if (attribut.estFinal())    eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "frozen") );
 
 		for (String propriete : attribut.getProprietes())
-			eAttribut.addContent( EcritureXML.creerTexte("propriete", propriete) );
+			eAttribut.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, propriete) );
 
 		return eAttribut;
 	}
 
-
-	/*-----------*/
-	/*  Methode  */
-	/*-----------*/
+	/*===== METHODE =====*/
 	private static Element creerMethode(Methode methode)
 	{
 		Element eMethode = new Element("methode");
 
 		eMethode.setAttribute("nom",        methode.getNom());
 		eMethode.setAttribute("type",       methode.getTypeRetour());
-		eMethode.setAttribute("visibilite", methode.getVisibilite().getValeur());
+		eMethode.setAttribute(EcritureXML.ATTR_VISIBILITE, methode.getVisibilite().getValeur());
 
 		if (methode.getParametres().size() > 0)
 			eMethode.setAttribute("parametre", EcritureXML.texteParametres(methode));
@@ -171,22 +171,19 @@ public class EcritureXML
 			eMethode.setAttribute("affiche", "non");
 
 		for (String stereotype : methode.getStereotypes())
-			eMethode.addContent( EcritureXML.creerTexte("stereotype", stereotype) );
+			eMethode.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_STEREOTYPE, stereotype) );
 
-		if (methode.estAbstract()) eMethode.addContent( EcritureXML.creerTexte("propriete", "abstract") );
-		if (methode.estStatic())   eMethode.addContent( EcritureXML.creerTexte("propriete", "static") );
-		if (methode.estFinal())    eMethode.addContent( EcritureXML.creerTexte("propriete", "leaf") );
+		if (methode.estAbstract()) eMethode.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "abstract") );
+		if (methode.estStatic())   eMethode.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, EcritureXML.PROPRIETE_STATIC) );
+		if (methode.estFinal())    eMethode.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, "leaf") );
 
 		for (String propriete : methode.getProprietes())
-			eMethode.addContent( EcritureXML.creerTexte("propriete", propriete) );
+			eMethode.addContent( EcritureXML.creerTexte(EcritureXML.BALISE_PROPRIETE, propriete) );
 
 		return eMethode;
 	}
 
-
-	/*------------*/
-	/*  Relation  */
-	/*------------*/
+	/*===== RELATION =====*/
 	private static Element creerRelation(Relation relation)
 	{
 		Element eRelation = new Element("relation");
@@ -219,10 +216,7 @@ public class EcritureXML
 		return eRelation;
 	}
 
-
-	/*----------*/
-	/*  Outils  */
-	/*----------*/
+	/*===== OUTILS =====*/
 	// <balise>texte</balise>
 	private static Element creerTexte(String balise, String texte)
 	{
@@ -234,16 +228,16 @@ public class EcritureXML
 	// "a : int, b : String" (meme format que dans le fichier XML)
 	private static String texteParametres(MembreExecutable membre)
 	{
-		String texte = "";
+		StringBuilder texte = new StringBuilder();
 
 		for (int i = 0; i < membre.getParametres().size(); i++)
 		{
 			Variable parametre = membre.getParametres().get(i);
 
-			if (i > 0) texte += ", ";
-			texte += parametre.getNom() + " : " + parametre.getType();
+			if (i > 0) texte.append(", ");
+			texte.append(parametre.getNom()).append(" : ").append(parametre.getType());
 		}
 
-		return texte;
+		return texte.toString();
 	}
 }

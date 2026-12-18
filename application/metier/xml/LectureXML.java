@@ -3,7 +3,10 @@ package application.metier.xml;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+import javax.xml.XMLConstants;
 import org.jdom2.Document;
 import org.jdom2.Element;
 import org.jdom2.input.SAXBuilder;
@@ -14,32 +17,36 @@ import application.metier.architecture_donnees.enums.*;
 
 
 /*
- * L1 : lecture d'un fichier XML qui respecte la DTD (diagramme, classe, attribut,
- * methode, stereotype, propriete, relation).
+ * Lit un fichier XML conforme à la DTD : diagramme, classes, attributs, méthodes,
+ * stéréotypes, propriétés et relations.
  *
  * Proprietes reconnues (le reste est garde tel quel pour etre reecrit) :
  *   classe   : abstract, static, leaf
  *   attribut : static, frozen
  *   methode  : abstract, static, leaf
  *
- * L3 : l'option d'affichage est lue dans les attributs XML (DTD V4)
+ * Les options d'affichage sont lues dans les attributs XML (DTD V4) :
  *   classe   : affiche_attributs="non", affiche_methodes="non"
  *   attribut, methode : affiche="non"
  */
 public class LectureXML
 {
-	/*=====================*/
-	/*===== ATTRIBUTS =====*/
-	/*=====================*/
+	private static final Logger LOGGER = Logger.getLogger(LectureXML.class.getName());
+
+	private static final String BALISE_STEREOTYPE = "stereotype";
+	private static final String BALISE_PROPRIETE = "propriete";
+	private static final String PROPRIETE_STATIC = "static";
+	private static final String PREFIXE_ERREUR_CLASSE = "Classe \"";
+	private static final String SEPARATEUR_ERREUR_CLASSE = "\" : ";
+
+	// Donnees lues
 	private ArrayList<Classe>   lstClasses;
 	private ArrayList<Relation> lstRelations;
 
 	private String erreur;     // null si la lecture s'est bien passee
 
 
-	/*========================*/
-	/*===== CONSTRUCTEUR =====*/
-	/*========================*/
+	// Lecture du fichier
 	public LectureXML(String fichier)
 	{
 		this.lstClasses   = new ArrayList<Classe>();
@@ -50,8 +57,11 @@ public class LectureXML
 		{
 			SAXBuilder sxb = new SAXBuilder();
 
-			// On ne va pas chercher le fichier .dtd : le XML est suppose valide (P2)
+			// Le fichier XML est lu sans charger sa DTD externe.
+			sxb.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 			sxb.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+			sxb.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			sxb.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 
 			Document document = sxb.build(new File(fichier));
 			Element  racine   = document.getRootElement();
@@ -74,163 +84,234 @@ public class LectureXML
 	}
 
 
-	/*===================*/
-	/*===== GETTERS =====*/
-	/*===================*/
+	// Resultats de la lecture
 	public List<Classe>   getClasses()   { return this.lstClasses;   }
 	public List<Relation> getRelations() { return this.lstRelations; }
 	public String              getErreur()    { return this.erreur;       }
 
 
-	/*-----------*/
-	/*  Classes  */
-	/*-----------*/
+	// Classes
 	private void lireClasses(Element racine)
 	{
 		for (Element eClasse : racine.getChildren("classe"))
 		{
-			String nom = eClasse.getAttributeValue("nom");
+			Classe classe = this.lireClasse(eClasse);
+			if (classe == null) return;
+			this.lstClasses.add(classe);
+		}
+	}
 
-			Classe c = new Classe(nom,
-			                      this.lireVisibilite(eClasse, Visibilite.PUBLIC),
-			                      Declaration.CLASS,
-			                      false, false, false);
+	private Classe lireClasse(Element eClasse)
+	{
+		String nom = eClasse.getAttributeValue("nom");
+		String erreurNom = this.verifierNomClasse(nom);
+		if (erreurNom != null)
+		{
+			this.erreur = erreurNom;
+			return null;
+		}
 
-			ArrayList<String> stereotypes = new ArrayList<String>();
-			for (Element eStereotype : eClasse.getChildren("stereotype"))
-				stereotypes.add( eStereotype.getText().trim() );
+		Classe classe = new Classe(nom, this.lireVisibilite(eClasse, Visibilite.PUBLIC),
+		                           Declaration.CLASS, false, false, false);
+		List<String> stereotypes = this.lireStereotypes(eClasse);
+		String erreurStereotypes = Verification.verifierStereotypesClasse(String.join(", ", stereotypes));
 
-			String erreur = Verification.verifierStereotypesClasse(String.join(", ", stereotypes));
-			if ( erreur != null )
-			{
-				this.erreur = "Classe \"" + nom + "\" : " + erreur;
-				return;
-			}
+		if (erreurStereotypes != null)
+		{
+			this.erreur = this.formaterErreurClasse(nom, erreurStereotypes);
+			return null;
+		}
 
-			// Position (x, y) : -1 si elle n'est pas donnee
-			c.setPosX( this.lireEntier(eClasse, "position_x") );
-			c.setPosY( this.lireEntier(eClasse, "position_y") );
+		classe.setPosX(this.lireEntier(eClasse, "position_x"));
+		classe.setPosY(this.lireEntier(eClasse, "position_y"));
+		classe.setAfficherAttributs(this.lireOuiNon(eClasse, "affiche_attributs"));
+		classe.setAfficherMethodes(this.lireOuiNon(eClasse, "affiche_methodes"));
 
-			// L3 : affichage des compartiments
-			c.setAfficherAttributs( this.lireOuiNon(eClasse, "affiche_attributs") );
-			c.setAfficherMethodes ( this.lireOuiNon(eClasse, "affiche_methodes")  );
+		for (String stereotype : stereotypes)
+			classe.ajouterStereotype(stereotype);
 
-			// Tous les stereotypes : interface, enumeration, ...
-			for (String stereotype : stereotypes)
-				c.ajouterStereotype( stereotype );
+		this.lireProprietesClasse(eClasse, classe);
+		String erreurMembres = this.lireAttributs(eClasse, classe);
+		if (erreurMembres == null) erreurMembres = this.lireMethodes(eClasse, classe);
+		if (erreurMembres != null)
+		{
+			this.erreur = this.formaterErreurClasse(nom, erreurMembres);
+			return null;
+		}
 
-			// Les proprietes
-			for (Element ePropriete : eClasse.getChildren("propriete"))
-			{
-				String propriete = ePropriete.getText().trim();
+		String erreurRegles = Verification.verifierReglesClasse(
+			classe, classe.getDeclaration(), classe.getNom(), classe.estAbstract(), classe.estFinal());
+		if (erreurRegles != null)
+		{
+			this.erreur = this.formaterErreurClasse(nom, erreurRegles);
+			return null;
+		}
 
-				if      (propriete.equals("abstract"))          c.setEstAbstract(true);
-				else if (propriete.equals("static"))            c.setEstStatic(true);
-				else if (propriete.equals("leaf"))              c.setEstFinal(true);      // {leaf} = final
-				else                                            c.getProprietes().add(propriete);
-			}
+		return classe;
+	}
 
-			this.lireAttributs(eClasse, c);
-			this.lireMethodes (eClasse, c);
+	private String formaterErreurClasse(String nom, String message)
+	{
+		return LectureXML.PREFIXE_ERREUR_CLASSE + nom + LectureXML.SEPARATEUR_ERREUR_CLASSE + message;
+	}
 
-			erreur = Verification.verifierReglesClasse(
-				c, c.getDeclaration(), c.getNom(), c.estAbstract(), c.estFinal() );
-			if ( erreur != null )
-			{
-				this.erreur = "Classe \"" + nom + "\" : " + erreur;
-				return;
-			}
+	private String verifierNomClasse(String nom)
+	{
+		if (nom == null || nom.trim().isEmpty())
+			return "Le nom de la classe est obligatoire";
+		if (!Verification.estIdentifiant(nom))
+			return "Le nom de classe \"" + nom + "\" n'est pas valide";
+		if (this.chercherClasse(nom) != null)
+			return "Une classe s'appelle deja " + nom;
+		return null;
+	}
 
-			this.lstClasses.add(c);
+	private List<String> lireStereotypes(Element eClasse)
+	{
+		ArrayList<String> stereotypes = new ArrayList<String>();
+		for (Element eStereotype : eClasse.getChildren(LectureXML.BALISE_STEREOTYPE))
+			stereotypes.add(eStereotype.getText().trim());
+		return stereotypes;
+	}
+
+	private void lireProprietesClasse(Element eClasse, Classe classe)
+	{
+		for (Element ePropriete : eClasse.getChildren(LectureXML.BALISE_PROPRIETE))
+		{
+			String propriete = ePropriete.getText().trim();
+
+			if ("abstract".equals(propriete))                 classe.setEstAbstract(true);
+			else if (LectureXML.PROPRIETE_STATIC.equals(propriete)) classe.setEstStatic(true);
+			else if ("leaf".equals(propriete))                 classe.setEstFinal(true);
+			else                                                classe.getProprietes().add(propriete);
 		}
 	}
 
 
-	/*-------------*/
-	/*  Attributs  */
-	/*-------------*/
-	private void lireAttributs(Element eClasse, Classe c)
+	// Attributs
+	private String lireAttributs(Element eClasse, Classe c)
 	{
 		for (Element eAttribut : eClasse.getChildren("attribut"))
 		{
-			String nom  = eAttribut.getAttributeValue("nom");
-			String type = eAttribut.getAttributeValue("type", "");
+			String messageErreur = this.lireAttribut(eAttribut, c);
+			if (messageErreur != null) return messageErreur;
+		}
+		return null;
+	}
 
-			// Dans une enum, les attributs du type de l'enum sont ses constantes
-			if (c.getDeclaration() == Declaration.ENUM && type.equals(c.getNom()))
-			{
-				c.getConstantesEnum().add(new ConstanteEnum(nom));
-				continue;
-			}
+	private String lireAttribut(Element eAttribut, Classe classe)
+	{
+		String nom = eAttribut.getAttributeValue("nom");
+		String type = eAttribut.getAttributeValue("type", "");
+		String multiplicite = eAttribut.getAttributeValue("multiplicite", "1");
 
-			Attribut a = new Attribut(new Variable(nom, type),
-			                          this.lireVisibilite(eAttribut, Visibilite.PRIVATE),
-			                          false,
-			                          false);
+		if (classe.getDeclaration() == Declaration.ENUM && type.equals(classe.getNom()))
+			return this.lireConstanteEnum(classe, nom);
 
-			a.setMultiplicite( eAttribut.getAttributeValue("multiplicite", "1") );
-			a.setEstAffiche  ( this.lireOuiNon(eAttribut, "affiche") );
+		String messageErreur = Verification.verifierAttribut(classe, nom, type, multiplicite, null);
+		if (messageErreur != null) return messageErreur;
 
-			for (Element eStereotype : eAttribut.getChildren("stereotype"))
-				a.ajouterStereotype( eStereotype.getText().trim() );
+		Attribut attribut = new Attribut(
+			new Variable(nom, type), this.lireVisibilite(eAttribut, Visibilite.PRIVATE), false, false);
+		attribut.setMultiplicite(multiplicite);
+		attribut.setEstAffiche(this.lireOuiNon(eAttribut, "affiche"));
+		this.lireProprietesAttribut(eAttribut, attribut);
 
-			for (Element ePropriete : eAttribut.getChildren("propriete"))
-			{
-				String propriete = ePropriete.getText().trim();
+		messageErreur = Verification.verifierReglesAttribut(
+			classe.getDeclaration(), attribut.getVisibilite(), attribut.estStatic(), attribut.estFinal());
+		if (messageErreur != null) return messageErreur;
 
-				if      (propriete.equals("static")) a.setEstStatic(true);
-				else if (propriete.equals("frozen")) a.setEstFinal(true);     // {frozen} = final
-				else                                 a.getProprietes().add(propriete);
-			}
+		classe.getAttributs().add(attribut);
+		return null;
+	}
 
-			c.getAttributs().add(a);
+	private String lireConstanteEnum(Classe classe, String nom)
+	{
+		if (!Verification.estIdentifiant(nom))
+			return "Le nom de la constante \"" + nom + "\" n'est pas valide";
+		for (ConstanteEnum constante : classe.getConstantesEnum())
+			if (constante.getNom().equals(nom))
+				return "La constante " + nom + " existe deja";
+		classe.getConstantesEnum().add(new ConstanteEnum(nom));
+		return null;
+	}
+
+	private void lireProprietesAttribut(Element eAttribut, Attribut attribut)
+	{
+		for (Element eStereotype : eAttribut.getChildren(LectureXML.BALISE_STEREOTYPE))
+			attribut.ajouterStereotype(eStereotype.getText().trim());
+
+		for (Element ePropriete : eAttribut.getChildren(LectureXML.BALISE_PROPRIETE))
+		{
+			String propriete = ePropriete.getText().trim();
+			if (LectureXML.PROPRIETE_STATIC.equals(propriete)) attribut.setEstStatic(true);
+			else if ("frozen".equals(propriete)) attribut.setEstFinal(true);
+			else attribut.getProprietes().add(propriete);
 		}
 	}
 
 
-	/*------------*/
-	/*  Methodes  */
-	/*------------*/
-	private void lireMethodes(Element eClasse, Classe c)
+	// Methodes et constructeurs
+	private String lireMethodes(Element eClasse, Classe c)
 	{
 		for (Element eMethode : eClasse.getChildren("methode"))
 		{
-			String nom  = eMethode.getAttributeValue("nom");
-			String type = eMethode.getAttributeValue("type", "void");
+			String messageErreur = this.lireMethode(eMethode, c);
+			if (messageErreur != null) return messageErreur;
+		}
+		return null;
+	}
 
-			// Une methode qui porte le nom de la classe est un constructeur
-			if (nom.equals(c.getNom()))
-			{
-				Constructeur constructeur = new Constructeur(nom,
-				                                             this.lireVisibilite(eMethode, Visibilite.PUBLIC),
-				                                             this.lireParametres(eMethode));
-				c.getConstructeurs().add(constructeur);
-				continue;
-			}
+	private String lireMethode(Element eMethode, Classe classe)
+	{
+		String nom = eMethode.getAttributeValue("nom");
+		String type = eMethode.getAttributeValue("type", "void");
+		String parametres = eMethode.getAttributeValue("parametre", "");
 
-			Methode m = new Methode(nom,
-			                        this.lireVisibilite(eMethode, Visibilite.PUBLIC),
-			                        this.lireParametres(eMethode),
-			                        type,
-			                        false, false, false);
+		if (classe.getNom().equals(nom))
+			return this.lireConstructeur(eMethode, classe, nom, parametres);
 
-			m.setMultiplicite( eMethode.getAttributeValue("multiplicite", "1") );
-			m.setEstAffiche  ( this.lireOuiNon(eMethode, "affiche") );
+		String messageErreur = Verification.verifierMethode(nom, type, parametres);
+		if (messageErreur != null) return messageErreur;
 
-			for (Element eStereotype : eMethode.getChildren("stereotype"))
-				m.ajouterStereotype( eStereotype.getText().trim() );
+		Methode methode = new Methode(nom,
+		                              this.lireVisibilite(eMethode, Visibilite.PUBLIC),
+		                              this.lireParametres(eMethode), type, false, false, false);
+		methode.setMultiplicite(eMethode.getAttributeValue("multiplicite", "1"));
+		methode.setEstAffiche(this.lireOuiNon(eMethode, "affiche"));
+		this.lireProprietesMethode(eMethode, methode);
 
-			for (Element ePropriete : eMethode.getChildren("propriete"))
-			{
-				String propriete = ePropriete.getText().trim();
+		messageErreur = Verification.verifierReglesMethode(
+			classe.getDeclaration(), classe.getNom(), nom, methode.getVisibilite(),
+			methode.estStatic(), methode.estAbstract(), methode.estFinal());
+		if (messageErreur != null) return messageErreur;
 
-				if      (propriete.equals("abstract")) m.setEstAbstract(true);
-				else if (propriete.equals("static"))   m.setEstStatic(true);
-				else if (propriete.equals("leaf"))     m.setEstFinal(true);
-				else                                   m.getProprietes().add(propriete);
-			}
+		classe.getMethodes().add(methode);
+		return null;
+	}
 
-			c.getMethodes().add(m);
+	private String lireConstructeur(Element eMethode, Classe classe, String nom, String parametres)
+	{
+		String messageErreur = Verification.verifierParametres(parametres);
+		if (messageErreur != null) return messageErreur;
+
+		classe.getConstructeurs().add(new Constructeur(
+			nom, this.lireVisibilite(eMethode, Visibilite.PUBLIC), this.lireParametres(eMethode)));
+		return null;
+	}
+
+	private void lireProprietesMethode(Element eMethode, Methode methode)
+	{
+		for (Element eStereotype : eMethode.getChildren(LectureXML.BALISE_STEREOTYPE))
+			methode.ajouterStereotype(eStereotype.getText().trim());
+
+		for (Element ePropriete : eMethode.getChildren(LectureXML.BALISE_PROPRIETE))
+		{
+			String propriete = ePropriete.getText().trim();
+			if ("abstract".equals(propriete)) methode.setEstAbstract(true);
+			else if (LectureXML.PROPRIETE_STATIC.equals(propriete)) methode.setEstStatic(true);
+			else if ("leaf".equals(propriete)) methode.setEstFinal(true);
+			else methode.getProprietes().add(propriete);
 		}
 	}
 
@@ -243,9 +324,9 @@ public class LectureXML
 		if (texte == null || texte.trim().isEmpty())
 			return parametres;
 
-		for (String param : texte.split(","))
+		for (String param : Verification.separerParametres(texte))
 		{
-			String[] morceaux = param.split(":");
+			String[] morceaux = param.split(":", -1);
 
 			String nomParam  = morceaux[0].trim();
 			String typeParam = "";
@@ -259,12 +340,11 @@ public class LectureXML
 	}
 
 
-	/*-------------*/
-	/*  Relations  */
-	/*-------------*/
+	// Relations
 	// A appeler APRES lireClasses, sinon les classes n'existent pas encore
 	private void lireRelations(Element racine)
 	{
+		Projet projetCourant = new Projet(this.lstClasses, this.lstRelations);
 		for (Element eRelation : racine.getChildren("relation"))
 		{
 			String nom     = eRelation.getAttributeValue("nom", "");
@@ -278,7 +358,8 @@ public class LectureXML
 
 			if (typeRelation == null || cDepart == null || cArrivee == null)
 			{
-				System.out.println("Relation ignoree : " + type + " " + depart + " -> " + arrivee);
+				LectureXML.LOGGER.log(Level.WARNING, "Relation ignoree : {0} {1} -> {2}",
+				                      new Object[] { type, depart, arrivee });
 				continue;
 			}
 
@@ -294,16 +375,30 @@ public class LectureXML
 			// classe-association (null si absente ou introuvable)
 			String association = eRelation.getAttributeValue("classe_association");
 			if (association != null)
-				r.setClasseAssociation( this.chercherClasse(association) );
+			{
+				Classe classeAssociation = this.chercherClasse(association);
+				if (classeAssociation == null)
+				{
+					this.erreur = "Classe-association introuvable : " + association;
+					return;
+				}
+				r.setClasseAssociation(classeAssociation);
+			}
+
+			String erreurRelation = Verification.verifierRelation(projetCourant, r, null);
+			if (erreurRelation != null)
+			{
+				this.erreur = "Relation " + type + " " + depart + " -> " + arrivee + " : " + erreurRelation;
+				return;
+			}
 
 			this.lstRelations.add(r);
+			projetCourant.ajouterRelation(r);
 		}
 	}
 
 
-	/*-----------*/
-	/*  Outils   */
-	/*-----------*/
+	// Outils de lecture
 	// Accepte "public" ou "+", "private" ou "-", "protected" ou "#", "package" ou "~"
 	private Visibilite lireVisibilite(Element e, Visibilite defaut)
 	{

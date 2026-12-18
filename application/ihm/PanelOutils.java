@@ -11,30 +11,30 @@ import javax.swing.*;
 
 
 /*
- * Panneau de gauche, de haut en bas :
- *   1) Diagramme  : boutons d'ajout (A1, A3), suppression, disposition automatique (A4), annuler
- *   2) Proprietes : caracteristiques du composant selectionne (PanelFormulaire, L4 / M4)
- *   3) Affichage  : options d'affichage (PanelAffichage, L3)
+ * Panneau de gauche, de haut en bas : commandes du diagramme, propriétés de l'élément
+ * sélectionné et options d'affichage.
  */
 public class PanelOutils extends JPanel implements ActionListener
 {
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private FrameApplication frmAppli;
+	private final FrameApplication frmAppli;
 
-	private JButton          btnNouvelleClasse;
-	private JButton          btnNouveauLien;
-	private JButton          btnSupprimer;
+	private final JButton    btnNouvelleClasse;
+	private final JButton    btnNouveauLien;
+	private final JButton    btnSupprimer;
 
-	private JButton          boutonCacher;
-	private Dimension        dimBouton;
+	private final JButton    boutonCacher;
+	private final Dimension  dimBouton;
 
-	private JPanel           panelCommun;
+	private final JPanel     panelCommun;
 
-	private JPanel           panelBoutons;
-	private JScrollPane      scrollProprietes;
-	private PanelAffichage   panelAffichage;
+	private final JPanel        panelBoutons;
+	private final JScrollPane   scrollProprietes;
+	private final PanelAffichage panelAffichage;
 
 
 	/*=========================*/
@@ -53,9 +53,7 @@ public class PanelOutils extends JPanel implements ActionListener
 
 		this.setLayout( new BorderLayout() );
 
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
+		/*===== CREATION DES COMPOSANTS =====*/
 		this.panelCommun = new JPanel();
 		this.panelCommun.setLayout( new BorderLayout() );
 
@@ -69,17 +67,15 @@ public class PanelOutils extends JPanel implements ActionListener
 
 		this.panelAffichage = new PanelAffichage(frmAppli);
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
+		/*===== POSITIONNEMENT DES COMPOSANTS =====*/
 		this.panelBoutons.add( this.btnNouvelleClasse );
 		this.panelBoutons.add( this.btnNouveauLien    );
 		this.panelBoutons.add( this.btnSupprimer      );
 
 		// Les proprietes prennent toute la hauteur restante (avec une barre de defilement)
 		this.scrollProprietes = new JScrollPane(panelFormulaire,
-		                                               JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-		                                               JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+		                                               ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
+		                                               ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 		this.scrollProprietes.getVerticalScrollBar().setUnitIncrement( 16 );
 		this.scrollProprietes.setBorder( BorderFactory.createTitledBorder("Propriétés") );
 
@@ -92,9 +88,7 @@ public class PanelOutils extends JPanel implements ActionListener
 		this.add( this.boutonCacher, BorderLayout.EAST   );
 		this.add( this.panelCommun,  BorderLayout.CENTER );
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
+		/*===== ACTIVATION DES COMPOSANTS =====*/
 		this.boutonCacher.addActionListener( this );
 	}
 

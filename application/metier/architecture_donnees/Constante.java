@@ -2,12 +2,13 @@ package application.metier.architecture_donnees;
 
 public class Constante extends Variable
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private String valeur;
 
 
 	/*===== CONSTRUCTEURS =====*/
-
 	public Constante(String nom, String type, String valeur)
 	{
 		super(nom, type);

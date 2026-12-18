@@ -9,9 +9,9 @@ import javax.swing.*;
 
 public class PanelAffichage extends JPanel implements ActionListener
 {
-	/*=====================*/
+
+
 	/*===== ATTRIBUTS =====*/
-	/*=====================*/
 	private final FrameApplication frmAppli;
 
 	private final JCheckBox cbAffichageMultiplicites;
@@ -20,9 +20,7 @@ public class PanelAffichage extends JPanel implements ActionListener
 	private final JCheckBox cbAffichageMethode;
 
 
-	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
-	/*=========================*/
 	public PanelAffichage(FrameApplication frmAppli)
 	{
 		this.frmAppli = frmAppli;
@@ -30,11 +28,6 @@ public class PanelAffichage extends JPanel implements ActionListener
 		this.setLayout( new GridLayout(0, 1, 2, 2) );
 		this.setBorder( BorderFactory.createTitledBorder("Affichage") );
 
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
-
-		// true = cochée au démarrage (tout est affiché par défaut)
 		this.cbAffichageAttributs     = new JCheckBox("Afficher les attributs",     true);
 		this.cbAffichageMethode       = new JCheckBox("Afficher les méthodes",      true);
 		this.cbAffichageNom           = new JCheckBox("Afficher les noms des liens", true);
@@ -47,17 +40,11 @@ public class PanelAffichage extends JPanel implements ActionListener
 		this.cbAffichageNom           .setFont( fontCb );
 		this.cbAffichageMultiplicites .setFont( fontCb );
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
 		this.add( this.cbAffichageAttributs     );
 		this.add( this.cbAffichageMethode       );
 		this.add( this.cbAffichageNom           );
 		this.add( this.cbAffichageMultiplicites );
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
 		this.cbAffichageAttributs     .addActionListener( this );
 		this.cbAffichageMethode       .addActionListener( this );
 		this.cbAffichageNom           .addActionListener( this );
@@ -65,9 +52,7 @@ public class PanelAffichage extends JPanel implements ActionListener
 	}
 
 
-	/*====================*/
 	/*===== METHODES =====*/
-	/*====================*/
 	public void actionPerformed(ActionEvent e)
 	{
 		this.frmAppli.setOptionsAffichage( this.cbAffichageAttributs    .isSelected(),

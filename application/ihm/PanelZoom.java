@@ -17,18 +17,20 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 
-//mini barre de zoom pour le diagramme : boutons + et -, curseur, affichage du pourcentage
+// Barre de zoom du diagramme avec boutons, curseur et pourcentage.
 public class PanelZoom extends JPanel implements ActionListener, ChangeListener, PropertyChangeListener
 {
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private PanelDiagramme diagramme;
+	private final PanelDiagramme diagramme;
 
-	private JButton btnMoins;
-	private JButton btnPlus;
-	private JSlider sliderZoom;
-	private JLabel  lblZoom;
+	private final JButton btnMoins;
+	private final JButton btnPlus;
+	private final JSlider sliderZoom;
+	private final JLabel  lblZoom;
 
 	private boolean majEnCours;   // vrai quand c'est le programme (et pas l'utilisateur) qui bouge le curseur
 
@@ -43,15 +45,13 @@ public class PanelZoom extends JPanel implements ActionListener, ChangeListener,
 
 		this.setLayout( new FlowLayout(FlowLayout.RIGHT, 4, 0) );
 
-		/*-------------------------*/
-		/* Creation des composants */
-		/*-------------------------*/
+		/*===== CREATION DES COMPOSANTS =====*/
 		Font police = new Font("Arial", Font.BOLD, 13);
 
 		this.btnMoins = new JButton("-");
 		this.btnPlus  = new JButton("+");
 
-		this.btnMoins.setFont( police );
+		this.btnMoins.setFont( police.deriveFont(14f) );
 		this.btnPlus .setFont( police );
 
 		this.btnMoins.setMargin( new Insets(0, 6, 0, 6) );
@@ -76,17 +76,13 @@ public class PanelZoom extends JPanel implements ActionListener, ChangeListener,
 		this.lblZoom.setFont( police );
 		this.lblZoom.setPreferredSize( new Dimension(50, 22) );
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
+		/*===== POSITIONNEMENT DES COMPOSANTS =====*/
 		this.add( this.btnMoins   );
 		this.add( this.sliderZoom );
 		this.add( this.btnPlus    );
 		this.add( this.lblZoom    );
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
+		/*===== ACTIVATION DES COMPOSANTS =====*/
 		this.btnMoins  .addActionListener( this );
 		this.btnPlus   .addActionListener( this );
 		this.sliderZoom.addChangeListener( this );
@@ -98,15 +94,13 @@ public class PanelZoom extends JPanel implements ActionListener, ChangeListener,
 	/*====================*/
 	/*===== METHODES =====*/
 	/*====================*/
-
-	// Boutons - et +
 	public void actionPerformed(ActionEvent e)
 	{
 		if ( e.getSource() == this.btnMoins ) this.diagramme.setZoom( this.diagramme.getZoom() - PanelDiagramme.ZOOM_PAS );
 		if ( e.getSource() == this.btnPlus  ) this.diagramme.setZoom( this.diagramme.getZoom() + PanelDiagramme.ZOOM_PAS );
 	}
 
-	// Curseur deplace par l'utilisateur
+	// Ignore les changements du curseur provoqués par la synchronisation avec le diagramme.
 	public void stateChanged(ChangeEvent e)
 	{
 		if ( this.majEnCours ) return;
@@ -114,7 +108,7 @@ public class PanelZoom extends JPanel implements ActionListener, ChangeListener,
 		this.diagramme.setZoom( this.sliderZoom.getValue() / 100.0 );
 	}
 
-	// Le zoom du diagramme a change (molette, boutons, curseur) : on met la barre a jour
+	// Synchronise la barre avec le niveau de zoom actuel.
 	public void propertyChange(PropertyChangeEvent e)
 	{
 		int pourcent = (int) Math.round( this.diagramme.getZoom() * 100 );

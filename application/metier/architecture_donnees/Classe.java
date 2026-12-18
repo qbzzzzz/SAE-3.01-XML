@@ -9,6 +9,8 @@ import java.util.List;
 
 public class Classe
 {
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
@@ -23,8 +25,8 @@ public class Classe
 	private boolean estStatic;
 	private boolean estFinal;
 
-	private boolean afficherAttributs;               // L3.3 : compartiment des attributs visible
-	private boolean afficherMethodes;                // L3.3 : compartiment des methodes visible
+	private boolean afficherAttributs;               // Affiche le compartiment des attributs
+	private boolean afficherMethodes;                // Affiche le compartiment des methodes
 	private final ArrayList<String> lstPropriete;    // autres proprietes de la classe
 
 	private final ArrayList<Constructeur>  lstConstructeur;
@@ -36,7 +38,6 @@ public class Classe
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-
 	public Classe(String nom)
 	{
 		this(nom, Visibilite.PUBLIC, Declaration.CLASS, false, false, false);
@@ -66,6 +67,7 @@ public class Classe
 		this.lstMethode       = new ArrayList<Methode>();
 		this.lstConstanteEnum = new ArrayList<ConstanteEnum>();
 	}
+
 
 	/*===================*/
 	/*===== GETTERS =====*/
@@ -167,6 +169,7 @@ public class Classe
 	/*===== SUPPRESSIONS =====*/
 	/*========================*/
 	public void supprimerStereotype(int indice)            { this.lstStereotype.remove( indice ); }
+
 
 	/*=================*/
 	/*===== COPIE =====*/

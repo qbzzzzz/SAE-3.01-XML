@@ -7,6 +7,8 @@ import java.util.List;
 
 public class Attribut
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private Variable   variable;
 	private Visibilite visibilite;
@@ -18,8 +20,8 @@ public class Attribut
 	private boolean estStatic;
 	private boolean estFinal;
 
-	private boolean estAffiche;                      // L3 : option d'affichage V/F
-	private final ArrayList<String> lstPropriete;    // autres proprietes ({ordered}, {read only}, ...)
+	private boolean estAffiche;                      // Affichage dans le diagramme
+	private final ArrayList<String> lstPropriete;    // Proprietes supplementaires
 
 
 	/*===== CONSTRUCTEURS =====*/

@@ -2,9 +2,9 @@ package application.ihm;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.GridBagLayout;
 import java.awt.Font;
 import java.awt.FlowLayout;
+import java.awt.Insets;
 import java.awt.event.*;
 import java.awt.Desktop;
 import java.io.File;
@@ -18,6 +18,11 @@ import javax.swing.*;
  */
 public class PanelGestion extends JPanel implements ActionListener
 {
+	private static final String TEXTE_ANNULER = "Annuler";
+	private static final String TEXTE_LECTURE = "Lecture";
+	private static final String TEXTE_EDITION = "Édition";
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
@@ -33,14 +38,17 @@ public class PanelGestion extends JPanel implements ActionListener
 	private final JMenuItem itemSupprimer;
 	private final JMenuItem itemNouvelleClasse;
 	private final JMenuItem itemNouveauLien;
+	private final JRadioButtonMenuItem itemVueLecture;
+	private final JRadioButtonMenuItem itemVueEdition;
 
 	private final JMenuItem itemManuelUtil;
 	private final JMenuItem itemManuelProg;
 
-	private JToggleButton btnLecture;   // active / desactive le mode lecture seule
+	private final JToggleButton btnLecture;
+	private final JToggleButton btnEdition;
 
-	private JButton   btnAnnuler;
-	private JButton   btnRetablir;
+	private final JButton btnAnnuler;
+	private final JButton btnRetablir;
 
 	private final FrameApplication frmAppli;
 
@@ -52,12 +60,10 @@ public class PanelGestion extends JPanel implements ActionListener
 	{
 		this.frmAppli = frmAppli;
 
-		/*-------------------------------*/
-		/* Configuration du JFileChooser */
-		/*-------------------------------*/
+		/*===== CONFIGURATION DU SELECTEUR DE FICHIERS =====*/
 		UIManager.put( "FileChooser.openButtonText",          "Ouvrir"                  );
 		UIManager.put( "FileChooser.saveButtonText",          "Enregistrer"             );
-		UIManager.put( "FileChooser.cancelButtonText",        "Annuler"                 );
+		UIManager.put( "FileChooser.cancelButtonText",        PanelGestion.TEXTE_ANNULER );
 
 		UIManager.put( "FileChooser.openDialogTitleText",     "Ouvrir un fichier"       );
 		UIManager.put( "FileChooser.saveDialogTitleText",     "Enregistrer un fichier"  );
@@ -75,26 +81,43 @@ public class PanelGestion extends JPanel implements ActionListener
 
 		UIManager.put( "OptionPane.yesButtonText",            "Oui"                     );
 		UIManager.put( "OptionPane.noButtonText",             "Non"                     );
-		UIManager.put( "OptionPane.cancelButtonText",         "Annuler"                 );
+		UIManager.put( "OptionPane.cancelButtonText",         PanelGestion.TEXTE_ANNULER );
 
-		/*-------------------------*/
-		/* Création des composants */
-		/*-------------------------*/
+		/*===== CREATION DES COMPOSANTS =====*/
 		JMenuBar menuBarre   = new JMenuBar();
 		JMenu    menuFichier = new JMenu("Fichier");
-		JMenu    menuEdition = new JMenu("Édition");
+		JMenu    menuEdition = new JMenu(PanelGestion.TEXTE_EDITION);
+		JMenu    menuVue     = new JMenu("Vue");
 		JMenu    menuAide    = new JMenu("Aide");
 
-		this.btnLecture  = new JToggleButton("Lecture seule");
-		this.btnLecture.setFocusable( false );
+		this.btnLecture = new JToggleButton(PanelGestion.TEXTE_LECTURE);
+		this.btnEdition = new JToggleButton(PanelGestion.TEXTE_EDITION);
+		ButtonGroup groupeMode = new ButtonGroup();
+		groupeMode.add(this.btnLecture);
+		groupeMode.add(this.btnEdition);
+		this.btnEdition.setSelected(true);
+		this.btnLecture.setFocusable(false);
+		this.btnEdition.setFocusable(false);
+		this.btnLecture.setMargin(new Insets(4, 10, 4, 10));
+		this.btnEdition.setMargin(new Insets(4, 10, 4, 10));
 
-		this.btnAnnuler  = new JButton("Annuler");
-		this.btnRetablir = new JButton("Rétablir");
+		this.btnAnnuler  = new JButton("↶");
+		this.btnRetablir = new JButton("↷");
 
 		this.btnAnnuler .setToolTipText("Annuler (Ctrl+Z)");
 		this.btnRetablir.setToolTipText("Rétablir (Ctrl+Y)");
+		this.btnAnnuler.getAccessibleContext().setAccessibleName(PanelGestion.TEXTE_ANNULER);
+		this.btnRetablir.getAccessibleContext().setAccessibleName("Rétablir");
+		this.btnAnnuler.setFont(new Font("Dialog", Font.PLAIN, 15));
+		this.btnRetablir.setFont(new Font("Dialog", Font.PLAIN, 15));
+		this.btnAnnuler.setMargin(new Insets(1, 6, 1, 6));
+		this.btnRetablir.setMargin(new Insets(1, 6, 1, 6));
+		this.btnAnnuler.setFocusable(false);
+		this.btnRetablir.setFocusable(false);
+		this.btnAnnuler.setFocusPainted(false);
+		this.btnRetablir.setFocusPainted(false);
 
-		// Menu Fichier
+		/*===== MENU FICHIER =====*/
 		this.itemNouveau         = this.creerItem( "Nouveau",                KeyStroke.getKeyStroke(KeyEvent.VK_N, InputEvent.CTRL_DOWN_MASK) );
 		this.itemOuvrir          = this.creerItem( "Ouvrir",             	   KeyStroke.getKeyStroke(KeyEvent.VK_O, InputEvent.CTRL_DOWN_MASK) );
 		this.itemEnregistrer     = this.creerItem( "Enregistrer",            KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK) );
@@ -102,13 +125,22 @@ public class PanelGestion extends JPanel implements ActionListener
 		this.itemExporterPdf     = this.creerItem( "Exporter en PDF",        KeyStroke.getKeyStroke(KeyEvent.VK_E, InputEvent.CTRL_DOWN_MASK) );
 		this.itemQuitter         = this.creerItem( "Quitter",                KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK) );
 
-		// Menu Édition
-		this.itemAnnuler         = this.creerItem( "Annuler",                KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK) );
+		/*===== MENU EDITION =====*/
+		this.itemAnnuler         = this.creerItem( PanelGestion.TEXTE_ANNULER, KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK) );
 		this.itemRetablir        = this.creerItem( "Rétablir",               KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK) );
 		this.itemSupprimer       = this.creerItem( "Supprimer la sélection", KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0) );
 		this.itemNouvelleClasse  = this.creerItem( "Ajouter une classe",     KeyStroke.getKeyStroke(KeyEvent.VK_C, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK) );
 		this.itemNouveauLien     = this.creerItem( "Ajouter un lien",        KeyStroke.getKeyStroke(KeyEvent.VK_L, InputEvent.CTRL_DOWN_MASK) );
-		// Menu Aide
+
+		this.itemVueLecture = new JRadioButtonMenuItem(PanelGestion.TEXTE_LECTURE);
+		this.itemVueEdition = new JRadioButtonMenuItem(PanelGestion.TEXTE_EDITION, true);
+		ButtonGroup groupeVue = new ButtonGroup();
+		groupeVue.add(this.itemVueLecture);
+		groupeVue.add(this.itemVueEdition);
+		this.itemVueLecture.addActionListener(this);
+		this.itemVueEdition.addActionListener(this);
+
+		/*===== MENU AIDE =====*/
 		this.itemManuelUtil      = this.creerItem( "Manuel utilisateur",   	null );
 		this.itemManuelProg		 = this.creerItem( "Manuel programmeur", 	null );
 
@@ -117,12 +149,11 @@ public class PanelGestion extends JPanel implements ActionListener
 
 		menuFichier.setFont( fontMenu );
 		menuEdition.setFont( fontMenu );
+		menuVue    .setFont( fontMenu );
 		menuAide   .setFont( fontMenu );
 
-		/*-------------------------------*/
-		/* Positionnement des composants */
-		/*-------------------------------*/
-		this.setLayout( new BorderLayout() );
+		/*===== POSITIONNEMENT DES COMPOSANTS =====*/
+		this.setLayout(new BorderLayout());
 
 		menuFichier.add( this.itemNouveau         );
 		menuFichier.add( this.itemOuvrir          );
@@ -141,56 +172,60 @@ public class PanelGestion extends JPanel implements ActionListener
 		menuEdition.add( this.itemNouveauLien    );
 		menuEdition.add( this.itemSupprimer      );
 
+		menuVue.add(this.itemVueLecture);
+		menuVue.add(this.itemVueEdition);
+
 		menuAide.add( this.itemManuelUtil    );
 		menuAide.add( this.itemManuelProg    );
 
 		menuBarre.add( menuFichier );
 		menuBarre.add( menuEdition );
+		menuBarre.add( menuVue     );
 		menuBarre.add( menuAide    );
-
-		// Le "ressort" pousse les boutons tout a droite de la barre de menus
-		menuBarre.add( Box.createHorizontalGlue() );
-		menuBarre.add( this.btnAnnuler  );
-		menuBarre.add( this.btnRetablir );
 
 		this.add( menuBarre, BorderLayout.WEST );
 
-		// Annuler / Retablir tout a droite de la barre de menus
+		/*===== ZOOM ET HISTORIQUE =====*/
 		JPanel panelBoutons = new JPanel( new FlowLayout(FlowLayout.RIGHT, 5, 0) );
+		panelBoutons.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
 
 		panelBoutons.add( this.btnAnnuler  );
 		panelBoutons.add( this.btnRetablir );
+		panelBoutons.add(Box.createHorizontalStrut(20));
+		panelBoutons.add(panelZoom);
 
 		this.add( panelBoutons, BorderLayout.EAST );
 
-		// Au centre : bouton lecture seule, puis les reglages de zoom juste a sa droite.
-		// Un espace de la largeur du zoom est mis a gauche du bouton : le bouton reste ainsi exactement au centre.
-		JPanel panelCentre = new JPanel( new FlowLayout(FlowLayout.CENTER, 0, 0) );
-		panelCentre.add( Box.createHorizontalStrut( panelZoom.getPreferredSize().width + 10 ) );
-		panelCentre.add( this.btnLecture );
-		panelCentre.add( Box.createHorizontalStrut(10) );
-		panelCentre.add( panelZoom );
+		/*===== MODES DE VUE =====*/
+		JPanel panelCentre = new JPanel(new FlowLayout(FlowLayout.CENTER, 6, 0));
+		panelCentre.setBorder(BorderFactory.createEmptyBorder(4, 0, 4, 0));
+		panelCentre.add(this.btnLecture);
+		panelCentre.add(this.btnEdition);
 		this.add( panelCentre, BorderLayout.CENTER );
 
 		int largeur = Math.max( menuBarre.getPreferredSize().width, panelBoutons.getPreferredSize().width );
 		menuBarre   .setPreferredSize( new Dimension(largeur, menuBarre   .getPreferredSize().height) );
 		panelBoutons.setPreferredSize( new Dimension(largeur, panelBoutons.getPreferredSize().height) );
 
-		/*---------------------------*/
-		/* Activation des composants */
-		/*---------------------------*/
-
+		/*===== ACTIVATION DES COMPOSANTS =====*/
 		this.btnLecture .addActionListener( this );
+		this.btnEdition .addActionListener( this );
 		this.btnAnnuler .addActionListener( this );
 		this.btnRetablir.addActionListener( this );
+	}
+
+	public void actualiserMode(boolean lectureSeule)
+	{
+		this.btnLecture.setSelected(lectureSeule);
+		this.btnEdition.setSelected(!lectureSeule);
+		this.itemVueLecture.setSelected(lectureSeule);
+		this.itemVueEdition.setSelected(!lectureSeule);
 	}
 
 
 	/*====================*/
 	/*===== METHODES =====*/
 	/*====================*/
-
-	// Cree un element de menu (police, raccourci clavier, ecouteur)
 	private JMenuItem creerItem(String texte, KeyStroke raccourci)
 	{
 		JMenuItem item = new JMenuItem(texte);
@@ -207,56 +242,80 @@ public class PanelGestion extends JPanel implements ActionListener
 
 	public void actionPerformed(ActionEvent e)
 	{
-		if ( e.getSource() == this.itemNouveau         ) this.frmAppli.nouveau();
-		if ( e.getSource() == this.itemOuvrir          ) this.frmAppli.ouvrir();
-		if ( e.getSource() == this.itemEnregistrer     ) this.frmAppli.enregistrer();
-		if ( e.getSource() == this.itemEnregistrerSous ) this.frmAppli.enregistrerSous();
-		if ( e.getSource() == this.itemExporterPdf     ) this.frmAppli.exporterPdf();
-		if ( e.getSource() == this.itemQuitter         ) this.frmAppli.quitter();
+		Object source = e.getSource();
 
-		if ( e.getSource() == this.itemAnnuler         ) this.frmAppli.annuler();
-		if ( e.getSource() == this.itemRetablir        ) this.frmAppli.retablir();
-		if ( e.getSource() == this.itemSupprimer       ) this.frmAppli.supprimerSelection();
-		if ( e.getSource() == this.itemNouvelleClasse  ) this.frmAppli.nouvelleClasse();
+		if ( this.traiterActionFichier(source) ) return;
+		if ( this.traiterActionEdition(source) ) return;
 
-		if ( e.getSource() == this.btnLecture  ) this.frmAppli.setLectureSeule( this.btnLecture.isSelected() );
-
-		if ( e.getSource() == this.btnAnnuler  ) this.frmAppli.annuler();
-		if ( e.getSource() == this.btnRetablir ) this.frmAppli.retablir();
-
-		if ( e.getSource() == this.itemNouveauLien )
+		if ( source == this.itemNouveauLien )
 		{
 			int iDepart = -1;
 			if ( FrameApplication.CLASSE.equals(this.frmAppli.getTypeSel()) )
 				iDepart = this.frmAppli.getISel();
 
 			this.frmAppli.nouveauLien( iDepart );
+			return;
 		}
 
-		if ( e.getSource() == this.itemManuelUtil )
-		{
-			try
-			{
-				File fichier = new File("lib/manuel_utilisateur.pdf");
-				Desktop.getDesktop().open(fichier);
-			}
-			catch (IOException ex)
-			{
-				System.out.println("Impossible d'ouvrir le PDF : " + ex.getMessage());
-			}
-		}
+		if ( source == this.itemManuelUtil )
+			this.ouvrirManuel("lib/manuel_utilisateur.pdf");
+		else if ( source == this.itemManuelProg )
+			this.ouvrirManuel("lib/manuel_programmeur.pdf");
+	}
 
-		if ( e.getSource() == this.itemManuelProg )
+	private boolean traiterActionFichier(Object source)
+	{
+		if ( source == this.itemNouveau )
+			this.frmAppli.nouveau();
+		else if ( source == this.itemOuvrir          )
+			this.frmAppli.ouvrir();
+		else if ( source == this.itemEnregistrer     )
+			this.frmAppli.enregistrer();
+		else if ( source == this.itemEnregistrerSous )
+			this.frmAppli.enregistrerSous();
+		else if ( source == this.itemExporterPdf     )
+			this.frmAppli.exporterPdf();
+		else if ( source == this.itemQuitter         )
+			this.frmAppli.quitter();
+		else
+			return false;
+
+		return true;
+	}
+
+	private boolean traiterActionEdition(Object source)
+	{
+		if ( source == this.itemAnnuler || source == this.btnAnnuler )
+			this.frmAppli.annuler();
+		else if ( source == this.itemRetablir || source == this.btnRetablir )
+			this.frmAppli.retablir();
+		else if ( source == this.itemSupprimer      )
+			this.frmAppli.supprimerSelection();
+		else if ( source == this.itemNouvelleClasse )
+			this.frmAppli.nouvelleClasse();
+		else if (source == this.btnLecture)
+			this.frmAppli.setLectureSeule(true);
+		else if (source == this.btnEdition)
+			this.frmAppli.setLectureSeule(false);
+		else if (source == this.itemVueLecture)
+			this.frmAppli.setLectureSeule(true);
+		else if (source == this.itemVueEdition)
+			this.frmAppli.setLectureSeule(false);
+		else
+			return false;
+
+		return true;
+	}
+
+	private void ouvrirManuel(String chemin)
+	{
+		try
 		{
-			try
-			{
-				File fichier = new File("lib/manuel_programmeur.pdf");
-				Desktop.getDesktop().open(fichier);
-			}
-			catch (IOException ex)
-			{
-				System.out.println("Impossible d'ouvrir le PDF : " + ex.getMessage());
-			}
+			Desktop.getDesktop().open( new File(chemin) );
+		}
+		catch (IOException ex)
+		{
+			this.frmAppli.afficherErreur("Impossible d'ouvrir le PDF : " + ex.getMessage());
 		}
 	}
 }

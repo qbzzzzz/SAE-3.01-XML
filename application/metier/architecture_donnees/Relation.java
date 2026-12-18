@@ -4,6 +4,8 @@ import application.metier.architecture_donnees.enums.TypeRelation;
 
 public class Relation
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private String       nom;
 	private TypeRelation type;
@@ -12,14 +14,13 @@ public class Relation
 	private String       multipliciteDepart;
 	private String       multipliciteArrivee;
 
-	private boolean      versArrivee;          // sens : vrai = vers_arrivee, faux = bidirectionnel
+	private boolean      versArrivee;          // Sens du lien : vers l'arrivee ou dans les deux sens
 	private String       roleDepart;
 	private String       roleArrivee;
 	private Classe       classeAssociation;    // null s'il n'y a pas de classe-association
 
 
 	/*===== CONSTRUCTEURS =====*/
-
 	public Relation(String nom, TypeRelation type, Classe classeDepart, Classe classeArrivee)
 	{
 		this.nom           = nom;
@@ -74,7 +75,7 @@ public class Relation
 		copie.setVersArrivee        ( this.versArrivee         );
 		copie.setRoleDepart         ( this.roleDepart          );
 		copie.setRoleArrivee        ( this.roleArrivee         );
-		// la classe-association est remise par Projet.copier()
+		// La classe-association est reliee a sa copie par Projet.copier().
 
 		return copie;
 	}

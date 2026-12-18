@@ -9,19 +9,23 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Frame;
 import java.awt.Font;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
+import java.util.Locale;
 
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.WindowConstants;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
@@ -36,11 +40,13 @@ import javax.swing.filechooser.FileNameExtensionFilter;
  *
  * Le Cadre Parametrage, c'est l'arborescence + les proprietes.
  *
- * La fenetre garde le composant selectionne (M1) et previent tous les panneaux
- * quand il change : c'est ce qui synchronise les deux cadres (L5).
+ * La fenêtre garde l'élément sélectionné et avertit les panneaux lorsqu'il change,
+ * afin de synchroniser les différentes vues.
  */
 public class FrameApplication extends JFrame
 {
+
+
 	/*=====================*/
 	/*===== CONSTANTES =====*/
 	/*=====================*/
@@ -56,21 +62,23 @@ public class FrameApplication extends JFrame
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private Controleur        ctrl;
+	private final Controleur        ctrl;
 
-	private PanelOutils       panelOutils;
-	private PanelDiagramme    panelDiagramme;
-	private JScrollPane       scrollDiagramme;
-	private PanelArborescence panelArborescence;
-	private PanelFormulaire   panelFormulaire;
-	private JLabel            lblEtat;          // barre d'etat : messages et erreurs
+	private final PanelOutils       panelOutils;
+	private final PanelDiagramme    panelDiagramme;
+	private final JScrollPane       scrollDiagramme;
+	private final PanelGestion      panelGestion;
+	private final PanelArborescence panelArborescence;
+	private final PanelFormulaire   panelFormulaire;
+	private final JLabel            lblEtat;          // barre d'etat : messages et erreurs
+	private final JLabel            lblCompteurs;
 
-	// Selection (M1) : type de composant + indice de la classe (i) + indice du membre (j)
+	// Composant selectionne : type, indice de classe et indice de membre.
 	private String typeSel;
 	private int    iSel;
 	private int    jSel;
 
-	// L3 : options d'affichage generales (cases a cocher du panneau de gauche)
+	// Options generales d'affichage.
 	private boolean afficherAttributs;
 	private boolean afficherMethodes;
 	private boolean afficherNomsLiens;
@@ -99,8 +107,7 @@ public class FrameApplication extends JFrame
 		this.setSize( 1400, 850 );
 		this.setLocationRelativeTo( null );
 
-		// On demande confirmation avant de quitter s'il y a des modifications
-		this.setDefaultCloseOperation( JFrame.DO_NOTHING_ON_CLOSE );
+		this.setDefaultCloseOperation( WindowConstants.DO_NOTHING_ON_CLOSE ); // Confirme avant de quitter si le diagramme a change.
 		this.addWindowListener( new GestionFermeture() );
 
 		/*===== GAUCHE : diagramme, proprietes, affichage =====*/
@@ -117,8 +124,8 @@ public class FrameApplication extends JFrame
 		this.add( this.scrollDiagramme, BorderLayout.CENTER );
 
 		/*===== BARRE SUPERIEURE =====*/
-		// Creee apres le diagramme : la barre de zoom (a gauche du bouton Annuler) en a besoin
-		this.add( new PanelGestion(this, new PanelZoom(this.panelDiagramme)), BorderLayout.NORTH );
+		this.panelGestion = new PanelGestion(this, new PanelZoom(this.panelDiagramme));
+		this.add(this.panelGestion, BorderLayout.NORTH);
 
 		/*===== DROITE : ARBORESCENCE =====*/
 		this.panelArborescence = new PanelArborescence(this, ctrl);
@@ -128,11 +135,15 @@ public class FrameApplication extends JFrame
 		this.lblEtat = new JLabel(" Pret");
 		this.lblEtat.setFont( new Font("Arial", Font.BOLD, 13) );
 		this.lblEtat.setBorder( BorderFactory.createEmptyBorder(4, 4, 4, 4) );
-		this.add( this.lblEtat, BorderLayout.SOUTH );
+		this.lblCompteurs = new JLabel();
+		JPanel barreEtat = new JPanel( new BorderLayout() );
+		barreEtat.add( this.lblEtat, BorderLayout.CENTER );
+		barreEtat.add( this.lblCompteurs, BorderLayout.EAST );
+		this.add( barreEtat, BorderLayout.SOUTH );
 
 		/*===== AFFICHAGE =====*/
 		this.majProjet();
-		this.setExtendedState( JFrame.MAXIMIZED_BOTH );
+		this.setExtendedState( Frame.MAXIMIZED_BOTH );
 		this.setVisible( true );
 	}
 
@@ -154,8 +165,14 @@ public class FrameApplication extends JFrame
 	// active / désactive le mode lecture seule
 	public void setLectureSeule(boolean lectureSeule)
 	{
+		this.ctrl.changerVue(lectureSeule);
+	}
+
+	public void appliquerModeLecture(boolean lectureSeule)
+	{
 		this.lectureSeule = lectureSeule;
 		this.bloquer( this.panelOutils.getPanelCommun(), lectureSeule );
+		this.panelGestion.actualiserMode(lectureSeule);
 	}
 
 	// Bloque (ou debloque) tout un panneau (s'occupe du fond aussi)
@@ -222,6 +239,8 @@ public class FrameApplication extends JFrame
 		this.panelArborescence.majProjet();
 		this.panelFormulaire  .majFormulaire();
 		this.bloquer( this.panelOutils.getPanelCommun(), this.lectureSeule );
+		this.lblCompteurs.setText("Classes : " + this.ctrl.getNbClasses() +
+		                          " | Relations : " + this.ctrl.getNbRelations());
 
 		// Titre : nom du fichier, et * si le diagramme n'est pas enregistre
 		String titre = "Editeur UML - ";
@@ -258,6 +277,7 @@ public class FrameApplication extends JFrame
 
 		return true;
 	}
+
 
 	/*==================*/
 	/*===== OUTILS =====*/
@@ -298,7 +318,6 @@ public class FrameApplication extends JFrame
 			this.ctrl.nouveau();
 	}
 
-	// L1 : selecteur de fichier puis lecture
 	public void ouvrir()
 	{
 		if ( !this.confirmerAbandon() ) return;
@@ -313,7 +332,6 @@ public class FrameApplication extends JFrame
 		else                  this.afficherMessage( "Fichier ouvert : " + choix.getSelectedFile().getPath() );
 	}
 
-	// S1 : retourne vrai si le diagramme a bien ete enregistre
 	public boolean enregistrer()
 	{
 		if ( this.ctrl.getFichier() == null )
@@ -331,7 +349,6 @@ public class FrameApplication extends JFrame
 		return true;
 	}
 
-	// S2 : choix d'un dossier et d'un nom de fichier
 	public boolean enregistrerSous()
 	{
 		String fichier = this.choisirFichierSauvegarde( "xml", "Fichiers XML (*.xml)" );
@@ -349,7 +366,6 @@ public class FrameApplication extends JFrame
 		return true;
 	}
 
-	// S3 : capture du Cadre Graphique puis ecriture du PDF
 	public void exporterPdf()
 	{
 		String fichier = this.choisirFichierSauvegarde( "pdf", "Fichiers PDF (*.pdf)" );
@@ -361,9 +377,15 @@ public class FrameApplication extends JFrame
 		int    j    = this.jSel;
 		this.deselectionner();
 
-		String erreur = this.panelDiagramme.exporterPdf( fichier );
-
-		this.selectionner( type, i, j );
+		String erreur;
+		try
+		{
+			erreur = this.panelDiagramme.exporterPdf(fichier);
+		}
+		finally
+		{
+			this.selectionner(type, i, j);
+		}
 
 		if ( erreur != null ) this.afficherErreur( erreur );
 		else                  this.afficherMessage( "Diagramme exporte dans " + fichier );
@@ -394,7 +416,7 @@ public class FrameApplication extends JFrame
 
 		String fichier = choix.getSelectedFile().getPath();
 
-		if ( !fichier.toLowerCase().endsWith("." + extension) )
+		if ( !fichier.toLowerCase(Locale.ROOT).endsWith("." + extension) )
 			fichier = fichier + "." + extension;
 
 		return fichier;
@@ -481,13 +503,11 @@ public class FrameApplication extends JFrame
 
 	public void annuler()
 	{
-		if ( this.lectureSeule ) return;
 		if ( this.ctrl.peutAnnuler() ) this.ctrl.annuler();
 	}
 
 	public void retablir()
 	{
-		if ( this.lectureSeule ) return;
 		if ( this.ctrl.peutRetablir() ) this.ctrl.retablir();
 	}
 

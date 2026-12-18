@@ -5,10 +5,10 @@ import java.util.List;
 
 public class Projet
 {
+
 	/*===== ATTRIBUTS =====*/
 	private final ArrayList<Classe>   lstClasse;
 	private final ArrayList<Relation> lstRelation;
-
 
 	/*===== CONSTRUCTEURS =====*/
 	public Projet()
@@ -23,7 +23,6 @@ public class Projet
 		this.lstClasse.addAll( lstClasse );
 		this.lstRelation.addAll( lstRelation );
 	}
-
 
 	/*===== GETTERS =====*/
 	public int                 getNbClasses()     { return this.lstClasse.size();   }
@@ -41,11 +40,9 @@ public class Projet
 		return null;
 	}
 
-
 	/*===== AJOUTS =====*/
 	public void ajouterClasse(Classe classe)       { this.lstClasse.add( classe );     }
 	public void ajouterRelation(Relation relation) { this.lstRelation.add( relation ); }
-
 
 	/*===== SUPPRESSIONS =====*/
 	public void supprimerRelation(Relation relation) { this.lstRelation.remove( relation ); }
@@ -64,8 +61,7 @@ public class Projet
 		}
 	}
 
-
-	/*===== A4 : POSITIONNEMENT AUTOMATIQUE =====*/
+	/*===== POSITIONNEMENT AUTOMATIQUE =====*/
 	// Range les classes sur une grille (environ autant de colonnes que de lignes).
 	// La taille d'une classe est estimee a partir de son nombre de lignes de texte.
 	public void positionnerAutomatiquement()
@@ -160,7 +156,6 @@ public class Projet
 		return Math.max( 120, nbCar * 7 + 20 );
 	}
 
-
 	/*===== COPIE =====*/
 	public Projet copier()
 	{
@@ -172,21 +167,23 @@ public class Projet
 
 		for ( Relation relation : this.lstRelation )
 		{
-			int indiceDepart  = this.lstClasse.indexOf( relation.getClasseDepart() );
-			int indiceArrivee = this.lstClasse.indexOf( relation.getClasseArrivee() );
-
-			Classe depart  = indiceDepart  == -1 ? null : lstClasseCopie.get(indiceDepart);
-			Classe arrivee = indiceArrivee == -1 ? null : lstClasseCopie.get(indiceArrivee);
-
-			Relation copie = relation.copier(depart, arrivee);
-
-			int indiceAssociation = this.lstClasse.indexOf( relation.getClasseAssociation() );
-			if ( indiceAssociation != -1 )
-				copie.setClasseAssociation( lstClasseCopie.get(indiceAssociation) );
+			Relation copie = relation.copier(this.copieDe(relation.getClasseDepart(), lstClasseCopie),
+			                                this.copieDe(relation.getClasseArrivee(), lstClasseCopie));
+			Classe association = this.copieDe(relation.getClasseAssociation(), lstClasseCopie);
+			if ( association != null ) copie.setClasseAssociation( association );
 
 			lstRelationCopie.add( copie );
 		}
 
 		return new Projet(lstClasseCopie, lstRelationCopie);
+	}
+
+	private Classe copieDe(Classe classe, List<Classe> lstClasseCopie)
+	{
+		for ( int i = 0; i < this.lstClasse.size(); i++ )
+			if ( this.lstClasse.get(i) == classe )
+				return lstClasseCopie.get(i);
+
+		return null;
 	}
 }

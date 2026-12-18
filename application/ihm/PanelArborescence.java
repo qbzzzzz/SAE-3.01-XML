@@ -14,6 +14,8 @@ import javax.swing.tree.*;
 
 public class PanelArborescence extends JPanel implements TreeSelectionListener, ActionListener
 {
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
@@ -37,6 +39,7 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener, 
 	public PanelArborescence(FrameApplication frmAppli, Controleur ctrl)
 	{
 		super(new BorderLayout());
+		this.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(184, 207, 229)));
 
 		this.frmAppli   = frmAppli;
 		this.ctrl       = ctrl;
@@ -68,7 +71,6 @@ public class PanelArborescence extends JPanel implements TreeSelectionListener, 
 	/*=======================*/
 	/*===== MISE A JOUR =====*/
 	/*=======================*/
-
 	// Reconstruit l'arbre a partir du modele
 	public void majProjet()
 	{

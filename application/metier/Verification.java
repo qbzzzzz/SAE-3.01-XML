@@ -1,19 +1,26 @@
 package application.metier;
 
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
 import application.metier.architecture_donnees.*;
 import application.metier.architecture_donnees.enums.*;
 
 
 /*
- * A1, A2, A3, M4 : verifie que les informations saisies sont presentes et valides.
+ * Vérifie les informations saisies avant leur enregistrement.
  * Chaque methode retourne null si tout est bon, sinon un message d'erreur.
  */
 public class Verification
 {
+	private static final String FIN_MESSAGE_NON_VALIDE = "\" n'est pas valide";
+
+	private Verification() {}
+
+
 	/*=====================*/
 	/*===== OUTILS =====*/
 	/*=====================*/
-
 	// Un identifiant Java : commence par une lettre ou _, puis lettres, chiffres ou _
 	public static boolean estIdentifiant(String texte)
 	{
@@ -34,16 +41,55 @@ public class Verification
 	// Un type : un identifiant, eventuellement suivi de <...> ou de [] (ex : List<String>, int[])
 	public static boolean estType(String texte)
 	{
-		if ( texte == null || texte.isEmpty() ) return false;
+		return texte != null && !texte.trim().isEmpty() && Verification.estType(texte.trim(), 0);
+	}
 
-		int fin = 0;
-		while ( fin < texte.length() && (Character.isLetterOrDigit(texte.charAt(fin)) || texte.charAt(fin) == '_' || texte.charAt(fin) == '.') )
-			fin++;
+	private static boolean estType(String texte, int profondeur)
+	{
+		if (profondeur > 32) return false;
+		while (texte.endsWith("[]"))
+		{
+			texte = texte.substring(0, texte.length() - 2).trim();
+		}
+		if (texte.startsWith("?")) return false;
 
-		if ( !Verification.estIdentifiant(texte.substring(0, fin).replace(".", "")) ) return false;
+		int debutGeneriques = texte.indexOf('<');
+		if (debutGeneriques < 0) return Verification.estNomType(texte);
+		if (!texte.endsWith(">") ||
+		    !Verification.estNomType(texte.substring(0, debutGeneriques).trim()))
+			return false;
 
-		String reste = texte.substring(fin).replace(" ", "");
-		return reste.isEmpty() || reste.startsWith("<") || reste.startsWith("[");
+		try
+		{
+			List<String> arguments = Verification.separerParametres(
+				texte.substring(debutGeneriques + 1, texte.length() - 1));
+			if (arguments.isEmpty()) return false;
+			for (String argument : arguments)
+				if (!Verification.estArgumentType(argument.trim(), profondeur + 1))
+					return false;
+		}
+		catch (IllegalArgumentException e)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	private static boolean estArgumentType(String texte, int profondeur)
+	{
+		if (texte.equals("?")) return true;
+		if (texte.startsWith("? extends "))
+			return Verification.estType(texte.substring(10).trim(), profondeur);
+		if (texte.startsWith("? super "))
+			return Verification.estType(texte.substring(8).trim(), profondeur);
+		return Verification.estType(texte, profondeur);
+	}
+
+	private static boolean estNomType(String texte)
+	{
+		for (String partie : texte.split("\\.", -1))
+			if (!Verification.estIdentifiant(partie)) return false;
+		return true;
 	}
 
 	// Une multiplicite : vide, *, n, n..m ou n..*
@@ -52,7 +98,7 @@ public class Verification
 		if ( texte == null || texte.isEmpty() ) return true;
 		if ( texte.equals("*") )                return true;
 
-		String[] bornes = texte.split("\\.\\.");
+		String[] bornes = texte.split("\\.\\.", -1);
 
 		if ( bornes.length == 1 ) return Verification.estNombre(bornes[0]);
 
@@ -62,7 +108,7 @@ public class Verification
 			if ( bornes[1].equals("*") )             return true;
 			if ( !Verification.estNombre(bornes[1]) ) return false;
 
-			return Integer.parseInt(bornes[0]) <= Integer.parseInt(bornes[1]);
+			return Verification.nombreInferieurOuEgal(bornes[0], bornes[1]);
 		}
 
 		return false;
@@ -73,21 +119,26 @@ public class Verification
 		if ( texte.isEmpty() ) return false;
 
 		for ( int i = 0; i < texte.length(); i++ )
-			if ( !Character.isDigit(texte.charAt(i)) ) return false;
+			if ( Character.digit(texte.charAt(i), 10) < 0 ) return false;
 
 		return true;
+	}
+
+	private static boolean nombreInferieurOuEgal(String gauche, String droite)
+	{
+		return new BigInteger(gauche).compareTo(new BigInteger(droite)) <= 0;
 	}
 
 
 	/*=================*/
 	/*===== CLASSE =====*/
 	/*=================*/
-
 	// classeModifiee : la classe que l'on renomme (null pour une nouvelle classe)
 	public static String verifierClasse(Projet projet, String nom, Classe classeModifiee)
 	{
 		if ( nom == null || nom.trim().isEmpty() ) return "Le nom de la classe est obligatoire";
-		if ( !Verification.estIdentifiant(nom) )   return "Le nom de classe \"" + nom + "\" n'est pas valide";
+		if ( !Verification.estIdentifiant(nom) )
+			return "Le nom de classe \"" + nom + Verification.FIN_MESSAGE_NON_VALIDE;
 
 		Classe autre = projet.getClasse(nom);
 		if ( autre != null && autre != classeModifiee ) return "Une classe s'appelle deja " + nom;
@@ -165,7 +216,6 @@ public class Verification
 	/*====================*/
 	/*===== ATTRIBUT =====*/
 	/*====================*/
-
 	public static String verifierReglesAttribut(Declaration declaration, Visibilite visibilite,
 	                                            boolean estStatic, boolean estFinal)
 	{
@@ -180,11 +230,14 @@ public class Verification
 	                                      Attribut attributModifie)
 	{
 		if ( nom == null || nom.isEmpty() )            return "Le nom de l'attribut est obligatoire";
-		if ( !Verification.estIdentifiant(nom) )       return "Le nom d'attribut \"" + nom + "\" n'est pas valide";
+		if ( !Verification.estIdentifiant(nom) )
+			return "Le nom d'attribut \"" + nom + Verification.FIN_MESSAGE_NON_VALIDE;
 		if ( type == null || type.isEmpty() )          return "Le type de l'attribut est obligatoire";
-		if ( !Verification.estType(type) )             return "Le type \"" + type + "\" n'est pas valide";
+		if ( !Verification.estType(type) )
+			return "Le type \"" + type + Verification.FIN_MESSAGE_NON_VALIDE;
 		if ( !Verification.estMultiplicite(multiplicite) )
-			return "La multiplicite \"" + multiplicite + "\" n'est pas valide (ex : 1, 0..*, 2..5)";
+			return "La multiplicite \"" + multiplicite + Verification.FIN_MESSAGE_NON_VALIDE +
+			       " (ex : 1, 0..*, 2..5)";
 
 		for ( Attribut attribut : classe.getAttributs() )
 			if ( attribut != attributModifie && attribut.getNom().equals(nom) )
@@ -197,18 +250,22 @@ public class Verification
 	/*===================*/
 	/*===== METHODE =====*/
 	/*===================*/
-
 	public static String verifierReglesMethode(Declaration declaration, String nomClasse, String nom,
 	                                            Visibilite visibilite, boolean estStatic,
 	                                            boolean estAbstract, boolean estFinal)
 	{
+		if (nomClasse != null && nomClasse.equals(nom))
+		{
+			if (declaration == Declaration.INTERFACE)
+				return "Une interface ne peut pas avoir de constructeur";
+			return "Une methode portant le nom de sa classe doit etre un constructeur";
+		}
+
 		if ( estAbstract && (estStatic || estFinal) )
 			return "Une méthode abstraite ne peut pas être static ou finale";
 
 		if ( declaration == Declaration.INTERFACE )
 		{
-			if ( nom.equals(nomClasse) )
-				return "Une interface ne peut pas avoir de constructeur";
 			if ( visibilite != Visibilite.PUBLIC )
 				return "Une méthode d'interface doit être publique";
 			if ( estFinal )
@@ -224,9 +281,11 @@ public class Verification
 	public static String verifierMethode(String nom, String typeRetour, String parametres)
 	{
 		if ( nom == null || nom.isEmpty() )            return "Le nom de la methode est obligatoire";
-		if ( !Verification.estIdentifiant(nom) )       return "Le nom de methode \"" + nom + "\" n'est pas valide";
+		if ( !Verification.estIdentifiant(nom) )
+			return "Le nom de methode \"" + nom + Verification.FIN_MESSAGE_NON_VALIDE;
 		if ( typeRetour == null || typeRetour.isEmpty() ) return "Le type de retour est obligatoire (void si rien)";
-		if ( !Verification.estType(typeRetour) )       return "Le type \"" + typeRetour + "\" n'est pas valide";
+		if ( !Verification.estType(typeRetour) )
+			return "Le type \"" + typeRetour + Verification.FIN_MESSAGE_NON_VALIDE;
 
 		return Verification.verifierParametres(parametres);
 	}
@@ -245,17 +304,30 @@ public class Verification
 
 	public static String verifierParametres(String parametres)
 	{
-		if ( parametres == null || parametres.trim().isEmpty() ) return null;
-
-		for ( String parametre : parametres.split(",") )
+		List<String> valeurs;
+		List<String> noms = new ArrayList<String>();
+		try
 		{
-			String[] morceaux = parametre.split(":");
+			valeurs = Verification.separerParametres(parametres);
+		}
+		catch (IllegalArgumentException e)
+		{
+			return "Les paramètres sont mal formés";
+		}
+
+		for ( String parametre : valeurs )
+		{
+			String[] morceaux = parametre.split(":", -1);
 
 			if ( morceaux.length != 2 )
 				return "Parametre \"" + parametre.trim() + "\" : il faut ecrire nom : type";
 
-			if ( !Verification.estIdentifiant(morceaux[0].trim()) )
-				return "Nom de parametre \"" + morceaux[0].trim() + "\" pas valide";
+			String nom = morceaux[0].trim();
+			if ( !Verification.estIdentifiant(nom) )
+				return "Nom de parametre \"" + nom + "\" pas valide";
+			if (noms.contains(nom))
+				return "Le parametre \"" + nom + "\" est declare plusieurs fois";
+			noms.add(nom);
 
 			if ( !Verification.estType(morceaux[1].trim()) )
 				return "Type de parametre \"" + morceaux[1].trim() + "\" pas valide";
@@ -264,50 +336,92 @@ public class Verification
 		return null;
 	}
 
+	public static List<String> separerParametres(String texte)
+	{
+		ArrayList<String> parametres = new ArrayList<String>();
+		if (texte == null || texte.trim().isEmpty()) return parametres;
+
+		int debut = 0;
+		int profondeurGenerique = 0;
+		for (int i = 0; i < texte.length(); i++)
+		{
+			char caractere = texte.charAt(i);
+			if (caractere == '<')
+				profondeurGenerique++;
+			else if (caractere == '>')
+			{
+				if (profondeurGenerique == 0) throw new IllegalArgumentException("Unexpected >");
+				profondeurGenerique--;
+			}
+			else if (caractere == ',' && profondeurGenerique == 0)
+			{
+				parametres.add(texte.substring(debut, i));
+				debut = i + 1;
+			}
+		}
+
+		if (profondeurGenerique != 0) throw new IllegalArgumentException("Unclosed generic type");
+		parametres.add(texte.substring(debut));
+		return parametres;
+	}
+
 
 	/*====================*/
 	/*===== RELATION =====*/
 	/*====================*/
-
-	public static String verifierRelation(Projet projet, TypeRelation type, Classe depart, Classe arrivee,
-	                                      String multDepart, String multArrivee,
-	                                      String roleDepart, String roleArrivee, Classe classeAssociation,
-	                                      Relation relationModifiee)
+	public static String verifierRelation(Projet projet, Relation saisie, Relation relationModifiee)
 	{
-		if ( type == null )                     return "Il faut choisir un type de lien";
-		if ( depart == null || arrivee == null ) return "Il faut choisir les deux classes du lien";
+		String erreur = Verification.verifierChampsRelation(saisie);
+		if ( erreur != null ) return erreur;
 
-		if ( !Verification.estMultiplicite(multDepart) )
-			return "La multiplicite de depart \"" + multDepart + "\" n'est pas valide";
-		if ( !Verification.estMultiplicite(multArrivee) )
-			return "La multiplicite d'arrivee \"" + multArrivee + "\" n'est pas valide";
+		return Verification.verifierReglesHeritage(projet, saisie, relationModifiee);
+	}
 
-		if ( !roleDepart.isEmpty()  && !Verification.estIdentifiant(roleDepart) )
-			return "Le role de depart \"" + roleDepart + "\" n'est pas valide";
-		if ( !roleArrivee.isEmpty() && !Verification.estIdentifiant(roleArrivee) )
-			return "Le role d'arrivee \"" + roleArrivee + "\" n'est pas valide";
+	private static String verifierChampsRelation(Relation saisie)
+	{
+		if ( saisie == null ) return "Le lien est invalide";
+		if ( saisie.getType() == null ) return "Il faut choisir un type de lien";
+		if ( saisie.getClasseDepart() == null || saisie.getClasseArrivee() == null )
+			return "Il faut choisir les deux classes du lien";
+		if ( !Verification.estMultiplicite(saisie.getMultipliciteDepart()) )
+			return "La multiplicite de depart \"" + saisie.getMultipliciteDepart() +
+			       Verification.FIN_MESSAGE_NON_VALIDE;
+		if ( !Verification.estMultiplicite(saisie.getMultipliciteArrivee()) )
+			return "La multiplicite d'arrivee \"" + saisie.getMultipliciteArrivee() +
+			       Verification.FIN_MESSAGE_NON_VALIDE;
+		if ( saisie.getRoleDepart() != null && !saisie.getRoleDepart().isEmpty() &&
+		     !Verification.estIdentifiant(saisie.getRoleDepart()) )
+			return "Le role de depart \"" + saisie.getRoleDepart() + Verification.FIN_MESSAGE_NON_VALIDE;
+		if ( saisie.getRoleArrivee() != null && !saisie.getRoleArrivee().isEmpty() &&
+		     !Verification.estIdentifiant(saisie.getRoleArrivee()) )
+			return "Le role d'arrivee \"" + saisie.getRoleArrivee() + Verification.FIN_MESSAGE_NON_VALIDE;
+		if (saisie.getClasseAssociation() != null &&
+		    saisie.getType() != TypeRelation.ASSOCIATION)
+			return "Seule une association peut avoir une classe-association";
+		if (saisie.getClasseAssociation() != null &&
+		    (saisie.getClasseAssociation() == saisie.getClasseDepart() ||
+		     saisie.getClasseAssociation() == saisie.getClasseArrivee()))
+			return "La classe-association doit etre une troisieme classe";
 
-		if ( classeAssociation != null )
-		{
-			if ( type != TypeRelation.ASSOCIATION )
-				return "Seule une association peut avoir une classe-association";
-			if ( classeAssociation == depart || classeAssociation == arrivee )
-				return "La classe-association doit etre une troisieme classe";
-		}
+		return null;
+	}
 
-		if ( type == TypeRelation.HERITAGE || type == TypeRelation.IMPLEMENTATION )
-		{
-			if ( depart == arrivee ) return "Une classe ne peut pas heriter d'elle-meme";
+	private static String verifierReglesHeritage(Projet projet, Relation saisie, Relation relationModifiee)
+	{
+		TypeRelation type = saisie.getType();
+		Classe depart = saisie.getClasseDepart();
+		Classe arrivee = saisie.getClasseArrivee();
+		if (type != TypeRelation.HERITAGE && type != TypeRelation.IMPLEMENTATION)
+			return null;
+		if (depart == arrivee)
+			return "Une classe ne peut pas heriter d'elle-meme";
+		if (type == TypeRelation.IMPLEMENTATION && arrivee.getDeclaration() != Declaration.INTERFACE)
+			return arrivee.getNom() + " n'est pas une interface : on ne peut pas l'implementer";
 
-			if ( type == TypeRelation.IMPLEMENTATION && arrivee.getDeclaration() != Declaration.INTERFACE )
-				return arrivee.getNom() + " n'est pas une interface : on ne peut pas l'implementer";
-
-			// Pas deux fois le meme heritage / la meme implementation
-			for ( Relation relation : projet.getRelations() )
-				if ( relation != relationModifiee && relation.getType() == type &&
-				     relation.getClasseDepart() == depart && relation.getClasseArrivee() == arrivee )
-					return "Ce lien existe deja";
-		}
+		for (Relation relation : projet.getRelations())
+			if (relation != relationModifiee && relation.getType() == type &&
+			    relation.getClasseDepart() == depart && relation.getClasseArrivee() == arrivee)
+				return "Ce lien existe deja";
 
 		return null;
 	}

@@ -7,6 +7,8 @@ import java.util.List;
 
 public abstract class MembreExecutable
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private       String              nom;
 	private       Visibilite          visibilite;
@@ -32,23 +34,24 @@ public abstract class MembreExecutable
 	public Visibilite          getVisibilite() { return this.visibilite; }
 	public List<Variable> getParametres() { return this.parametres; }
 
+	// Formate les parametres pour l'affichage sous la forme « type nom ».
 	public String getParametre()
 	{
-		String parametres = "";
+		StringBuilder texte = new StringBuilder();
 
 		for (int i = 0; i < this.parametres.size(); i++)
 		{
 			Variable variable = this.parametres.get(i);
 
-			parametres += variable.getType() + " " + variable.getNom();
+			texte.append(variable.getType()).append(" ").append(variable.getNom());
 
 			if (i < this.parametres.size() - 1)
 			{
-				parametres += ", ";
+				texte.append(", ");
 			}
 		}
 
-		return parametres;
+		return texte.toString();
 	}
 
 

@@ -17,16 +17,17 @@ import javax.swing.border.Border;
 
 
 /*
- * Dessin d'UNE classe UML avec ses trois compartiments (L2.1) :
+ * Dessine une classe UML avec ses trois compartiments :
  *   1) stereotypes, nom, proprietes
  *   2) attributs
  *   3) methodes (et constructeurs)
  *
- * Chaque ligne de membre est un JLabel qui retient le type et l'indice du membre
- * (putClientProperty) : un clic sur la ligne permet de selectionner le membre (M1).
+ * Chaque ligne conserve le type et l'indice du membre pour permettre sa sélection.
  */
 public class PanelClasse extends JPanel
 {
+
+
 	/*=====================*/
 	/*===== CONSTANTES =====*/
 	/*=====================*/
@@ -72,16 +73,16 @@ public class PanelClasse extends JPanel
 		this.setBackground( Color.WHITE );
 		this.setBorder    ( PanelClasse.BORDURE_NORMALE );
 
-		/*----- Compartiment 1 : le nom -----*/
+		/*===== NOM ET PROPRIETES =====*/
 		this.panelNom = this.creerCompartiment( PanelClasse.COULEUR_NOM );
 		this.ajouterContenuNom();
 		this.add( this.panelNom );
 
-		/*----- Compartiment 2 : les attributs (L3.1, L3.3) -----*/
+		/*===== ATTRIBUTS =====*/
 		this.panelAttributs = this.creerCompartiment( Color.WHITE );
 		this.ajouterContenuAttributs(frmAppli);
 
-		/*----- Compartiment 3 : les methodes (L3.2, L3.3) -----*/
+		/*===== METHODES =====*/
 		this.panelMethodes = this.creerCompartiment( Color.WHITE );
 		this.ajouterContenuMethodes(frmAppli);
 
@@ -170,7 +171,6 @@ public class PanelClasse extends JPanel
 	/*=====================*/
 	/*===== SELECTION =====*/
 	/*=====================*/
-
 	// Met en evidence la classe entiere (type CLASSE) ou une ligne de membre
 	public void majSelection(String type, int j)
 	{
@@ -202,7 +202,6 @@ public class PanelClasse extends JPanel
 	/*==================================*/
 	/*===== TEXTES (notation UML) =====*/
 	/*==================================*/
-
 	// {abstract}, {leaf}, ... sous le nom de la classe
 	private String texteProprietesClasse()
 	{
@@ -221,7 +220,7 @@ public class PanelClasse extends JPanel
 		return "{" + texte + "}";
 	}
 
-	// - nom : Type [0..*] {frozen}
+	// Exemple d'affichage : «- nom : Type [0..*] {frozen}».
 	public static String texteAttribut(Attribut attribut)
 	{
 		StringBuilder texte = new StringBuilder(attribut.getVisibilite().getSymbole() + " ");

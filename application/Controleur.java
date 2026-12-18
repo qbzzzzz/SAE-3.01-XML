@@ -16,28 +16,31 @@ import java.util.List;
 
 public class Controleur
 {
+	private static final String PREFIXE_ATTRIBUT = "attribut";
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
+	private Projet                 projet;
+	private final FrameApplication ihm;
+	private final Actions          actions;
 
-	private Projet           projet;
-	private FrameApplication ihm;
-	private final Actions    actions;
-
-	private String           fichier;      // fichier XML ouvert (null si nouveau diagramme)
-	private boolean          estModifie;   // vrai s'il y a des modifications non enregistrees
+	private String  fichier;       // Fichier XML ouvert, ou null pour un nouveau diagramme
+	private boolean estModifie;    // Indique si le diagramme a ete modifie
+	private boolean lectureSeule;
 
 
 	/*=========================*/
 	/*===== CONSTRUCTEURS =====*/
 	/*=========================*/
-
 	public Controleur()
 	{
-		this.projet     = new Projet();
-		this.actions    = new Actions();
-		this.fichier    = null;
-		this.estModifie = false;
+		this.projet       = new Projet();
+		this.actions      = new Actions();
+		this.fichier      = null;
+		this.estModifie   = false;
+		this.lectureSeule = false;
 
 		this.enregistrerAction();
 
@@ -50,7 +53,6 @@ public class Controleur
 	/*==================*/
 
 	/*===== GETTERS =====*/
-
 	public int     getNbClasses()   { return this.projet == null ? 0 : this.projet.getClasses().size();   }
 	public int     getNbRelations() { return this.projet == null ? 0 : this.projet.getRelations().size(); }
 
@@ -60,7 +62,6 @@ public class Controleur
 	/*===================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerClasse(int i)
 	{
 		this.projet.supprimerClasse( this.getClasse(i) );
@@ -74,7 +75,6 @@ public class Controleur
 	/*=====================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerRelation(int i)
 	{
 		this.projet.supprimerRelation( this.getRelation(i) );
@@ -88,7 +88,6 @@ public class Controleur
 	/*=====================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerAttribut(int i, int j)
 	{
 		this.getClasse(i).getAttributs().remove( j );
@@ -102,7 +101,6 @@ public class Controleur
 	/*====================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerMethode(int i, int j)
 	{
 		this.getClasse(i).getMethodes().remove( j );
@@ -116,7 +114,6 @@ public class Controleur
 	/*=========================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerConstructeur(int i, int j)
 	{
 		this.getClasse(i).getConstructeurs().remove( j );
@@ -130,7 +127,6 @@ public class Controleur
 	/*===========================*/
 
 	/*===== AJOUTS ET SUPPRESSIONS =====*/
-
 	public void supprimerConstanteEnum(int i, int j)
 	{
 		this.getClasse(i).getConstantesEnum().remove( j );
@@ -142,7 +138,6 @@ public class Controleur
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/
 	/*============================*/
-
 	private Classe        getClasse(int i)   { return this.projet.getClasse(i);   }
 	private Relation      getRelation(int i) { return this.projet.getRelation(i); }
 
@@ -159,10 +154,9 @@ public class Controleur
 	}
 
 
-	/*=====================================*/
-	/*===== FICHIERS (L1, S1, S2, S3) =====*/
-	/*=====================================*/
-
+	/*==================*/
+	/*===== FICHIERS =====*/
+	/*==================*/
 	public Projet  getProjet()   { return this.projet;     }
 	public String  getFichier()  { return this.fichier;    }
 	public boolean estModifie()  { return this.estModifie; }
@@ -180,7 +174,7 @@ public class Controleur
 		this.ihm.majProjet();
 	}
 
-	// L1 : appelee par "Ouvrir". Retourne null si tout va bien, sinon le message d'erreur
+	// Charge un fichier XML ; retourne null si la lecture reussit.
 	public String ouvrir(String fichier)
 	{
 		LectureXML lecture = new LectureXML(fichier);
@@ -202,7 +196,6 @@ public class Controleur
 		return null;
 	}
 
-	// S1 : enregistrer dans le fichier d'origine
 	public String enregistrer()
 	{
 		if ( this.fichier == null )
@@ -211,7 +204,6 @@ public class Controleur
 		return this.enregistrerSous( this.fichier );
 	}
 
-	// S2 : enregistrer dans un nouveau fichier
 	public String enregistrerSous(String fichier)
 	{
 		String erreur = EcritureXML.ecrire(this.projet, fichier);
@@ -226,7 +218,6 @@ public class Controleur
 		return erreur;
 	}
 
-	// S3 : l'IHM fournit la capture JPEG du diagramme, le metier ecrit le PDF
 	public String exporterPdf(byte[] jpeg, int largeurImage, int hauteurImage,
 	                          int largeurPage, int hauteurPage, String fichier)
 	{
@@ -236,10 +227,9 @@ public class Controleur
 	}
 
 
-	/*====================================*/
-	/*===== M2 / A4 : POSITIONNEMENT =====*/
-	/*====================================*/
-
+	/*=================================*/
+	/*===== POSITIONNEMENT AUTO =====*/
+	/*=================================*/
 	// Pendant le glisser-deposer : on change seulement la position (pas de rafraichissement)
 	public void deplacerClasse(int i, int x, int y)
 	{
@@ -254,7 +244,7 @@ public class Controleur
 		this.notifier();
 	}
 
-	// A4 : disposition automatique sur une grille
+	// Dispose les classes sur une grille sans les faire se chevaucher.
 	public void positionnerAutomatiquement()
 	{
 		this.projet.positionnerAutomatiquement();
@@ -264,10 +254,9 @@ public class Controleur
 	}
 
 
-	/*==================================================*/
-	/*===== A1 / M4 : CREER ET MODIFIER UNE CLASSE =====*/
-	/*==================================================*/
-
+	/*=============================*/
+	/*===== CLASSES =====*/
+	/*=============================*/
 	// Retourne null si la classe a ete creee, sinon le message d'erreur
 	public String creerClasse(String nom, int x, int y)
 	{
@@ -285,8 +274,7 @@ public class Controleur
 		return null;
 	}
 
-	// A1 sans fenetre de saisie : la classe recoit un nom libre (Classe1, Classe2...)
-	// et l'utilisateur la renomme ensuite dans le Cadre Parametrage
+	// Cree une classe avec le premier nom disponible.
 	public void creerClasse(int x, int y)
 	{
 		int numero = 1;
@@ -296,44 +284,42 @@ public class Controleur
 		this.creerClasse( "Classe" + numero, x, y );
 	}
 
-	// stereotypes : texte saisi, separe par des virgules (ex : "interface")
-	public String modifierClasse(int i, String nom, Visibilite visibilite, String stereotypes,
-	                             boolean estAbstract, boolean estFinal, boolean estStatic,
-	                             boolean afficherAttributs, boolean afficherMethodes,
-	                             int posX, int posY)
+	public String modifierClasse(int i, Classe modification)
 	{
 		Classe classe = this.getClasse(i);
 
-		String erreur = Verification.verifierClasse(this.projet, nom, classe);
+		String erreur = Verification.verifierClasse(this.projet, modification.getNom(), classe);
 		if ( erreur != null ) return erreur;
 
-		if ( posX < 0 || posY < 0 ) return "La position doit etre positive";
+		if ( modification.getPosX() < 0 || modification.getPosY() < 0 )
+			return "La position doit etre positive";
 
+		String stereotypes = String.join(", ", modification.getStereotypes());
 		erreur = Verification.verifierStereotypesClasse(stereotypes);
 		if ( erreur != null ) return erreur;
 
-		Declaration declaration = Verification.declarationDepuisStereotypes(stereotypes);
-		erreur = Verification.verifierReglesClasse(classe, declaration, nom, estAbstract, estFinal);
+		erreur = Verification.verifierReglesClasse(classe, modification.getDeclaration(),
+		                                           modification.getNom(), modification.estAbstract(),
+		                                           modification.estFinal());
 		if ( erreur != null ) return erreur;
 
-		classe.setNom( nom );
-		classe.setVisibilite( visibilite );
-		classe.setEstAbstract( estAbstract );
-		classe.setEstFinal( estFinal );
-		classe.setEstStatic( estStatic );
-		classe.setAfficherAttributs( afficherAttributs );
-		classe.setAfficherMethodes( afficherMethodes );
-		classe.setPosX( posX );
-		classe.setPosY( posY );
+		classe.setNom( modification.getNom() );
+		classe.setVisibilite( modification.getVisibilite() );
+		classe.setEstAbstract( modification.estAbstract() );
+		classe.setEstFinal( modification.estFinal() );
+		classe.setEstStatic( modification.estStatic() );
+		classe.setAfficherAttributs( modification.getAfficherAttributs() );
+		classe.setAfficherMethodes( modification.getAfficherMethodes() );
+		classe.setPosX( modification.getPosX() );
+		classe.setPosY( modification.getPosY() );
 
 		// On remplace la liste des stereotypes
 		while ( classe.getNbStereotypes() > 0 )
 			classe.supprimerStereotype( 0 );
 
-		if ( stereotypes != null )
-			for ( String stereotype : stereotypes.split(",") )
-				if ( !stereotype.trim().isEmpty() )
-					classe.ajouterStereotype( stereotype.trim() );
+		for ( String stereotype : modification.getStereotypes() )
+			if ( !stereotype.trim().isEmpty() )
+				classe.ajouterStereotype( stereotype.trim() );
 
 		this.enregistrerAction();
 		this.notifier();
@@ -341,10 +327,9 @@ public class Controleur
 	}
 
 
-	/*===================================================*/
-	/*===== A2 / M4 : CREER ET MODIFIER UN ATTRIBUT =====*/
-	/*===================================================*/
-
+	/*==============================*/
+	/*===== ATTRIBUTS =====*/
+	/*==============================*/
 	public String creerAttribut(int i, String nom, String type, Visibilite visibilite)
 	{
 		Classe classe = this.getClasse(i);
@@ -353,6 +338,7 @@ public class Controleur
 		if ( classe.getDeclaration() == Declaration.ENUM )
 		{
 			if ( !Verification.estIdentifiant(nom) ) return "Le nom de la constante n'est pas valide";
+			if ( this.nomConstanteUtilise(classe, nom) ) return "La constante " + nom + " existe deja";
 
 			classe.getConstantesEnum().add( new ConstanteEnum(nom) );
 		}
@@ -376,7 +362,7 @@ public class Controleur
 		return null;
 	}
 
-	// A2 sans fenetre de saisie : attribut1 : int (ou CONSTANTE1 dans une enumeration).
+	// Cree un attribut ou une constante avec le premier nom disponible.
 	public void creerAttribut(int i)
 	{
 		Classe classe = this.getClasse(i);
@@ -389,13 +375,13 @@ public class Controleur
 		}
 		else if ( classe.getDeclaration() == Declaration.INTERFACE )
 		{
-			while ( this.nomAttributUtilise(classe, "attribut" + numero) ) numero++;
-			this.creerAttribut( i, "attribut" + numero, "int", Visibilite.PUBLIC );
+			while ( this.nomAttributUtilise(classe, Controleur.PREFIXE_ATTRIBUT + numero) ) numero++;
+			this.creerAttribut( i, Controleur.PREFIXE_ATTRIBUT + numero, "int", Visibilite.PUBLIC );
 		}
 		else
 		{
-			while ( this.nomAttributUtilise(classe, "attribut" + numero) ) numero++;
-			this.creerAttribut( i, "attribut" + numero, "int", Visibilite.PRIVATE );
+			while ( this.nomAttributUtilise(classe, Controleur.PREFIXE_ATTRIBUT + numero) ) numero++;
+			this.creerAttribut( i, Controleur.PREFIXE_ATTRIBUT + numero, "int", Visibilite.PRIVATE );
 		}
 	}
 
@@ -413,28 +399,29 @@ public class Controleur
 		return false;
 	}
 
-	public String modifierAttribut(int i, int j, String nom, String type, Visibilite visibilite,
-	                               String multiplicite, boolean estStatic, boolean estFinal, boolean estAffiche)
+	public String modifierAttribut(int i, int j, Attribut modification)
 	{
 		Classe   classe   = this.getClasse(i);
 		Attribut attribut = this.getAttribut(i, j);
 
-		String erreur = Verification.verifierAttribut(classe, nom, type, multiplicite, attribut);
+		String erreur = Verification.verifierAttribut(classe, modification.getNom(), modification.getType(),
+		                                              modification.getMultiplicite(), attribut);
 		if ( erreur != null ) return erreur;
 
 		erreur = Verification.verifierReglesAttribut(
-			classe.getDeclaration(), visibilite, estStatic, estFinal );
+			classe.getDeclaration(), modification.getVisibilite(), modification.estStatic(), modification.estFinal() );
 		if ( erreur != null ) return erreur;
 
-		if ( multiplicite.isEmpty() ) multiplicite = "1";
+		String multiplicite = modification.getMultiplicite();
+		if ( multiplicite == null || multiplicite.isEmpty() ) multiplicite = "1";
 
-		attribut.setNom( nom );
-		attribut.setType( type );
-		attribut.setVisibilite( visibilite );
+		attribut.setNom( modification.getNom() );
+		attribut.setType( modification.getType() );
+		attribut.setVisibilite( modification.getVisibilite() );
 		attribut.setMultiplicite( multiplicite );
-		attribut.setEstStatic( estStatic );
-		attribut.setEstFinal( estFinal );
-		attribut.setEstAffiche( estAffiche );
+		attribut.setEstStatic( modification.estStatic() );
+		attribut.setEstFinal( modification.estFinal() );
+		attribut.setEstAffiche( modification.estAffiche() );
 
 		this.enregistrerAction();
 		this.notifier();
@@ -445,7 +432,12 @@ public class Controleur
 	{
 		if ( !Verification.estIdentifiant(nom) ) return "Le nom de la constante n'est pas valide";
 
-		this.getConstanteEnum(i, j).setNom( nom );
+		Classe classe = this.getClasse(i);
+		for (int indice = 0; indice < classe.getConstantesEnum().size(); indice++)
+			if (indice != j && classe.getConstantesEnum().get(indice).getNom().equals(nom))
+				return "La constante " + nom + " existe deja";
+
+		this.getConstanteEnum(i, j).setNom(nom);
 
 		this.enregistrerAction();
 		this.notifier();
@@ -453,11 +445,10 @@ public class Controleur
 	}
 
 
-	/*===================================================*/
-	/*===== A2 / M4 : CREER ET MODIFIER UNE METHODE =====*/
-	/*===================================================*/
-
-	// parametres : texte "a : int, b : String"
+	/*=============================*/
+	/*===== METHODES =====*/
+	/*=============================*/
+	// Le texte des parametres suit le format « nom : type ».
 	public String creerMethode(int i, String nom, String typeRetour, Visibilite visibilite, String parametres)
 	{
 		String erreur = Verification.verifierMethode(nom, typeRetour, parametres);
@@ -489,7 +480,7 @@ public class Controleur
 		return null;
 	}
 
-	// A2 sans fenetre de saisie : methode1()
+	// Cree une methode avec le premier nom disponible.
 	public void creerMethode(int i)
 	{
 		Classe classe = this.getClasse(i);
@@ -508,27 +499,27 @@ public class Controleur
 		this.creerMethode( i, "methode" + numero, "void", Visibilite.PUBLIC, "" );
 	}
 
-	public String modifierMethode(int i, int j, String nom, String typeRetour, Visibilite visibilite,
-	                              String parametres, boolean estStatic, boolean estAbstract,
-	                              boolean estFinal, boolean estAffiche)
+	public String modifierMethode(int i, int j, Methode modification, String parametres)
 	{
-		String erreur = Verification.verifierMethode(nom, typeRetour, parametres);
+		String erreur = Verification.verifierMethode(modification.getNom(), modification.getTypeRetour(),
+		                                             parametres);
 		if ( erreur != null ) return erreur;
 
 		Methode methode = this.getMethode(i, j);
 		Classe classe = this.getClasse(i);
 
 		erreur = Verification.verifierReglesMethode(
-			classe.getDeclaration(), classe.getNom(), nom, visibilite, estStatic, estAbstract, estFinal );
+			classe.getDeclaration(), classe.getNom(), modification.getNom(), modification.getVisibilite(),
+			modification.estStatic(), modification.estAbstract(), modification.estFinal() );
 		if ( erreur != null ) return erreur;
 
-		methode.setNom( nom );
-		methode.setTypeRetour( typeRetour );
-		methode.setVisibilite( visibilite );
-		methode.setEstStatic( estStatic );
-		methode.setEstAbstract( estAbstract );
-		methode.setEstFinal( estFinal );
-		methode.setEstAffiche( estAffiche );
+		methode.setNom( modification.getNom() );
+		methode.setTypeRetour( modification.getTypeRetour() );
+		methode.setVisibilite( modification.getVisibilite() );
+		methode.setEstStatic( modification.estStatic() );
+		methode.setEstAbstract( modification.estAbstract() );
+		methode.setEstFinal( modification.estFinal() );
+		methode.setEstAffiche( modification.estAffiche() );
 
 		// On remplace les parametres
 		while ( methode.getParametres().size() > 0 )
@@ -573,7 +564,7 @@ public class Controleur
 
 		if ( texte == null || texte.trim().isEmpty() ) return parametres;
 
-		for ( String parametre : texte.split(",") )
+		for ( String parametre : Verification.separerParametres(texte) )
 		{
 			String[] morceaux = parametre.split(":");
 
@@ -589,31 +580,27 @@ public class Controleur
 	// liste de Variable  ->  "a : int, b : String"
 	public static String texteParametres(List<Variable> parametres)
 	{
-		String texte = "";
+		StringBuilder texte = new StringBuilder();
 
 		for ( int i = 0; i < parametres.size(); i++ )
 		{
-			if ( i > 0 ) texte += ", ";
-			texte += parametres.get(i).getNom() + " : " + parametres.get(i).getType();
+			if ( i > 0 ) texte.append(", ");
+			texte.append(parametres.get(i).getNom()).append(" : ").append(parametres.get(i).getType());
 		}
 
-		return texte;
+		return texte.toString();
 	}
 
 
-	/*===============================================*/
-	/*===== A3 / M4 : CREER ET MODIFIER UN LIEN =====*/
-	/*===============================================*/
-
-	// iAssociation : indice de la classe-association (-1 : aucune)
-	public String creerRelation(String nom, TypeRelation type, int iDepart, int iArrivee,
-	                            String multDepart, String multArrivee, boolean versArrivee,
-	                            String roleDepart, String roleArrivee, int iAssociation)
+	/*=============================*/
+	/*===== RELATIONS =====*/
+	/*=============================*/
+	public String creerRelation(Relation saisie)
 	{
-		Relation relation = new Relation(nom, type, null, null);
+		if (saisie == null) return "Le lien est invalide";
+		Relation relation = new Relation(saisie.getNom(), saisie.getType(), null, null);
 
-		String erreur = this.remplirRelation( relation, true, nom, type, iDepart, iArrivee, multDepart, multArrivee,
-		                                      versArrivee, roleDepart, roleArrivee, iAssociation );
+		String erreur = this.remplirRelation(relation, saisie, null);
 		if ( erreur != null ) return erreur;
 
 		this.projet.ajouterRelation( relation );
@@ -623,12 +610,10 @@ public class Controleur
 		return null;
 	}
 
-	public String modifierRelation(int i, String nom, TypeRelation type, int iDepart, int iArrivee,
-	                               String multDepart, String multArrivee, boolean versArrivee,
-	                               String roleDepart, String roleArrivee, int iAssociation)
+	public String modifierRelation(int i, Relation saisie)
 	{
-		String erreur = this.remplirRelation( this.getRelation(i), false, nom, type, iDepart, iArrivee, multDepart,
-		                                      multArrivee, versArrivee, roleDepart, roleArrivee, iAssociation );
+		Relation relation = this.getRelation(i);
+		String erreur = this.remplirRelation(relation, saisie, relation);
 		if ( erreur != null ) return erreur;
 
 		this.enregistrerAction();
@@ -636,36 +621,26 @@ public class Controleur
 		return null;
 	}
 
-	// Verifie les valeurs puis les met dans la relation (rien n'est change en cas d'erreur)
-	private String remplirRelation(Relation relation, boolean estNouvelle, String nom, TypeRelation type,
-	                               int iDepart, int iArrivee, String multDepart, String multArrivee,
-	                               boolean versArrivee, String roleDepart, String roleArrivee, int iAssociation)
+	// Valide les donnees avant de modifier la relation.
+	private String remplirRelation(Relation cible, Relation saisie, Relation relationModifiee)
 	{
-		Classe depart      = iDepart      < 0 ? null : this.getClasse(iDepart);
-		Classe arrivee     = iArrivee     < 0 ? null : this.getClasse(iArrivee);
-		Classe association = iAssociation < 0 ? null : this.getClasse(iAssociation);
-
-		Relation relationModifiee = estNouvelle ? null : relation;
-
-		String erreur = Verification.verifierRelation(this.projet, type, depart, arrivee, multDepart, multArrivee,
-		                                              roleDepart, roleArrivee, association, relationModifiee);
+		String erreur = Verification.verifierRelation(this.projet, saisie, relationModifiee);
 		if ( erreur != null ) return erreur;
 
-		relation.setNom( nom );
-		relation.setType( type );
-		relation.setClasseDepart( depart );
-		relation.setClasseArrivee( arrivee );
-		relation.setMultipliciteDepart ( multDepart  );
-		relation.setMultipliciteArrivee( multArrivee );
-		relation.setVersArrivee( versArrivee );
-		relation.setRoleDepart ( roleDepart  );
-		relation.setRoleArrivee( roleArrivee );
-		relation.setClasseAssociation( association );
+		cible.setNom( saisie.getNom() );
+		cible.setType( saisie.getType() );
+		cible.setClasseDepart( saisie.getClasseDepart() );
+		cible.setClasseArrivee( saisie.getClasseArrivee() );
+		cible.setMultipliciteDepart ( saisie.getMultipliciteDepart()  );
+		cible.setMultipliciteArrivee( saisie.getMultipliciteArrivee() );
+		cible.setVersArrivee( saisie.estVersArrivee() );
+		cible.setRoleDepart ( saisie.getRoleDepart()  );
+		cible.setRoleArrivee( saisie.getRoleArrivee() );
+		cible.setClasseAssociation( saisie.getClasseAssociation() );
 
 		return null;
 	}
 
-	// M4 : changer le sens d'un lien (on echange depart et arrivee)
 	public void inverserRelation(int i)
 	{
 		Relation relation = this.getRelation(i);
@@ -695,36 +670,52 @@ public class Controleur
 	public boolean peutAnnuler()  { return this.actions.peutAnnuler();  }
 	public boolean peutRetablir() { return this.actions.peutRetablir(); }
 
-
 	/*===== METHODES =====*/
 	public void enregistrerAction()
 	{
-		this.actions.ajouterAction( new Action(this.projet) );
+		boolean modificationProjet = this.actions.getNbActions() > 0;
+		this.actions.ajouterAction(
+			new Action(this.projet, this.lectureSeule, modificationProjet) );
 
-		if ( this.actions.getNbActions() > 1 ) this.estModifie = true;
+		if ( modificationProjet ) this.estModifie = true;
 	}
 	public void viderHistorique()   { this.actions.vider();                                  }
 
+	public void changerVue(boolean lectureSeule)
+	{
+		if (this.lectureSeule == lectureSeule) return;
+
+		this.lectureSeule = lectureSeule;
+		this.actions.ajouterAction(new Action(this.projet, lectureSeule, false));
+		this.ihm.appliquerModeLecture(lectureSeule);
+	}
+
 	public void annuler()
 	{
+		Action actionAnnulee = this.actions.getActionActuelle();
 		Action act = this.actions.annuler();
 
 		if ( act != null )
 		{
 			this.projet     = act.getProjet();
-			this.estModifie = true;
+			this.lectureSeule = act.isLectureSeule();
+			if (actionAnnulee != null && actionAnnulee.estModificationProjet()) this.estModifie = true;
+			this.ihm.appliquerModeLecture(this.lectureSeule);
 			this.ihm.majProjet();
 		}
 	}
 
 	public void retablir()
 	{
+		Action actionRetablie = this.actions.getActionSuivante();
 		Action act = this.actions.retablir();
 
 		if ( act != null )
 		{
 			this.projet     = act.getProjet();
-			this.estModifie = true;
+			this.lectureSeule = act.isLectureSeule();
+			if (actionRetablie != null && actionRetablie.estModificationProjet()) this.estModifie = true;
+			this.ihm.appliquerModeLecture(this.lectureSeule);
 			this.ihm.majProjet();
 		}
 	}
@@ -733,7 +724,6 @@ public class Controleur
 	/*================*/
 	/*===== MAIN =====*/
 	/*================*/
-
 	public static void main(String[] a)
 	{
 		new Controleur();

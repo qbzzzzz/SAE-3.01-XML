@@ -15,8 +15,7 @@ import javax.swing.*;
 
 
 /*
- * Cadre Parametrage, panneau "Proprietes" (a gauche) : les caracteristiques du composant selectionne (L4)
- * et leur modification (M4).
+ * Panneau des propriétés de l'élément sélectionné et de leur modification.
  *
  * Sans selection, aucune caracteristique n'est affichee.
  * Le bouton "Valider" (ou la touche Entree dans une zone de texte) envoie les
@@ -24,11 +23,14 @@ import javax.swing.*;
  */
 public class PanelFormulaire extends JPanel implements ActionListener
 {
+	private static final String LIBELLE_NOM = "Nom :";
+
+
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private FrameApplication frmAppli;
-	private Controleur       ctrl;
+	private final FrameApplication frmAppli;
+	private final Controleur       ctrl;
 
 	private JPanel panelChamps;     // libelles + zones de saisie (2 colonnes)
 	private JPanel panelCases;      // cases a cocher
@@ -60,16 +62,16 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	private JCheckBox chkAfficherAttributs;
 	private JCheckBox chkAfficherMethodes;
 
-	// Boutons
-	private JButton btnValider;
-	private JButton btnSupprimer;
-	private JButton btnAjouterAttribut;
-	private JButton btnAjouterMethode;
-	private JButton btnNouveauLien;
-	private JButton btnInverser;
-	private JButton btnNouvelleClasse;
-	private JButton btnCreerLien;
-	private JButton btnAnnulerLien;
+	/*===== BOUTONS =====*/
+	private final JButton btnValider;
+	private final JButton btnSupprimer;
+	private final JButton btnAjouterAttribut;
+	private final JButton btnAjouterMethode;
+	private final JButton btnNouveauLien;
+	private final JButton btnInverser;
+	private final JButton btnNouvelleClasse;
+	private final JButton btnCreerLien;
+	private final JButton btnAnnulerLien;
 
 
 	/*=========================*/
@@ -83,7 +85,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		this.setLayout( new BorderLayout() );
 		this.setBorder( BorderFactory.createEmptyBorder(8, 8, 8, 8) );
 
-		/*----- Boutons (crees une seule fois) -----*/
+		/*===== BOUTONS =====*/
 		this.btnValider         = this.creerBouton( "Valider les modifications"  );
 		this.btnSupprimer       = this.creerBouton( "Supprimer"                  );
 		this.btnAjouterAttribut = this.creerBouton( "Ajouter un attribut"     );
@@ -99,7 +101,6 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	/*=========================*/
 	/*===== MISE A JOUR =====*/
 	/*=========================*/
-
 	// Reconstruit le formulaire selon le composant selectionne
 	public void majFormulaire()
 	{
@@ -160,8 +161,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	/*=======================*/
 	/*===== FORMULAIRES =====*/
 	/*=======================*/
-
-	// Aucune selection : aucune caracteristique (L4), seulement les boutons d'ajout
+	// Sans selection, seuls les boutons d'ajout sont affiches.
 	private String formulaireVide()
 	{
 		this.panelChamps.add( new JLabel("Cliquez sur une classe, un membre") );
@@ -171,12 +171,12 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		return "Aucun composant sélectionné";
 	}
 
-	// M2.1 : caracteristiques d'une classe
+	// Affiche les proprietes de la classe selectionnee.
 	private String formulaireClasse(int i)
 	{
 		Classe classe = this.ctrl.getProjet().getClasse(i);
 
-		this.txtNom         = this.ajouterChamp( "Nom :", classe.getNom() );
+		this.txtNom         = this.ajouterChamp( PanelFormulaire.LIBELLE_NOM, classe.getNom() );
 		this.cbVisibilite   = this.ajouterVisibilite( classe.getVisibilite() );
 		this.txtStereotypes = this.ajouterChamp(
 			"Stéréotypes (class/interface/enumeration : au plus un) :",
@@ -204,13 +204,13 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		return "Classe " + classe.getNom();
 	}
 
-	// M2.2 : caracteristiques d'un attribut
+	// Affiche les proprietes de l'attribut selectionne.
 	private String formulaireAttribut(int i, int j)
 	{
 		Classe classe = this.ctrl.getProjet().getClasse(i);
 		Attribut attribut = classe.getAttributs().get(j);
 
-		this.txtNom          = this.ajouterChamp( "Nom :",          attribut.getNom()          );
+		this.txtNom          = this.ajouterChamp( PanelFormulaire.LIBELLE_NOM, attribut.getNom() );
 		this.txtType         = this.ajouterChamp( "Type :",         attribut.getType()         );
 		this.cbVisibilite    = this.ajouterVisibilite( attribut.getVisibilite() );
 		this.txtMultiplicite = this.ajouterChamp( "Multiplicité :", attribut.getMultiplicite() );
@@ -240,7 +240,7 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	{
 		ConstanteEnum constante = this.ctrl.getProjet().getClasse(i).getConstantesEnum().get(j);
 
-		this.txtNom = this.ajouterChamp( "Nom :", constante.getNom() );
+		this.txtNom = this.ajouterChamp( PanelFormulaire.LIBELLE_NOM, constante.getNom() );
 
 		this.panelBoutons.add( this.btnValider   );
 		this.panelBoutons.add( this.btnSupprimer );
@@ -248,13 +248,13 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		return "Constante " + constante.getNom();
 	}
 
-	// M2.2 : caracteristiques d'une methode (avec ses parametres)
+	// Affiche les proprietes de la methode et ses parametres.
 	private String formulaireMethode(int i, int j)
 	{
 		Classe classe = this.ctrl.getProjet().getClasse(i);
 		Methode methode = classe.getMethodes().get(j);
 
-		this.txtNom        = this.ajouterChamp( "Nom :",            methode.getNom()        );
+		this.txtNom        = this.ajouterChamp( PanelFormulaire.LIBELLE_NOM, methode.getNom() );
 		this.txtType       = this.ajouterChamp( "Type de retour :", methode.getTypeRetour() );
 		this.cbVisibilite  = this.ajouterVisibilite( methode.getVisibilite() );
 		this.txtParametres = this.ajouterChamp( "Paramètres (a : int, b : String) :",
@@ -291,19 +291,13 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		return "Constructeur " + constructeur.getNom();
 	}
 
-	// M2.3 : caracteristiques d'un lien (type, sens, multiplicites, roles, classe-association)
+	// Affiche les proprietes du lien selectionne.
 	private String formulaireRelation(int i)
 	{
 		Projet   projet   = this.ctrl.getProjet();
 		Relation relation = projet.getRelation(i);
 
-		this.ajouterChampsLien( relation.getType(), relation.getNom(),
-		                        projet.getClasses().indexOf(relation.getClasseDepart()),
-		                        relation.getMultipliciteDepart(), relation.getRoleDepart(),
-		                        projet.getClasses().indexOf(relation.getClasseArrivee()),
-		                        relation.getMultipliciteArrivee(), relation.getRoleArrivee(),
-		                        relation.estVersArrivee(),
-		                        projet.getClasses().indexOf(relation.getClasseAssociation()) );
+		this.ajouterChampsLien( relation );
 
 		this.panelBoutons.add( this.btnValider   );
 		this.panelBoutons.add( this.btnInverser  );
@@ -312,11 +306,12 @@ public class PanelFormulaire extends JPanel implements ActionListener
 		return "Lien " + relation.getType().getValeur();
 	}
 
-	// A3 : formulaire vide pour creer un lien (iDepart : classe de depart proposee)
+	// Prepare un formulaire de creation de lien avec une classe de depart proposee.
 	private String formulaireNouveauLien(int iDepart)
 	{
-		this.ajouterChampsLien( TypeRelation.ASSOCIATION, "", Math.max(0, iDepart), "", "",
-		                        Math.max(0, iDepart), "", "", false, -1 );
+		Projet projet = this.ctrl.getProjet();
+		Classe depart = projet.getClasse(Math.max(0, iDepart));
+		this.ajouterChampsLien( new Relation("", TypeRelation.ASSOCIATION, depart, depart) );
 
 		this.panelBoutons.add( this.btnCreerLien   );
 		this.panelBoutons.add( this.btnAnnulerLien );
@@ -325,12 +320,12 @@ public class PanelFormulaire extends JPanel implements ActionListener
 	}
 
 	// Les champs d'un lien (communs a la modification et a la creation)
-	private void ajouterChampsLien(TypeRelation type, String nom,
-	                               int iDepart,  String multDepart,  String roleDepart,
-	                               int iArrivee, String multArrivee, String roleArrivee,
-	                               boolean versArrivee, int iAssociation)
+	private void ajouterChampsLien(Relation relation)
 	{
 		Projet projet = this.ctrl.getProjet();
+		int iDepart = projet.getClasses().indexOf(relation.getClasseDepart());
+		int iArrivee = projet.getClasses().indexOf(relation.getClasseArrivee());
+		int iAssociation = projet.getClasses().indexOf(relation.getClasseAssociation());
 
 		String[] tabNoms = new String[projet.getNbClasses()];
 		for ( int cpt = 0; cpt < tabNoms.length; cpt++ )
@@ -343,123 +338,147 @@ public class PanelFormulaire extends JPanel implements ActionListener
 			tabAssociation[cpt + 1] = tabNoms[cpt];
 
 		this.cbTypeRelation = new JComboBox<TypeRelation>(TypeRelation.values());
-		this.cbTypeRelation.setSelectedItem( type );
+		this.cbTypeRelation.setSelectedItem( relation.getType() );
 		this.panelChamps.add( new JLabel("Type :") );
 		this.panelChamps.add( this.cbTypeRelation  );
 
-		this.txtNom = this.ajouterChamp( "Nom :", PanelFormulaire.texte(nom) );
+		this.txtNom = this.ajouterChamp( PanelFormulaire.LIBELLE_NOM, PanelFormulaire.texte(relation.getNom()) );
 
 		this.cbDepart = new JComboBox<String>(tabNoms);
 		this.cbDepart.setSelectedIndex( iDepart );
 		this.panelChamps.add( new JLabel("Classe de départ :") );
 		this.panelChamps.add( this.cbDepart );
-		this.txtMultDepart  = this.ajouterChamp( "Multiplicité de départ :", PanelFormulaire.texte(multDepart) );
-		this.txtRoleDepart  = this.ajouterChamp( "Rôle de départ :",         PanelFormulaire.texte(roleDepart) );
+		this.txtMultDepart  = this.ajouterChamp( "Multiplicité de départ :", PanelFormulaire.texte(relation.getMultipliciteDepart()) );
+		this.txtRoleDepart  = this.ajouterChamp( "Rôle de départ :",         PanelFormulaire.texte(relation.getRoleDepart()) );
 
 		this.cbArrivee = new JComboBox<String>(tabNoms);
 		this.cbArrivee.setSelectedIndex( iArrivee );
 		this.panelChamps.add( new JLabel("Classe d'arrivée :") );
 		this.panelChamps.add( this.cbArrivee );
-		this.txtMultArrivee = this.ajouterChamp( "Multiplicité d'arrivée :", PanelFormulaire.texte(multArrivee) );
-		this.txtRoleArrivee = this.ajouterChamp( "Rôle d'arrivée :",         PanelFormulaire.texte(roleArrivee) );
+		this.txtMultArrivee = this.ajouterChamp( "Multiplicité d'arrivée :", PanelFormulaire.texte(relation.getMultipliciteArrivee()) );
+		this.txtRoleArrivee = this.ajouterChamp( "Rôle d'arrivée :",         PanelFormulaire.texte(relation.getRoleArrivee()) );
 
 		this.cbAssociation = new JComboBox<String>(tabAssociation);
 		this.cbAssociation.setSelectedIndex( iAssociation + 1 );
 		this.panelChamps.add( new JLabel("Classe-association :") );
 		this.panelChamps.add( this.cbAssociation );
 
-		this.chkVersArrivee = this.ajouterCase( "Navigable seulement vers l'arrivée (flèche)", versArrivee );
+		this.chkVersArrivee = this.ajouterCase( "Navigable seulement vers l'arrivée (flèche)", relation.estVersArrivee() );
 	}
 
-	// null -> ""
 	private static String texte(String valeur)
 	{
 		if ( valeur == null ) return "";
 		return valeur;
 	}
 
+	private Relation lireRelationSaisie()
+	{
+		Projet projet = this.ctrl.getProjet();
+		int indiceDepart = this.cbDepart.getSelectedIndex();
+		int indiceArrivee = this.cbArrivee.getSelectedIndex();
+		int indiceAssociation = this.cbAssociation.getSelectedIndex() - 1;
+		Classe depart = indiceDepart < 0 ? null : projet.getClasse(indiceDepart);
+		Classe arrivee = indiceArrivee < 0 ? null : projet.getClasse(indiceArrivee);
+		Relation relation = new Relation(this.txtNom.getText().trim(),
+		                                 (TypeRelation) this.cbTypeRelation.getSelectedItem(),
+		                                 depart, arrivee);
 
-	/*====================================*/
-	/*===== M4 : VALIDER LA SAISIE =====*/
-	/*====================================*/
+		relation.setMultipliciteDepart(this.txtMultDepart.getText().trim());
+		relation.setMultipliciteArrivee(this.txtMultArrivee.getText().trim());
+		relation.setVersArrivee(this.chkVersArrivee.isSelected());
+		relation.setRoleDepart(this.txtRoleDepart.getText().trim());
+		relation.setRoleArrivee(this.txtRoleArrivee.getText().trim());
+		if (indiceAssociation >= 0)
+			relation.setClasseAssociation(projet.getClasse(indiceAssociation));
+
+		return relation;
+	}
+
+
+	/*==========================*/
+	/*===== VALIDATION =====*/
+	/*==========================*/
 	private void valider()
 	{
 		String type = this.frmAppli.getTypeSel();
-		int    i    = this.frmAppli.getISel();
-		int    j    = this.frmAppli.getJSel();
-
 		if ( type == null ) return;
 
-		String erreur = null;
+		int i = this.frmAppli.getISel();
+		int j = this.frmAppli.getJSel();
+		String erreur;
 
-		// On lit toutes les valeurs AVANT d'appeler le controleur
-		// (le formulaire est reconstruit apres chaque modification)
-		if ( type.equals(FrameApplication.CLASSE) )
-		{
-			erreur = this.ctrl.modifierClasse( i, this.txtNom.getText().trim(),
-			                                   (Visibilite) this.cbVisibilite.getSelectedItem(),
-			                                   this.txtStereotypes.getText(),
-			                                   this.chkAbstract.isSelected(), this.chkFinal.isSelected(),
-			                                   this.chkStatic.isSelected(),
-			                                   this.chkAfficherAttributs.isSelected(), this.chkAfficherMethodes.isSelected(),
-			                                   (Integer) this.spnX.getValue(), (Integer) this.spnY.getValue() );
-		}
-
-		if ( type.equals(FrameApplication.ATTRIBUT) )
-		{
-			erreur = this.ctrl.modifierAttribut( i, j, this.txtNom.getText().trim(), this.txtType.getText().trim(),
-			                                     (Visibilite) this.cbVisibilite.getSelectedItem(),
-			                                     this.txtMultiplicite.getText().trim(),
-			                                     this.chkStatic.isSelected(), this.chkFinal.isSelected(),
-			                                     this.chkAffiche.isSelected() );
-		}
-
-		if ( type.equals(FrameApplication.CONSTANTE) )
-			erreur = this.ctrl.modifierConstanteEnum( i, j, this.txtNom.getText().trim() );
-
-		if ( type.equals(FrameApplication.METHODE) )
-		{
-			erreur = this.ctrl.modifierMethode( i, j, this.txtNom.getText().trim(), this.txtType.getText().trim(),
-			                                    (Visibilite) this.cbVisibilite.getSelectedItem(),
-			                                    this.txtParametres.getText().trim(),
-			                                    this.chkStatic.isSelected(), this.chkAbstract.isSelected(),
-			                                    this.chkFinal.isSelected(), this.chkAffiche.isSelected() );
-		}
-
-		if ( type.equals(FrameApplication.CONSTRUCTEUR) )
-		{
-			erreur = this.ctrl.modifierConstructeur( i, j, (Visibilite) this.cbVisibilite.getSelectedItem(),
-			                                         this.txtParametres.getText().trim() );
-		}
-
-		if ( type.equals(FrameApplication.RELATION) )
-		{
-			erreur = this.ctrl.modifierRelation( i, this.txtNom.getText().trim(),
-			                                     (TypeRelation) this.cbTypeRelation.getSelectedItem(),
-			                                     this.cbDepart.getSelectedIndex(), this.cbArrivee.getSelectedIndex(),
-			                                     this.txtMultDepart.getText().trim(), this.txtMultArrivee.getText().trim(),
-			                                     this.chkVersArrivee.isSelected(),
-			                                     this.txtRoleDepart.getText().trim(), this.txtRoleArrivee.getText().trim(),
-			                                     this.cbAssociation.getSelectedIndex() - 1 );
-		}
-
-		// A3 : creation du lien, puis on le selectionne
-		if ( type.equals(FrameApplication.NOUVEAU_LIEN) )
-		{
-			erreur = this.ctrl.creerRelation( this.txtNom.getText().trim(),
-			                                  (TypeRelation) this.cbTypeRelation.getSelectedItem(),
-			                                  this.cbDepart.getSelectedIndex(), this.cbArrivee.getSelectedIndex(),
-			                                  this.txtMultDepart.getText().trim(), this.txtMultArrivee.getText().trim(),
-			                                  this.chkVersArrivee.isSelected(),
-			                                  this.txtRoleDepart.getText().trim(), this.txtRoleArrivee.getText().trim(),
-			                                  this.cbAssociation.getSelectedIndex() - 1 );
-
-			if ( erreur == null )
-				this.frmAppli.selectionner( FrameApplication.RELATION, this.ctrl.getNbRelations() - 1, -1 );
-		}
+		if      (type.equals(FrameApplication.CLASSE))       erreur = this.validerClasse(i);
+		else if (type.equals(FrameApplication.ATTRIBUT))     erreur = this.validerAttribut(i, j);
+		else if (type.equals(FrameApplication.CONSTANTE))    erreur = this.ctrl.modifierConstanteEnum(i, j, this.txtNom.getText().trim());
+		else if (type.equals(FrameApplication.METHODE))      erreur = this.validerMethode(i, j);
+		else if (type.equals(FrameApplication.CONSTRUCTEUR)) erreur = this.validerConstructeur(i, j);
+		else if (type.equals(FrameApplication.RELATION))     erreur = this.ctrl.modifierRelation(i, this.lireRelationSaisie());
+		else if (type.equals(FrameApplication.NOUVEAU_LIEN)) erreur = this.creerLien();
+		else return;
 
 		if ( erreur != null ) this.frmAppli.afficherErreur( erreur );
 		else                  this.frmAppli.afficherMessage( "Modifications enregistrées" );
+	}
+
+	private String validerClasse(int i)
+	{
+		Classe modification = new Classe(this.txtNom.getText().trim(),
+		                                 (Visibilite) this.cbVisibilite.getSelectedItem(),
+		                                 Declaration.CLASS,
+		                                 this.chkAbstract.isSelected(),
+		                                 this.chkStatic.isSelected(),
+		                                 this.chkFinal.isSelected());
+		for (String stereotype : this.txtStereotypes.getText().split(","))
+			if (!stereotype.trim().isEmpty())
+				modification.ajouterStereotype(stereotype.trim());
+
+		modification.setAfficherAttributs(this.chkAfficherAttributs.isSelected());
+		modification.setAfficherMethodes(this.chkAfficherMethodes.isSelected());
+		modification.setPosX((Integer) this.spnX.getValue());
+		modification.setPosY((Integer) this.spnY.getValue());
+		return this.ctrl.modifierClasse(i, modification);
+	}
+
+	private String validerAttribut(int i, int j)
+	{
+		Attribut modification = new Attribut(
+			new Variable(this.txtNom.getText().trim(), this.txtType.getText().trim()),
+			(Visibilite) this.cbVisibilite.getSelectedItem(),
+			this.chkStatic.isSelected(),
+			this.chkFinal.isSelected());
+		modification.setMultiplicite(this.txtMultiplicite.getText().trim());
+		modification.setEstAffiche(this.chkAffiche.isSelected());
+		return this.ctrl.modifierAttribut(i, j, modification);
+	}
+
+	private String validerMethode(int i, int j)
+	{
+		String parametres = this.txtParametres.getText().trim();
+		Methode modification = new Methode(
+			this.txtNom.getText().trim(),
+			(Visibilite) this.cbVisibilite.getSelectedItem(),
+			java.util.Collections.emptyList(),
+			this.txtType.getText().trim(),
+			this.chkAbstract.isSelected(),
+			this.chkStatic.isSelected(),
+			this.chkFinal.isSelected());
+		modification.setEstAffiche(this.chkAffiche.isSelected());
+		return this.ctrl.modifierMethode(i, j, modification, parametres);
+	}
+
+	private String validerConstructeur(int i, int j)
+	{
+		return this.ctrl.modifierConstructeur(i, j, (Visibilite) this.cbVisibilite.getSelectedItem(),
+		                                      this.txtParametres.getText().trim());
+	}
+
+	private String creerLien()
+	{
+		String erreur = this.ctrl.creerRelation(this.lireRelationSaisie());
+		if (erreur == null)
+			this.frmAppli.selectionner(FrameApplication.RELATION, this.ctrl.getNbRelations() - 1, -1);
+		return erreur;
 	}
 
 

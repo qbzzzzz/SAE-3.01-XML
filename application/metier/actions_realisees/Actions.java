@@ -4,6 +4,8 @@ import java.util.ArrayList;
 
 public class Actions
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private final ArrayList<Action> lstAction;
 	private       int               actionActuelle;
@@ -43,6 +45,16 @@ public class Actions
 		this.actionActuelle--;
 
 		return this.lstAction.get( this.actionActuelle );
+	}
+
+	public Action getActionActuelle()
+	{
+		return this.actionActuelle < 0 ? null : this.lstAction.get(this.actionActuelle);
+	}
+
+	public Action getActionSuivante()
+	{
+		return this.peutRetablir() ? this.lstAction.get(this.actionActuelle + 1) : null;
 	}
 
 	public Action retablir()

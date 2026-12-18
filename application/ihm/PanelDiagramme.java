@@ -30,10 +30,14 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Line2D;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Iterator;
 
 
 public class PanelDiagramme extends JPanel
 {
+
+
 	/*======================*/
 	/*===== CONSTANTES =====*/
 	/*======================*/
@@ -50,8 +54,8 @@ public class PanelDiagramme extends JPanel
 	/*=====================*/
 	/*===== ATTRIBUTS =====*/
 	/*=====================*/
-	private FrameApplication frmAppli;
-	private Controleur       ctrl;
+	private final FrameApplication frmAppli;
+	private final Controleur       ctrl;
 
 	private PanelClasse classeDeplacee;
 	private int         decalageX;
@@ -62,8 +66,8 @@ public class PanelDiagramme extends JPanel
 
 	private double zoom = 1.0;
 
-	private GestionSouris souris;
-	private boolean       clicDansDiagramme;
+	private final GestionSouris souris;
+	private       boolean       clicDansDiagramme;
 
 
 	/*=========================*/
@@ -80,7 +84,7 @@ public class PanelDiagramme extends JPanel
 		this.classeDeplacee  = null;
 		this.pointDepartFond = null;
 
-		/*----- Souris -----*/
+		/*===== SOURIS =====*/
 		this.souris = new GestionSouris();
 		this.addMouseListener      ( this.souris );
 		this.addMouseMotionListener( this.souris );
@@ -337,7 +341,7 @@ public class PanelDiagramme extends JPanel
 		int iArrivee = projet.getClasses().indexOf(r.getClasseArrivee());
 
 		if ( iDepart < 0 || iArrivee < 0 || iDepart >= this.getComponentCount() || iArrivee >= this.getComponentCount() )
-			return null;
+			return new Point[0];
 
 		Component depart  = this.getComponent(iDepart);
 		Component arrivee = this.getComponent(iArrivee);
@@ -381,6 +385,8 @@ public class PanelDiagramme extends JPanel
 	private Point[] calculerCheminOrthogonal(Component depart, Component arrivee, double decalage)
 	{
 		int marge = this.aEchelle(20);
+		Component[] composants = this.getComponents();
+		Rectangle[] obstacles = this.creerZonesObstacles(composants, this.aEchelle(5));
 		Point[] meilleur = null;
 		double meilleurCout = Double.MAX_VALUE;
 
@@ -405,19 +411,8 @@ public class PanelDiagramme extends JPanel
 					Point[] candidat = this.simplifierChemin(chemin);
 					if ( candidat.length < 2 ) continue;
 
-					double cout = this.coutChemin(candidat, depart, arrivee);
-
-					// Penalise un chemin dont le dernier segment ne va pas vers l'interieur
-					// de la classe d'arrivee. Cette verification protege aussi les cas limites
-					// ou la simplification a supprime un point intermediaire.
-					// Vérifie que la relation sort bien de la classe de départ
-					if (!sortDeClasse( candidat[0], candidat[1],
-						               depart, coteDepart ) )
-						cout += 1000000;
-					
-					if ( !this.entreDansClasse( candidat[candidat.length - 2], candidat[candidat.length - 1],
-					                            arrivee, coteArrivee ) )
-						cout += 1000000;
+					double cout = this.coutCheminAvecContraintes(
+						candidat, depart, arrivee, coteDepart, coteArrivee, composants, obstacles );
 
 					if ( cout < meilleurCout )
 					{
@@ -429,6 +424,35 @@ public class PanelDiagramme extends JPanel
 		}
 
 		return meilleur;
+	}
+
+	private double coutCheminAvecContraintes(Point[] candidat, Component depart, Component arrivee,
+	                                         int coteDepart, int coteArrivee,
+	                                         Component[] composants, Rectangle[] obstacles)
+	{
+		double cout = this.coutChemin(candidat, depart, arrivee, composants, obstacles);
+
+		if ( !this.sortDeClasse(candidat[0], candidat[1], depart, coteDepart) )
+			cout += 1000000;
+
+		if ( !this.entreDansClasse(candidat[candidat.length - 2], candidat[candidat.length - 1],
+		                           arrivee, coteArrivee) )
+			cout += 1000000;
+
+		return cout;
+	}
+
+	private Rectangle[] creerZonesObstacles(Component[] composants, int marge)
+	{
+		Rectangle[] obstacles = new Rectangle[composants.length];
+
+		for ( int i = 0; i < composants.length; i++ )
+		{
+			obstacles[i] = composants[i].getBounds();
+			obstacles[i].grow(marge, marge);
+		}
+
+		return obstacles;
 	}
 
 	// Verifie que le dernier segment est bien dirige de l'exterieur vers le cote cible.
@@ -513,7 +537,7 @@ public class PanelDiagramme extends JPanel
 				resultat.add(point);
 		}
 
-		for ( int i = 1; i < resultat.size() - 1; )
+		for ( int i = resultat.size() - 2; i > 0; i-- )
 		{
 			Point a = resultat.get(i - 1);
 			Point b = resultat.get(i);
@@ -521,17 +545,15 @@ public class PanelDiagramme extends JPanel
 
 			if ( (a.x == b.x && b.x == c.x) || (a.y == b.y && b.y == c.y) )
 				resultat.remove(i);
-			else
-				i++;
 		}
 
 		return resultat.toArray(new Point[resultat.size()]);
 	}
 
-	private double coutChemin(Point[] points, Component depart, Component arrivee)
+	private double coutChemin(Point[] points, Component depart, Component arrivee,
+	                          Component[] composants, Rectangle[] obstacles)
 	{
 		double cout = 0;
-		int marge = this.aEchelle(5);
 
 		for ( int i = 0; i < points.length - 1; i++ )
 		{
@@ -540,14 +562,12 @@ public class PanelDiagramme extends JPanel
 
 			cout += Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
 
-			for ( Component composant : this.getComponents() )
+			for ( int j = 0; j < composants.length; j++ )
 			{
+				Component composant = composants[j];
 				if ( composant == depart || composant == arrivee ) continue;
 
-				Rectangle obstacle = new Rectangle(composant.getBounds());
-				obstacle.grow(marge, marge);
-
-				if ( obstacle.intersectsLine(a.x, a.y, b.x, b.y) )
+				if ( obstacles[j].intersectsLine(a.x, a.y, b.x, b.y) )
 					cout += 1000000;
 			}
 		}
@@ -557,35 +577,13 @@ public class PanelDiagramme extends JPanel
 		return cout;
 	}
 
-	private Point pointBordure(Component classe, Component autre, double decalage)
-	{
-		double centreX = classe.getX() + classe.getWidth() / 2.0;
-		double centreY = classe.getY() + classe.getHeight() / 2.0;
-
-		double dx = autre.getX() + autre.getWidth() / 2.0 - centreX;
-		double dy = autre.getY() + autre.getHeight() / 2.0 - centreY;
-
-		double longueur = Math.hypot(dx, dy);
-		if ( longueur == 0 )
-			return new Point((int) centreX, (int) centreY);
-
-		centreX = centreX - dy / longueur * decalage;
-		centreY = centreY + dx / longueur * decalage;
-
-		double facteur = 1.0 / Math.max(Math.abs(dx) / (classe.getWidth() / 2.0),
-		                                 Math.abs(dy) / (classe.getHeight() / 2.0));
-
-		return new Point((int) Math.round(centreX + dx * facteur),
-		                 (int) Math.round(centreY + dy * facteur));
-	}
-
 	// Dessine un segment et, si demande, son symbole UML a son extremite.
 	private void dessinerSegment(Graphics2D g, Relation r, Point depart, Point arrivee, boolean symbole)
 	{
 		TypeRelation type = r.getType();
 
-		double dx = arrivee.x - depart.x;
-		double dy = arrivee.y - depart.y;
+		double dx = arrivee.x - (double) depart.x;
+		double dy = arrivee.y - (double) depart.y;
 
 		int longueur = (int) Math.round(Math.hypot(dx, dy));
 		if ( longueur == 0 ) return;
@@ -729,8 +727,8 @@ public class PanelDiagramme extends JPanel
 	{
 		if ( texte == null || texte.isEmpty() ) return;
 
-		double dx = autre.x - bout.x;
-		double dy = autre.y - bout.y;
+		double dx = autre.x - (double) bout.x;
+		double dy = autre.y - (double) bout.y;
 		double longueur = Math.hypot(dx, dy);
 		if ( longueur == 0 ) return;
 
@@ -768,10 +766,9 @@ public class PanelDiagramme extends JPanel
 	}
 
 
-	/*=============================*/
-	/*===== S3 : EXPORT PDF =====*/
-	/*=============================*/
-
+	/*=====================*/
+	/*===== EXPORT PDF =====*/
+	/*=====================*/
 	public String exporterPdf(String fichier)
 	{
 		double zoomInitial = this.zoom;
@@ -783,16 +780,19 @@ public class PanelDiagramme extends JPanel
 			this.validate();
 		}
 
-		String resultat = this.ecrirePdf(fichier);
-
-		if ( zoomInitial != 1.0 )
+		try
 		{
-			this.zoom = zoomInitial;
-			this.majProjet();
-			this.validate();
+			return this.ecrirePdf(fichier);
 		}
-
-		return resultat;
+		finally
+		{
+			if (zoomInitial != 1.0)
+			{
+				this.zoom = zoomInitial;
+				this.majProjet();
+				this.validate();
+			}
+		}
 	}
 
 	private String ecrirePdf(String fichier)
@@ -807,38 +807,50 @@ public class PanelDiagramme extends JPanel
 
 		BufferedImage image = new BufferedImage(largeur * echelle, hauteur * echelle, BufferedImage.TYPE_INT_RGB);
 		Graphics2D g2 = image.createGraphics();
-
-		g2.setColor(Color.WHITE);
-		g2.fillRect(0, 0, image.getWidth(), image.getHeight());
-
-		g2.scale(echelle, echelle);
-		g2.translate(marge - zone.x, marge - zone.y);
-
-		this.setBackground(Color.WHITE);
-		this.paint(g2);
-		this.setBackground(PanelDiagramme.COULEUR_FOND);
-		g2.dispose();
+		Color fondInitial = this.getBackground();
+		try
+		{
+			g2.setColor(Color.WHITE);
+			g2.fillRect(0, 0, image.getWidth(), image.getHeight());
+			g2.scale(echelle, echelle);
+			g2.translate(marge - zone.x, marge - zone.y);
+			this.setBackground(Color.WHITE);
+			this.paint(g2);
+		}
+		finally
+		{
+			this.setBackground(fondInitial);
+			g2.dispose();
+		}
 
 		try
 		{
 			ByteArrayOutputStream octets = new ByteArrayOutputStream();
-
-			ImageWriter ecrivain = ImageIO.getImageWritersByFormatName("jpeg").next();
+			Iterator<ImageWriter> ecrivains = ImageIO.getImageWritersByFormatName("jpeg");
+			if (!ecrivains.hasNext()) return "Aucun encodeur JPEG n'est disponible";
+			ImageWriter ecrivain = ecrivains.next();
 			ImageWriteParam parametres = ecrivain.getDefaultWriteParam();
-			ImageOutputStream sortie = ImageIO.createImageOutputStream(octets);
-
-			parametres.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-			parametres.setCompressionQuality(0.95f);
-
-			ecrivain.setOutput(sortie);
-			ecrivain.write(null, new IIOImage(image, null, null), parametres);
-			sortie.close();
-			ecrivain.dispose();
+			try
+			{
+				ImageOutputStream sortie = ImageIO.createImageOutputStream(octets);
+				if (sortie == null) return "Impossible de creer le flux JPEG";
+				try (ImageOutputStream flux = sortie)
+				{
+					parametres.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+					parametres.setCompressionQuality(0.95f);
+					ecrivain.setOutput(flux);
+					ecrivain.write(null, new IIOImage(image, null, null), parametres);
+				}
+			}
+			finally
+			{
+				ecrivain.dispose();
+			}
 
 			return this.ctrl.exporterPdf(octets.toByteArray(), image.getWidth(), image.getHeight(),
 			                             largeur, hauteur, fichier);
 		}
-		catch (Exception e)
+		catch (IOException e)
 		{
 			return "Export impossible : " + e.getMessage();
 		}
@@ -848,7 +860,6 @@ public class PanelDiagramme extends JPanel
 	/*============================*/
 	/*===== METHODES PRIVEES =====*/
 	/*============================*/
-
 	private void ajouterEcouteurs(Component composant)
 	{
 		composant.addMouseListener(this.souris);
@@ -974,13 +985,13 @@ public class PanelDiagramme extends JPanel
 			if ( !SwingUtilities.isLeftMouseButton(e) ) return;
 
 			PanelClasse classe = diagramme.classeDeplacee;
-			boolean aBouge = diagramme.aBouge;
+			boolean classeADeplacee = diagramme.aBouge;
 
 			diagramme.classeDeplacee = null;
 			diagramme.pointDepartFond = null;
 			diagramme.aBouge = false;
 
-			if ( classe != null && aBouge )
+			if ( classe != null && classeADeplacee )
 				diagramme.ctrl.finDeplacement();
 		}
 	}

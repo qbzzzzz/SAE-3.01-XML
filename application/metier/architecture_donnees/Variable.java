@@ -2,6 +2,8 @@ package application.metier.architecture_donnees;
 
 public class Variable
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private String nom;
 	private String type;

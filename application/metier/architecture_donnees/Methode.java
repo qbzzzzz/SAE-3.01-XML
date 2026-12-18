@@ -7,6 +7,8 @@ import java.util.List;
 
 public class Methode extends MembreExecutable
 {
+
+
 	/*===== ATTRIBUTS =====*/
 	private String typeRetour;
 
@@ -18,8 +20,8 @@ public class Methode extends MembreExecutable
 	private boolean estStatic;
 	private boolean estFinal;
 
-	private boolean estAffiche;                      // L3 : option d'affichage V/F
-	private final ArrayList<String> lstPropriete;    // autres proprietes
+	private boolean estAffiche;                      // Affichage dans le diagramme
+	private final ArrayList<String> lstPropriete;    // Proprietes supplementaires
 
 
 	/*===== CONSTRUCTEURS =====*/
